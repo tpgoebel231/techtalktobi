@@ -424,6 +424,13 @@
       font-weight: 500;
     }
 
+
+    .footer-source a,
+    .visual-source a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
     /* =========================================================
        PREV / NEXT NAVIGATION CONTROLS
        ========================================================= */
@@ -682,7 +689,7 @@
 
     <!-- FOOTER -->
     <footer class="deck-footer">
-      <div class="footer-source">Source: Elon Musk on X (FSD v15 Reality View)</div>
+      <div class="footer-source">Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk on X (FSD v15 Reality View)</a></div>
       <div class="footer-keys">← / → / Space · R recording mode · F fullscreen</div>
       <div class="footer-wordmark">TESLATOBI</div>
     </footer>
@@ -719,7 +726,7 @@
         ],
         visualTitle: "Pipeline: From the World Model to FSD Training",
         visualSub: "Data center (offline training)",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tesla servers to World Model AI to synthetic driving videos to FSD training">
             <defs>
@@ -789,7 +796,7 @@
         ],
         visualTitle: "Data flow in the vehicle (real time)",
         visualSub: "From the cameras to the Conditional Mean-Flow Model",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vehicle cameras to Universal Vision Encoder UVE to compact features to Conditional Mean-Flow Model">
             <defs>
@@ -862,7 +869,7 @@
         ],
         visualTitle: "One worldview: visualization & driving maneuvers",
         visualSub: "UVE features supply both branches",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UVE features branch up into the Reality View generator and vehicle display, and down into the 3B encoder and four actions: left, right, accelerate, brake">
             <defs>
@@ -937,7 +944,7 @@
         ],
         visualTitle: "Architecture: branching into the 1B diffusion model",
         visualSub: "Base pipeline (expanded in step 5)",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UVE features to 1B diffusion model to Reality View, with a note on step-by-step denoising">
             <defs>
@@ -990,7 +997,7 @@
         ],
         visualTitle: "Expansion: closed feedback loop",
         visualSub: "Direct extension of the pipeline from step 4",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Extension of step 4 with a feedback loop from Reality View through the previous image plus noise back into the 1B diffusion model">
             <defs>
@@ -1053,7 +1060,7 @@
         ],
         visualTitle: "8-frame chunk straight to the vehicle display",
         visualSub: "Compact video sequences at native resolution",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Film strip with 8 numbered frames F1 through F8 flowing at 36 fps into the vehicle display">
             <defs>
@@ -1114,7 +1121,7 @@
         ],
         visualTitle: "TRIP utilization (0.5 of 3) & transformer interleaving",
         visualSub: "18 Hz over 4 cycles + planned latency reduction",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="At the top, 3 TRIP engines of which half of TRIP 1 is used for Reality View; at the bottom, diffusion transformer layers with interleaved UVE features and minus 35 percent latency">
             <defs>
@@ -1196,7 +1203,7 @@
         ],
         visualTitle: "Compute: HW4 (current) vs. AI5 (next gen)",
         visualSub: "Relative AI compute · zero baseline",
-        visualSource: "Source: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Source: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Horizontal bar chart: HW4 current 1x versus AI5 next generation 12x relative compute">
             <!-- Zero Baseline at x=210, Max (12x) at x=666 (scale: 38px per 1x) -->
