@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, follow">
+  <title>Could Laws Ban Reality View? · TeslaTobi</title>
+  <meta name="description" content="A review of the three relevant legal frameworks in Europe and Germany." />
+  <link rel="canonical" href="https://techtalktobi.com/en/research/reality-view-gesetzeslage">
+  <style>
+    /* Inter (OFL), self-hosted variable font; replaces the Google Fonts request. */
+    @font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(/research/embed/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(/research/embed/fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  </style>
+  <style>
+    /* =====================================================================
+       TESLATOBI DARK-MODE EDITORIAL DESIGN TOKENS
+       ===================================================================== */
+    :root {
+      --navy: #1F3A5F;
+      --charcoal: #2C2C2C;
+      --mustard: #DDBB38;
+      --mustard-dim: rgba(221, 187, 56, 0.16);
+      --mustard-border: rgba(221, 187, 56, 0.55);
+      --ice-blue: #8FD3FF;
+      --ice-hairline: rgba(143, 211, 255, 0.22);
+      --ice-hairline-strong: rgba(143, 211, 255, 0.40);
+      --white: #FFFFFF;
+      --muted: #B8C4D0;
+      --body-ink: #E8EEF5;
+      --deep-red: #A11D20;
+      --panel-bg: rgba(21, 31, 46, 0.88);
+      --tab-inactive: rgba(44, 44, 44, 0.70);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.34);
+      --shadow-tab: 0 -4px 16px rgba(0, 0, 0, 0.25);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* =====================================================================
+       RESET & FULLSCREEN 16:9 VIEWPORT SHELL
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: var(--font);
+      color: var(--white);
+      background: linear-gradient(145deg, var(--navy) 0%, #243347 50%, var(--charcoal) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    .deck-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      max-width: 1780px;
+      margin: 0 auto;
+      padding: clamp(14px, 2vh, 30px) clamp(22px, 3vw, 56px) clamp(12px, 1.6vh, 22px);
+    }
+
+    /* =====================================================================
+       MAIN HEADER (STRICT MUSTARD ACCENTS ONLY, NO LOGOS)
+       ===================================================================== */
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: clamp(12px, 1.6vh, 20px);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .kicker {
+      font-size: clamp(11px, 0.8vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--mustard);
+    }
+
+    .deck-title {
+      font-size: clamp(22px, 2.35vw, 40px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .deck-title span {
+      color: var(--mustard);
+    }
+
+    .deck-intro {
+      font-size: clamp(13px, 1vw, 17px);
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .step-counter {
+      font-size: clamp(13px, 1vw, 16px);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      color: var(--mustard);
+      padding: 7px 14px;
+      border: 1.5px solid var(--mustard-border);
+      border-radius: var(--radius-sm);
+      background: rgba(221, 187, 56, 0.08);
+      white-space: nowrap;
+    }
+
+    .btn-record {
+      font-family: var(--font);
+      font-size: clamp(13px, 0.9vw, 15px);
+      font-weight: 700;
+      color: var(--mustard);
+      background: rgba(221, 187, 56, 0.10);
+      border: 1.5px solid var(--mustard);
+      border-radius: var(--radius-sm);
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-record:hover {
+      background: var(--mustard);
+      color: var(--navy);
+    }
+
+    .btn-record:active {
+      transform: translateY(1px);
+    }
+
+    /* =====================================================================
+       FOLDER-STYLE SECTION TABS & FLUSH PROGRESS BAR
+       ===================================================================== */
+    .tabs-wrapper {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-items: end;
+    }
+
+    .tab-btn {
+      font-family: var(--font);
+      font-size: clamp(12px, 0.92vw, 15px);
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--tab-inactive);
+      border: 1px solid var(--ice-hairline);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: clamp(8px, 1.05vh, 13px) 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: rgba(60, 68, 80, 0.82);
+      color: var(--white);
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 900;
+      border-color: var(--white);
+      border-bottom: 2px solid var(--mustard);
+      box-shadow: var(--shadow-tab);
+      padding-top: clamp(10px, 1.25vh, 15px);
+    }
+
+    .tab-label-short {
+      display: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--mustard);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =====================================================================
+       PROMINENT SECTION HEADING BANNER (VISIBLE ALSO IN RECORDING MODE)
+       ===================================================================== */
+    .section-banner {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 1.5vw, 22px);
+      padding: clamp(12px, 1.5vh, 18px) clamp(16px, 1.8vw, 24px);
+      margin-top: clamp(10px, 1.4vh, 16px);
+      background: rgba(17, 27, 42, 0.72);
+      border: 1px solid var(--ice-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: clamp(42px, 3.2vw, 54px);
+      height: clamp(32px, 3.2vh, 42px);
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--mustard);
+      color: var(--navy);
+      font-size: clamp(14px, 1.15vw, 19px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .section-banner-text {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 16px;
+      min-width: 0;
+    }
+
+    .section-banner-title {
+      font-size: clamp(18px, 1.75vw, 30px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--white);
+    }
+
+    .section-banner-sub {
+      font-size: clamp(13px, 1vw, 17px);
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* =====================================================================
+       MAIN STAGE (CLICK ANYWHERE TO ADVANCE)
+       ===================================================================== */
+    .stage {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      padding: clamp(14px, 2vh, 26px) 0 clamp(12px, 1.6vh, 20px);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .slide-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.8vh, 24px);
+      animation: fadeSlideIn 0.24s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-headline {
+      font-size: clamp(22px, 2.25vw, 38px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .slide-headline mark {
+      background: transparent;
+      color: var(--mustard);
+    }
+
+    /* =====================================================================
+       STANDARD POINT SLIDE (SMOKED GLASS + MUSTARD CALLOUT)
+       ===================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(260px, 0.85fr);
+      gap: clamp(16px, 2vw, 32px);
+      align-items: stretch;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--ice-hairline);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 2.6vh, 36px) clamp(22px, 2.6vw, 40px);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(14px, 1.8vh, 22px);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-body {
+      font-size: clamp(15px, 1.22vw, 21px);
+      font-weight: 400;
+      line-height: 1.58;
+      color: var(--body-ink);
+    }
+
+    .panel-body strong {
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .labeled-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 1.8vh, 22px);
+    }
+
+    .labeled-block {
+      background: rgba(15, 23, 36, 0.56);
+      border: 1px solid var(--ice-hairline);
+      border-left: 3px solid var(--mustard);
+      border-radius: var(--radius-md);
+      padding: clamp(14px, 1.7vh, 20px) clamp(16px, 1.7vw, 24px);
+    }
+
+    .labeled-block-title {
+      font-size: clamp(13px, 0.95vw, 16px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mustard);
+      margin-bottom: 6px;
+    }
+
+    .labeled-block-text {
+      font-size: clamp(15px, 1.15vw, 20px);
+      line-height: 1.52;
+      color: var(--body-ink);
+    }
+
+    .editorial-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.4vh, 18px);
+    }
+
+    .editorial-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: clamp(14px, 1.12vw, 19px);
+      line-height: 1.5;
+      color: var(--body-ink);
+    }
+
+    .editorial-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.52em;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--mustard);
+    }
+
+    .editorial-list li strong {
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .callout-card {
+      background: linear-gradient(160deg, rgba(31, 58, 95, 0.94) 0%, rgba(28, 34, 44, 0.96) 100%);
+      border: 1.5px solid var(--mustard-border);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 2.8vh, 36px) clamp(20px, 2.2vw, 32px);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .callout-value {
+      font-size: clamp(32px, 3.2vw, 56px);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--mustard);
+    }
+
+    .callout-divider {
+      width: 48px;
+      height: 3px;
+      background: var(--mustard);
+      border-radius: 2px;
+    }
+
+    .callout-label {
+      font-size: clamp(14px, 1.1vw, 19px);
+      font-weight: 600;
+      line-height: 1.44;
+      color: var(--white);
+    }
+
+    /* =====================================================================
+       UNFOLDING TABLE SLIDES (1 ROW PER CLICK, MUSTARD HIGHLIGHT)
+       ===================================================================== */
+    .table-panel {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--ice-hairline);
+      border-radius: var(--radius-lg);
+      padding: clamp(14px, 1.8vh, 24px) clamp(16px, 2vw, 28px);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+
+    .research-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 7px;
+    }
+
+    .research-table thead th {
+      text-align: left;
+      font-size: clamp(11px, 0.85vw, 14px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 4px 14px 8px;
+      border-bottom: 1px solid var(--ice-hairline-strong);
+    }
+
+    .research-table tbody tr {
+      background: rgba(255, 255, 255, 0.035);
+      transition: background 0.22s ease;
+    }
+
+    .research-table tbody tr.is-current {
+      background: var(--mustard-dim);
+      animation: rowReveal 0.26s ease-out;
+    }
+
+    @keyframes rowReveal {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .research-table tbody td {
+      padding: clamp(9px, 1.25vh, 16px) 14px;
+      font-size: clamp(13px, 1.02vw, 17.5px);
+      line-height: 1.42;
+      color: #DFE7F0;
+      vertical-align: top;
+      border-top: 1px solid transparent;
+      border-bottom: 1px solid transparent;
+    }
+
+    .research-table tbody td:first-child {
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      border-left: 3px solid transparent;
+      font-weight: 700;
+      color: var(--white);
+      width: 22%;
+    }
+
+    .research-table tbody td:nth-child(2) {
+      font-weight: 700;
+      color: var(--white);
+      width: 24%;
+    }
+
+    .research-table tbody td:last-child {
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      width: 54%;
+    }
+
+    .research-table tbody tr.is-current td {
+      color: var(--white);
+      border-top-color: var(--mustard-border);
+      border-bottom-color: var(--mustard-border);
+    }
+
+    .research-table tbody tr.is-current td:first-child {
+      border-left: 4px solid var(--mustard);
+      color: var(--mustard);
+    }
+
+    .research-table tbody tr.is-current td:last-child {
+      border-right: 1px solid var(--mustard-border);
+    }
+
+    .table-progress-hint {
+      margin-top: 8px;
+      font-size: clamp(11px, 0.82vw, 13px);
+      font-weight: 600;
+      color: var(--mustard);
+      text-align: right;
+      letter-spacing: 0.04em;
+    }
+
+    /* =====================================================================
+       FOOTER & NAVIGATION CONTROLS
+       ===================================================================== */
+    .deck-footer {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding-top: clamp(8px, 1.2vh, 14px);
+      border-top: 1px solid var(--ice-hairline);
+    }
+
+    .footer-sources {
+      font-size: clamp(11px, 0.82vw, 13.5px);
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-sources a {
+      color: var(--ice-blue);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(143, 211, 255, 0.35);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .footer-sources a:hover {
+      color: var(--mustard);
+      border-bottom-color: var(--mustard);
+    }
+
+    .footer-center {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--ice-hairline-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--mustard);
+      border-color: var(--mustard);
+      color: var(--navy);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .kbd-hint {
+      font-size: clamp(11px, 0.8vw, 13px);
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .footer-brand {
+      text-align: right;
+      font-size: clamp(13px, 0.95vw, 16px);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: var(--white);
+      user-select: none;
+    }
+
+    /* =====================================================================
+       RECORDING MODE (KEEPS TABS, PROGRESS BAR & SECTION BANNER VISIBLE)
+       ===================================================================== */
+    body.recording-mode .deck-header,
+    body.recording-mode .nav-controls {
+      display: none !important;
+    }
+
+    body.recording-mode .deck-shell {
+      padding-top: clamp(16px, 2vh, 26px);
+    }
+
+    .rec-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 999;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(220, 95, 100, 0.45);
+      background: rgba(161, 29, 32, 0.36);
+      color: rgba(255, 215, 217, 0.92);
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 500;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease, background 0.18s ease;
+    }
+
+    .rec-exit-btn:hover {
+      background: rgba(161, 29, 32, 0.78);
+      color: var(--white);
+    }
+
+    body.recording-mode .rec-exit-btn {
+      display: inline-flex;
+    }
+
+    body.recording-mode .rec-exit-btn.is-faded {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       MOBILE RESPONSIVE (390x844 & TABLETS, ZERO HORIZONTAL OVERFLOW)
+       ===================================================================== */
+    @media (max-width: 900px) {
+      html, body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100%;
+      }
+
+      .deck-shell {
+        height: auto;
+        min-height: 100vh;
+        padding: 14px 14px 20px;
+      }
+
+      .deck-header {
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .tabs-bar {
+        gap: 4px;
+      }
+
+      .tab-btn {
+        padding: 9px 6px;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .tab-label-full {
+        display: none;
+      }
+
+      .tab-label-short {
+        display: inline;
+      }
+
+      .section-banner {
+        padding: 12px 14px;
+        gap: 12px;
+      }
+
+      .section-banner-title {
+        font-size: 18px;
+      }
+
+      .section-banner-sub {
+        font-size: 12.5px;
+      }
+
+      .stage {
+        justify-content: flex-start;
+        padding: 16px 0 18px;
+      }
+
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .callout-card {
+        padding: 18px 20px;
+      }
+
+      /* Stacked table cards on mobile */
+      .research-table thead {
+        display: none;
+      }
+
+      .research-table,
+      .research-table tbody,
+      .research-table tr,
+      .research-table td {
+        display: block;
+        width: 100% !important;
+      }
+
+      .research-table tbody tr {
+        margin-bottom: 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--ice-hairline);
+        padding: 10px 12px;
+      }
+
+      .research-table tbody tr.is-current {
+        border-color: var(--mustard);
+      }
+
+      .research-table tbody td {
+        padding: 3px 0;
+        border: none !important;
+      }
+
+      .deck-footer {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .footer-center {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+
+      .footer-brand {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pale-red exit button shown only in Recording Mode -->
+  <button
+    type="button"
+    id="recExitBtn"
+    class="rec-exit-btn"
+    aria-label="Exit recording mode"
+    title="Exit recording mode (Esc / R)"
+  >&times;</button>
+
+  <div class="deck-shell">
+    <!-- MAIN HEADER -->
+    <header class="deck-header">
+      <div class="header-left">
+        <div class="kicker">TESLATOBI RESEARCH &middot; December 1, 2026</div>
+        <h1 class="deck-title">COULD LAWS <span>BAN</span> REALITY VIEW?</h1>
+        <p class="deck-intro">A review of the three relevant legal frameworks in Europe and Germany.</p>
+      </div>
+      <div class="header-right">
+        <div id="stepCounter" class="step-counter" aria-live="polite">01 / 21</div>
+        <button type="button" id="recordToggleBtn" class="btn-record">Recording mode</button>
+      </div>
+    </header>
+
+    <!-- FOLDER-STYLE SECTION TABS + FLUSH PROGRESS BAR -->
+    <div class="tabs-wrapper">
+      <nav class="tabs-bar" aria-label="Legal frameworks">
+        <button type="button" class="tab-btn" data-section="0">
+          <span class="tab-label-full">1. EU 2008/653/EC</span>
+          <span class="tab-label-short">1. EU 2008</span>
+        </button>
+        <button type="button" class="tab-btn" data-section="1">
+          <span class="tab-label-full">2. UNECE R171.02</span>
+          <span class="tab-label-short">2. R171.02</span>
+        </button>
+        <button type="button" class="tab-btn" data-section="2">
+          <span class="tab-label-full">3. § 23(1a) StVO</span>
+          <span class="tab-label-short">3. StVO</span>
+        </button>
+        <button type="button" class="tab-btn" data-section="3">
+          <span class="tab-label-full">4. Conclusion</span>
+          <span class="tab-label-short">4. Conclusion</span>
+        </button>
+      </nav>
+      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="21" aria-valuenow="1">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- PROMINENT SECTION HEADING BANNER (ALWAYS VISIBLE) -->
+    <section class="section-banner" aria-label="Current section">
+      <div id="sectionPill" class="section-pill">01</div>
+      <div class="section-banner-text">
+        <div id="sectionBannerTitle" class="section-banner-title">EU Commission Recommendation</div>
+        <div id="sectionBannerSub" class="section-banner-sub">2008/653/EC &middot; European Statement of Principles on HMI</div>
+      </div>
+    </section>
+
+    <!-- CLICKABLE MAIN STAGE -->
+    <main id="stage" class="stage" aria-live="polite"></main>
+
+    <!-- FOOTER -->
+    <footer class="deck-footer">
+      <div id="footerSources" class="footer-sources"></div>
+      <div class="footer-center">
+        <div class="nav-controls">
+          <button type="button" id="prevBtn" class="nav-btn">&larr; Back</button>
+          <button type="button" id="nextBtn" class="nav-btn">Next &rarr;</button>
+        </div>
+        <div class="kbd-hint">&larr; / &rarr; / Space &middot; R recording &middot; F fullscreen</div>
+      </div>
+      <div class="footer-brand">TESLATOBI</div>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       SECTION METADATA & PRIMARY SOURCES
+       ===================================================================== */
+    const SECTIONS = [
+      {
+        pill: '01',
+        title: 'EU Commission Recommendation',
+        subtitle: '2008/653/EC · European Statement of Principles on HMI',
+        startIndex: 0,
+        sources: [
+          {
+            label: 'EU Recommendation 2008/653/EC (OJ L 216, May 26, 2008)',
+            url: 'https://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=OJ:L:2008:216:0001:0042:DE:PDF'
+          }
+        ]
+      },
+      {
+        pill: '02',
+        title: 'UNECE rules on assistance systems',
+        subtitle: 'UN Regulation No. 171 · 02 series of amendments (DCAS)',
+        startIndex: 8,
+        sources: [
+          {
+            label: 'UNECE R171.02 (ECE/TRANS/WP.29/2026/86, April 14, 2026)',
+            url: 'https://unece.org/transport/vehicle-regulations'
+          }
+        ]
+      },
+      {
+        pill: '03',
+        title: 'German Road Traffic Regulations',
+        subtitle: '§ 23(1a) and (1b) StVO: the “phone paragraph”',
+        startIndex: 17,
+        sources: [
+          {
+            label: '§ 23 StVO (gesetze-im-internet.de)',
+            url: 'https://www.gesetze-im-internet.de/stvo_2013/__23.html'
+          },
+          {
+            label: 'OLG Karlsruhe (March 27, 2020, case no. 1 Rb 36 Ss 832/19)',
+            url: 'https://www.gesetze-im-internet.de/stvo_2013/__23.html'
+          }
+        ]
+      },
+      {
+        pill: '04',
+        title: 'Conclusion',
+        subtitle: 'Overall assessment of Tesla Reality View in Europe',
+        startIndex: 20,
+        sources: [
+          {
+            label: 'EU 2008/653/EC',
+            url: 'https://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=OJ:L:2008:216:0001:0042:DE:PDF'
+          },
+          {
+            label: 'UNECE R171.02',
+            url: 'https://unece.org/transport/vehicle-regulations'
+          },
+          {
+            label: '§ 23 StVO',
+            url: 'https://www.gesetze-im-internet.de/stvo_2013/__23.html'
+          }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       UNFOLDING TABLE DATA SETS
+       ===================================================================== */
+    const TABLE_ESOP_ATTACK = {
+      headers: ['Section', 'Principle', 'Relevance for Reality View'],
+      rows: [
+        [
+          '4.3.1.3',
+          'Development goal III',
+          'The system must not distract and must not serve as visual entertainment for the driver. Photorealistic 3D details could be treated as an “attention grabber.”'
+        ],
+        [
+          '4.3.3.1',
+          'A few short glances (including a negative example)',
+          'Information must be graspable with a few short glances. A poor example in the text: a “detailed visual display” on a moving map that requires continuous attention.'
+        ],
+        [
+          '4.3.3.3',
+          'Accuracy and match with the surroundings',
+          'Information shown must be consistent with the driver’s perception of the surroundings; incorrectly rendered objects create distraction.'
+        ],
+        [
+          '4.3.5.1',
+          'System behavior while driving',
+          'Highly distracting dynamic presentations (e.g. TV, video, or automatic scrolling) should be switched off automatically while driving.'
+        ]
+      ]
+    };
+
+    const TABLE_ESOP_COUNTER = {
+      headers: ['Citation', 'Counterargument', 'Meaning in the wording'],
+      rows: [
+        [
+          'Section 2 & glossary',
+          'Exclusion of ADAS / FAS',
+          'The principles are expressly not meant to apply to more advanced driver assistance systems (FAS/ADAS), because those systems are designed in a fundamentally different way.'
+        ],
+        [
+          '4.3.5.1 (applicability)',
+          'Only content unrelated to driving',
+          'According to the text, this applies only to visual information that is not related to the driving of the vehicle; expressly not to driving-relevant displays (e.g. distance, navigation, parking).'
+        ],
+        [
+          '4.3.4.8',
+          'Ability to switch off, rather than a ban',
+          'Even for dynamic visualizations that are not safety-relevant, no ban is required, only a way to switch them off in the menu.'
+        ]
+      ]
+    };
+
+    const TABLE_R171_PRO = {
+      headers: ['Paragraph', 'Argument', "Tesla's line of defense"],
+      rows: [
+        [
+          'Introduction, para. 3 (p. 3)',
+          'Technology neutrality',
+          'The regulation sets technology-neutral requirements; it prescribes neither 2D minimalism nor particular graphic styles.'
+        ],
+        [
+          '5.5.4.1.6 (p. 22)',
+          'Understanding of intended control inputs',
+          'System messages and signals should help the driver understand planned control interventions (intended control outputs).'
+        ],
+        [
+          'Intro para. 10 (p. 4) & 5.5.4.1.5 (p. 22)',
+          'Monitoring and system state',
+          'The system must provide enough information for monitoring and must actively promote an understanding of system state, capabilities, and limits.'
+        ],
+        [
+          '2.10 (p. 7) & 5.5.4.1.8.1 / .9.1 / .9.2',
+          'Maneuver sequences and complex situations',
+          'For complex maneuvers or connected maneuver sequences, visual information must be given in time (as a rule, at least 3 s in advance); a 3D view makes that spatially tangible.'
+        ],
+        [
+          '5.5.4.1.9.4 sentence 2 & Annex 3 para. 1 (p. 45)',
+          'Soft wording (“shall aim to”)',
+          'The distraction rule for maneuver visualization is worded as “shall aim to”; not a rigid automatic ban, but discretion in the audit.'
+        ]
+      ]
+    };
+
+    const TABLE_R171_CONTRA = {
+      headers: ['Paragraph', 'Hurdle', 'Why this is hard for Tesla to defend'],
+      rows: [
+        [
+          '5.5.4.1.9.4, sentence 2 (p. 22)',
+          '“Unnecessary distraction” from detail',
+          '“This visualization shall aim to not cause unnecessary distraction to the driver.” Purely decorative photorealism (facades, trees, textures) is objectively not needed for maneuvers.'
+        ],
+        [
+          '5.5.4.2.5.2 & .2.1 (p. 24)',
+          'Hard 3-second rule (“shall”)',
+          'The display counts as driving-task-relevant only during maneuver information, for a maximum of 3 seconds; it never extends the EOR timer and expressly does not count as visual re-engagement.'
+        ],
+        [
+          'Intro para. 10, 5.1.2, 5.5.4.1.8.3',
+          'Overreliance / a false sense of security',
+          'The system must prevent overtrust. A perfectly rendered 3D world can suggest to the driver a seamless autonomous understanding (ADS-level).'
+        ],
+        [
+          '5.1.3 (p. 10) & Intro para. 11 (p. 4)',
+          'Foreseeable misuse and touch',
+          'The system must protect against foreseeable misuse and must not encourage secondary activities; interactive touch inputs in the 3D world while driving are hard to defend.'
+        ]
+      ]
+    };
+
+    /* =====================================================================
+       ALL 21 CLICK-BY-CLICK STEPS
+       ===================================================================== */
+    const STEPS = [
+      // SECTION 1: EU Commission Recommendation (Steps 1-8)
+      {
+        section: 0,
+        type: 'standard',
+        headlineHtml: 'A LEGALLY <mark>NON-BINDING</mark> RECOMMENDATION',
+        body: 'Official title: “Commission Recommendation of 26 May 2008 on safe and efficient in-vehicle information and communication systems: update of the European Statement of Principles on human-machine interface” (European Statement of Principles on HMI). It is legally non-binding, expressly carves ADAS/FAS out in section 2, and in 4.3.5.1 is aimed at distraction unrelated to driving in any case; not at an assistance visualization that shows the driver the surroundings and the system’s intended maneuvers.',
+        calloutValue: '2008/653/EC',
+        calloutLabel: 'Non-binding recommendation · voluntary self-commitment'
+      },
+      {
+        section: 0,
+        type: 'table',
+        headlineHtml: 'VALID <mark>LINES OF ATTACK</mark> IN 2008/653/EC',
+        table: TABLE_ESOP_ATTACK,
+        visibleRows: 1
+      },
+      {
+        section: 0,
+        type: 'table',
+        headlineHtml: 'VALID <mark>LINES OF ATTACK</mark> IN 2008/653/EC',
+        table: TABLE_ESOP_ATTACK,
+        visibleRows: 2
+      },
+      {
+        section: 0,
+        type: 'table',
+        headlineHtml: 'VALID <mark>LINES OF ATTACK</mark> IN 2008/653/EC',
+        table: TABLE_ESOP_ATTACK,
+        visibleRows: 3
+      },
+      {
+        section: 0,
+        type: 'table',
+        headlineHtml: 'VALID <mark>LINES OF ATTACK</mark> IN 2008/653/EC',
+        table: TABLE_ESOP_ATTACK,
+        visibleRows: 4
+      },
+      {
+        section: 0,
+        type: 'table',
+        headlineHtml: 'BUT: NO <mark>BAN</mark> ON REALITY VIEW',
+        table: TABLE_ESOP_COUNTER,
+        visibleRows: 1
+      },
+      {
+        section: 0,
+        type: 'table',
+        headlineHtml: 'BUT: NO <mark>BAN</mark> ON REALITY VIEW',
+        table: TABLE_ESOP_COUNTER,
+        visibleRows: 2
+      },
+      {
+        section: 0,
+        type: 'table',
+        headlineHtml: 'BUT: NO <mark>BAN</mark> ON REALITY VIEW',
+        table: TABLE_ESOP_COUNTER,
+        visibleRows: 3
+      },
+
+      // SECTION 2: UNECE rules on assistance systems (Steps 9-17)
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>FOR</mark> REALITY VIEW',
+        table: TABLE_R171_PRO,
+        visibleRows: 1
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>FOR</mark> REALITY VIEW',
+        table: TABLE_R171_PRO,
+        visibleRows: 2
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>FOR</mark> REALITY VIEW',
+        table: TABLE_R171_PRO,
+        visibleRows: 3
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>FOR</mark> REALITY VIEW',
+        table: TABLE_R171_PRO,
+        visibleRows: 4
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>FOR</mark> REALITY VIEW',
+        table: TABLE_R171_PRO,
+        visibleRows: 5
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>AGAINST</mark> REALITY VIEW',
+        table: TABLE_R171_CONTRA,
+        visibleRows: 1
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>AGAINST</mark> REALITY VIEW',
+        table: TABLE_R171_CONTRA,
+        visibleRows: 2
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>AGAINST</mark> REALITY VIEW',
+        table: TABLE_R171_CONTRA,
+        visibleRows: 3
+      },
+      {
+        section: 1,
+        type: 'table',
+        headlineHtml: 'WHAT ARGUES <mark>AGAINST</mark> REALITY VIEW',
+        table: TABLE_R171_CONTRA,
+        visibleRows: 4
+      },
+
+      // SECTION 3: German Road Traffic Regulations (Steps 18-20)
+      {
+        section: 2,
+        type: 'standard',
+        headlineHtml: 'WHAT <mark>§ 23(1A)</mark> STVO SAYS',
+        body: 'The colloquial “phone paragraph” has been, since 2017, a general distraction and display rule. Under § 23(1a) sentence 1 StVO, an electronic device for communication, information, or organization may be used while driving only if (1) the device is neither picked up nor held AND (2) either only a voice control or read-aloud function is used, or operation and use involve only a brief glance adapted to the road, traffic, visibility, and weather conditions. Sentence 2 expressly names touchscreens, navigation devices, and entertainment electronics.',
+        calloutValue: '§ 23(1a)',
+        calloutLabel: 'Touchscreens expressly covered · only a brief, situation-appropriate glance is allowed'
+      },
+      {
+        section: 2,
+        type: 'labeled',
+        headlineHtml: 'THE <mark>WINDSHIELD-WIPER</mark> JUDGMENT',
+        blocks: [
+          {
+            title: 'What happened',
+            text: 'A Tesla driver wanted, in heavy rain, to change the wiper interval through a submenu on the permanently installed central display. Because he looked away for longer, he left the roadway and collided with trees.'
+          },
+          {
+            title: 'The judgment (OLG Karlsruhe, March 27, 2020, case no. 1 Rb 36 Ss 832/19)',
+            text: 'Even a permanently installed touchscreen used to control purely vehicle functions falls under § 23(1a) StVO. There is no rigid time limit in seconds; what matters is solely the distraction potential in the specific traffic situation.'
+          }
+        ],
+        calloutValue: 'March 27, 2020',
+        calloutLabel: 'OLG Karlsruhe · case no. 1 Rb 36 Ss 832/19'
+      },
+      {
+        section: 2,
+        type: 'list',
+        headlineHtml: 'IMPLICATIONS FOR <mark>REALITY VIEW</mark> &amp; FSD',
+        bullets: [
+          {
+            lead: 'The addressee is the driver, not Tesla:',
+            text: '§ 23(1a) StVO does not prohibit Tesla from delivering the feature; it regulates the driver’s liability (100-200 €, 1-2 points, up to 1 month driving ban).'
+          },
+          {
+            lead: 'Passive operation in the background is allowed:',
+            text: 'As long as Reality View is only running in the background and you take your eyes off the traffic only briefly, there is no violation.'
+          },
+          {
+            lead: 'Touch inputs while driving are highly critical:',
+            text: 'Tapping destinations or objects in the 3D view while driving quickly violates the requirement of only a brief glance.'
+          },
+          {
+            lead: 'Level 2 is not a free pass:',
+            text: 'As long as FSD is legally Level 2 (DCAS), no Level 3 privilege (§ 1b StVG) applies. Exception under subsection 1b: parking at walking pace is allowed; sitting at a traffic light in “D” is not.'
+          }
+        ],
+        calloutValue: '100-200 €',
+        calloutLabel: '1-2 points · up to 1 month driving ban in case of endangerment or an accident'
+      },
+
+      // SECTION 4: Conclusion (Step 21)
+      {
+        section: 3,
+        type: 'standard',
+        headlineHtml: 'NO BLANKET <mark>BAN</mark>: BUT CLEAR LIMITS',
+        body: 'There is no blanket ban on Reality View. For a pure 3D depiction, the type-approval authorities have considerable room for interpretation; it gets strict with overloaded graphics, long looks at the display, and above all with touch inputs while driving.',
+        calloutValue: '3 LEVELS',
+        calloutLabel: 'EU 2008: non-binding · UN R171: discretion + 3-second rule · StVO: driver liability'
+      }
+    ];
+
+    /* =====================================================================
+       STATE & DOM REFERENCES
+       ===================================================================== */
+    let currentIndex = 0;
+    let recFadeTimer = null;
+
+    const stageEl = document.getElementById('stage');
+    const stepCounterEl = document.getElementById('stepCounter');
+    const progressFillEl = document.getElementById('progressFill');
+    const progressTrackEl = document.querySelector('.progress-track');
+    const sectionPillEl = document.getElementById('sectionPill');
+    const sectionBannerTitleEl = document.getElementById('sectionBannerTitle');
+    const sectionBannerSubEl = document.getElementById('sectionBannerSub');
+    const footerSourcesEl = document.getElementById('footerSources');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const recordToggleBtn = document.getElementById('recordToggleBtn');
+    const recExitBtn = document.getElementById('recExitBtn');
+    const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+
+    /* =====================================================================
+       UTILITIES & RENDERING
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSlide(step) {
+      let html = '';
+
+      if (step.type === 'standard') {
+        html = `
+          <div class="slide-container">
+            <h2 class="slide-headline">${step.headlineHtml}</h2>
+            <div class="split-grid">
+              <div class="glass-panel">
+                <p class="panel-body">${escapeHtml(step.body)}</p>
+              </div>
+              <aside class="callout-card">
+                <div class="callout-value">${escapeHtml(step.calloutValue)}</div>
+                <div class="callout-divider"></div>
+                <div class="callout-label">${escapeHtml(step.calloutLabel)}</div>
+              </aside>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'labeled') {
+        const blocksHtml = step.blocks
+          .map(
+            (b) => `
+              <div class="labeled-block">
+                <div class="labeled-block-title">${escapeHtml(b.title)}</div>
+                <div class="labeled-block-text">${escapeHtml(b.text)}</div>
+              </div>
+            `
+          )
+          .join('');
+        html = `
+          <div class="slide-container">
+            <h2 class="slide-headline">${step.headlineHtml}</h2>
+            <div class="split-grid">
+              <div class="glass-panel">
+                <div class="labeled-blocks">${blocksHtml}</div>
+              </div>
+              <aside class="callout-card">
+                <div class="callout-value">${escapeHtml(step.calloutValue)}</div>
+                <div class="callout-divider"></div>
+                <div class="callout-label">${escapeHtml(step.calloutLabel)}</div>
+              </aside>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'list') {
+        const listHtml = step.bullets
+          .map(
+            (item) =>
+              `<li><strong>${escapeHtml(item.lead)}</strong> ${escapeHtml(item.text)}</li>`
+          )
+          .join('');
+        html = `
+          <div class="slide-container">
+            <h2 class="slide-headline">${step.headlineHtml}</h2>
+            <div class="split-grid">
+              <div class="glass-panel">
+                <ul class="editorial-list">${listHtml}</ul>
+              </div>
+              <aside class="callout-card">
+                <div class="callout-value">${escapeHtml(step.calloutValue)}</div>
+                <div class="callout-divider"></div>
+                <div class="callout-label">${escapeHtml(step.calloutLabel)}</div>
+              </aside>
+            </div>
+          </div>
+        `;
+      } else if (step.type === 'table') {
+        const headersHtml = step.table.headers
+          .map((h) => `<th>${escapeHtml(h)}</th>`)
+          .join('');
+        const visible = step.table.rows.slice(0, step.visibleRows);
+        const rowsHtml = visible
+          .map((row, idx) => {
+            const cls = idx === visible.length - 1 ? ' class="is-current"' : '';
+            const cells = row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('');
+            return `<tr${cls}>${cells}</tr>`;
+          })
+          .join('');
+
+        html = `
+          <div class="slide-container">
+            <h2 class="slide-headline">${step.headlineHtml}</h2>
+            <div class="table-panel">
+              <table class="research-table">
+                <thead>
+                  <tr>${headersHtml}</tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+              <div class="table-progress-hint">Row ${step.visibleRows} of ${step.table.rows.length}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      stageEl.innerHTML = html;
+    }
+
+    function renderFooterSources(sectionObj) {
+      const linksHtml = sectionObj.sources
+        .map(
+          (src) =>
+            `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)}</a>`
+        )
+        .join(' <span aria-hidden="true">|</span> ');
+      footerSourcesEl.innerHTML = `<span>Source:</span> ${linksHtml}`;
+    }
+
+    function updateUI(syncHash = true) {
+      const step = STEPS[currentIndex];
+      const sectionObj = SECTIONS[step.section];
+      const total = STEPS.length;
+      const num = currentIndex + 1;
+
+      // Render slide content
+      renderSlide(step);
+
+      // Update prominent section heading banner
+      sectionPillEl.textContent = sectionObj.pill;
+      sectionBannerTitleEl.textContent = sectionObj.title;
+      sectionBannerSubEl.textContent = sectionObj.subtitle;
+
+      // Update step counter & progress bar
+      stepCounterEl.textContent = `${String(num).padStart(2, '0')} / ${total}`;
+      progressFillEl.style.width = `${(num / total) * 100}%`;
+      progressTrackEl.setAttribute('aria-valuenow', String(num));
+
+      // Update active folder tab
+      tabBtns.forEach((btn, idx) => {
+        const isActive = idx === step.section;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+      });
+
+      // Update navigation buttons
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === total - 1;
+
+      // Update footer sources
+      renderFooterSources(sectionObj);
+
+      // Sync URL hash (#1 to #21)
+      if (syncHash) {
+        const targetHash = `#${num}`;
+        if (window.location.hash !== targetHash) {
+          try {
+            history.replaceState(null, '', targetHash);
+          } catch (err) {
+            window.location.hash = targetHash;
+          }
+        }
+      }
+    }
+
+    /* =====================================================================
+       NAVIGATION
+       ===================================================================== */
+    function goToStep(index) {
+      const clamped = Math.max(0, Math.min(STEPS.length - 1, index));
+      if (clamped !== currentIndex) {
+        currentIndex = clamped;
+        updateUI(true);
+      }
+    }
+
+    function nextStep() {
+      goToStep(currentIndex + 1);
+    }
+
+    function prevStep() {
+      goToStep(currentIndex - 1);
+    }
+
+    function goToSection(sectionIdx) {
+      if (sectionIdx >= 0 && sectionIdx < SECTIONS.length) {
+        goToStep(SECTIONS[sectionIdx].startIndex);
+      }
+    }
+
+    function readHashStep() {
+      const match = window.location.hash.match(/^#(\d+)$/);
+      if (!match) return 0;
+      const parsed = parseInt(match[1], 10);
+      if (Number.isNaN(parsed)) return 0;
+      return Math.max(0, Math.min(STEPS.length - 1, parsed - 1));
+    }
+
+    /* =====================================================================
+       RECORDING MODE & FULLSCREEN
+       ===================================================================== */
+    function scheduleRecExitFade() {
+      if (recFadeTimer) clearTimeout(recFadeTimer);
+      recExitBtn.classList.remove('is-faded');
+      if (document.body.classList.contains('recording-mode')) {
+        recFadeTimer = setTimeout(() => {
+          recExitBtn.classList.add('is-faded');
+        }, 3000);
+      }
+    }
+
+    function setRecordingMode(enabled) {
+      document.body.classList.toggle('recording-mode', enabled);
+      if (enabled) {
+        scheduleRecExitFade();
+      } else {
+        if (recFadeTimer) clearTimeout(recFadeTimer);
+        recExitBtn.classList.remove('is-faded');
+      }
+    }
+
+    function toggleRecordingMode() {
+      setRecordingMode(!document.body.classList.contains('recording-mode'));
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (err) {
+        // Ignore if blocked by embedded iframe permissions
+      }
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS (STRICTLY NO NUMBER KEYS 1-9 BOUND)
+       ===================================================================== */
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      prevStep();
+    });
+
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nextStep();
+    });
+
+    recordToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleRecordingMode();
+    });
+
+    recExitBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setRecordingMode(false);
+    });
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const secIdx = parseInt(btn.dataset.section, 10);
+        goToSection(secIdx);
+      });
+    });
+
+    stageEl.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
+      nextStep();
+    });
+
+    window.addEventListener('mousemove', () => {
+      if (document.body.classList.contains('recording-mode')) {
+        scheduleRecExitFade();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+      const key = e.key;
+      if (key === 'ArrowRight' || key === ' ' || key === 'PageDown') {
+        e.preventDefault();
+        nextStep();
+      } else if (key === 'ArrowLeft' || key === 'PageUp' || key === 'Backspace') {
+        e.preventDefault();
+        prevStep();
+      } else if (key === 'Home') {
+        e.preventDefault();
+        goToStep(0);
+      } else if (key === 'End') {
+        e.preventDefault();
+        goToStep(STEPS.length - 1);
+      } else if (key === 'f' || key === 'F') {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (key === 'r' || key === 'R') {
+        e.preventDefault();
+        toggleRecordingMode();
+      } else if (key === 'Escape') {
+        if (document.body.classList.contains('recording-mode')) {
+          e.preventDefault();
+          setRecordingMode(false);
+        }
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const idx = readHashStep();
+      if (idx !== currentIndex) {
+        currentIndex = idx;
+        updateUI(false);
+      }
+    });
+
+    // Initialize deck from URL hash or Step 1
+    currentIndex = readHashStep();
+    updateUI(true);
+  </script>
+</body>
+</html>

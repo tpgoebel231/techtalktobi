@@ -14,6 +14,7 @@ export const RESEARCH_SLUGS = [
   "vw-automatisiertes-fahren",
   "tesla-sicherheit-model-3-y",
   "fsd-v15-reality-view",
+  "reality-view-gesetzeslage",
 ] as const;
 
 export type ResearchSlug = (typeof RESEARCH_SLUGS)[number];
@@ -450,6 +451,34 @@ export const research: ResearchPiece[] = [
       { en: "FSD v15", de: "FSD v15" },
       { en: "Reality View", de: "Reality View" },
       { en: "Tesla", de: "Tesla" },
+    ],
+    paragraphs: [],
+  },
+  {
+    slug: "reality-view-gesetzeslage",
+    kind: "tool",
+    category: "autonomous-driving",
+    date: "2026-12",
+    published: "2026-12-01",
+    image: "/images/research-reality-view-gesetzeslage.jpg",
+    noBanner: true,
+    // Title from the deck. Page dek from the deck intro. COPY-REVIEW.
+    title: {
+      en: "Could Laws Ban Reality View?",
+      de: "Könnten Gesetze Reality View verbieten?",
+    },
+    dek: {
+      en: "A review of the three relevant legal frameworks in Europe and Germany.",
+      de: "Prüfung der drei relevanten Regelwerke in Europa und Deutschland.",
+    },
+    cardTitle: {
+      en: "Could Laws Ban Reality View?",
+      de: "Könnten Gesetze Reality View verbieten?",
+    },
+    tags: [
+      { en: "Reality View", de: "Reality View" },
+      { en: "UNECE R171", de: "UNECE R171" },
+      { en: "StVO", de: "StVO" },
     ],
     paragraphs: [],
   },

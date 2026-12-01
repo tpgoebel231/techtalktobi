@@ -30,6 +30,7 @@ const EXPECTED = {
   "mercedes-mb-drive-assist-pro": "autonomous-driving",
   "vw-automatisiertes-fahren": "autonomous-driving",
   "fsd-v15-reality-view": "autonomous-driving",
+  "reality-view-gesetzeslage": "autonomous-driving",
   "ai-robotics": "robotics",
   "tesla-gruenheide": "robotics",
   muskonomy: "muskonomy",
@@ -142,6 +143,8 @@ test("bare category URLs bounce to the English pages; existing bounces stay", ()
   assert.ok(!("/en/research/tesla-sicherheit-model-3-y" in LEGACY_PAGE_REDIRECTS));
   assert.equal(LEGACY_PAGE_REDIRECTS["/research/fsd-v15-reality-view"], "/de/research/fsd-v15-reality-view");
   assert.ok(!("/en/research/fsd-v15-reality-view" in LEGACY_PAGE_REDIRECTS));
+  assert.equal(LEGACY_PAGE_REDIRECTS["/research/reality-view-gesetzeslage"], "/de/research/reality-view-gesetzeslage");
+  assert.ok(!("/en/research/reality-view-gesetzeslage" in LEGACY_PAGE_REDIRECTS));
 });
 
 test("German nav label stays Recherche", () => {

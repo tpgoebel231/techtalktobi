@@ -22,14 +22,14 @@ test("home shows the three newest pieces", async () => {
   const mod = await loadResearchModule();
   const newest = mod.newestResearch(3).map((p) => p.slug);
   assert.deepEqual(newest, [
+    "reality-view-gesetzeslage",
     "fsd-v15-reality-view",
     "tesla-sicherheit-model-3-y",
-    "vw-automatisiertes-fahren",
   ]);
   assert.deepEqual(mod.newestResearch(3, "en").map((p) => p.slug), [
+    "reality-view-gesetzeslage",
     "fsd-v15-reality-view",
     "tesla-sicherheit-model-3-y",
-    "vw-automatisiertes-fahren",
   ]);
   assert.deepEqual(mod.newestResearch(3, "de").map((p) => p.slug), newest);
   const dates = mod.researchNewestFirst().map((p) => p.date);
@@ -54,11 +54,11 @@ test("More research prefers the same topic, then the newest pieces", async () =>
   }
   assert.deepEqual(
     mod.relatedResearch("tesla-gruenheide", 3).map((p) => p.slug),
-    ["ai-robotics", "fsd-v15-reality-view", "tesla-sicherheit-model-3-y"],
+    ["ai-robotics", "reality-view-gesetzeslage", "fsd-v15-reality-view"],
   );
   assert.deepEqual(
     mod.relatedResearch("tesla-gruenheide", 3, "en").map((p) => p.slug),
-    ["ai-robotics", "fsd-v15-reality-view", "tesla-sicherheit-model-3-y"],
+    ["ai-robotics", "reality-view-gesetzeslage", "fsd-v15-reality-view"],
   );
 });
 
@@ -77,6 +77,7 @@ test("internal cards and links open in the same tab", () => {
     "src/components/vw-automatisiertes-fahren-dashboard.tsx",
     "src/components/tesla-sicherheit-model-3-y-dashboard.tsx",
     "src/components/fsd-v15-reality-view-dashboard.tsx",
+    "src/components/reality-view-gesetzeslage-dashboard.tsx",
     "src/components/gruenheide-dashboard.tsx",
   ]) {
     const text = source(file);
@@ -100,6 +101,7 @@ test("slide-deck embeds get a phone height and an Open deck button", () => {
     "src/components/vw-automatisiertes-fahren-dashboard.tsx",
     "src/components/tesla-sicherheit-model-3-y-dashboard.tsx",
     "src/components/fsd-v15-reality-view-dashboard.tsx",
+    "src/components/reality-view-gesetzeslage-dashboard.tsx",
   ]) {
     const text = source(file);
     assert.match(text, /className=\{DECK_FRAME_CLASS\}/, file);
