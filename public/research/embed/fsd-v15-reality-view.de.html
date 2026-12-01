@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, follow">
+  <title>FSD v15 Reality View: Elon Musks Erklärung · TeslaTobi</title>
+  <meta name="description" content="Vom Server-World-Model bis zum 1B-Diffusionsmodell direkt auf dem Bordcomputer." />
+  <link rel="canonical" href="https://techtalktobi.com/de/research/fsd-v15-reality-view">
+  <style>
+    /* Inter (OFL), self-hosted variable font; replaces the Google Fonts request. */
+    @font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(/research/embed/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(/research/embed/fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  </style>
+  <style>
+    /* =========================================================
+       TESLATOBI DESIGN TOKENS
+       ========================================================= */
+    :root {
+      --bg-navy: #1F3A5F;
+      --bg-charcoal: #2C2C2C;
+      --accent-mustard: #DDBB38;
+      --hairline-ice: #8FD3FF;
+      --text-white: #FFFFFF;
+      --text-light: #E2E8F0;
+      --text-muted: #7D8794;
+      --text-tab-inactive: #CBD5E1;
+      --panel-glass: rgba(20, 28, 42, 0.82);
+      --panel-border: rgba(143, 211, 255, 0.35);
+      --tab-inactive-bg: rgba(44, 44, 44, 0.70);
+      --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.34);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-white);
+      background: linear-gradient(135deg, var(--bg-navy) 0%, var(--bg-charcoal) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Inline highlight in quotes and bullets */
+    .hl {
+      color: var(--accent-mustard);
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       APP SHELL (1920x1080, 2560x1440, 390x844)
+       ========================================================= */
+    .deck-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: clamp(14px, 2vw, 28px) clamp(16px, 3vw, 48px) clamp(12px, 1.5vw, 20px);
+      position: relative;
+    }
+
+    /* =========================================================
+       HEADER (SINGLE ACCENT: MUSTARD YELLOW)
+       ========================================================= */
+    .deck-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: clamp(14px, 1.8vw, 22px);
+    }
+
+    .header-left {
+      min-width: 0;
+    }
+
+    .header-kicker {
+      font-size: clamp(11px, 0.9vw, 13px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-mustard);
+      margin-bottom: 4px;
+    }
+
+    .header-title {
+      font-size: clamp(22px, 2.3vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.06;
+      text-transform: uppercase;
+      color: var(--text-white);
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-title .accent {
+      color: var(--accent-mustard);
+    }
+
+    .header-subtitle {
+      margin-top: 6px;
+      font-size: clamp(13px, 1.02vw, 16px);
+      font-weight: 400;
+      color: var(--text-light);
+      opacity: 0.82;
+      line-height: 1.35;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .step-counter {
+      font-size: clamp(18px, 1.55vw, 26px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-mustard);
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(20, 28, 42, 0.58);
+      border: 1px solid rgba(143, 211, 255, 0.28);
+    }
+
+    .btn-record {
+      appearance: none;
+      border: 1px solid rgba(221, 187, 56, 0.55);
+      background: rgba(20, 28, 42, 0.74);
+      color: var(--text-white);
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(12px, 0.92vw, 14px);
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-record:hover {
+      background: rgba(221, 187, 56, 0.16);
+      border-color: var(--accent-mustard);
+    }
+
+    .btn-record:active {
+      transform: scale(0.98);
+    }
+
+    .btn-record .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-mustard);
+      display: inline-block;
+    }
+
+    /* =========================================================
+       FOLDER-STYLE SECTION TABS + FLUSH MUSTARD PROGRESS BAR
+       ========================================================= */
+    .nav-strip {
+      width: 100%;
+      margin-bottom: clamp(16px, 2vw, 28px);
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid rgba(143, 211, 255, 0.16);
+      border-bottom: none;
+      background: var(--tab-inactive-bg);
+      color: var(--text-tab-inactive);
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(11px, 0.85vw, 13.5px);
+      font-weight: 600;
+      padding: 11px 8px 10px;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: rgba(44, 44, 44, 0.92);
+      color: var(--text-white);
+    }
+
+    .tab-btn.active {
+      background: var(--text-white);
+      color: var(--bg-navy);
+      font-weight: 900;
+      border-color: var(--text-white);
+      border-bottom: 2px solid var(--accent-mustard);
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.25);
+      transform: translateY(1px);
+      z-index: 2;
+    }
+
+    .tab-short {
+      display: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      border-radius: 0 0 2px 2px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: var(--accent-mustard);
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================
+       MAIN SLIDE STAGE (TWO-COLUMN DESKTOP GRID)
+       ========================================================= */
+    .stage-wrapper {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .slide-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.0fr) minmax(0, 1.15fr);
+      gap: clamp(20px, 2.8vw, 44px);
+      align-items: stretch;
+      animation: slideFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* LEFT COLUMN: Headline + Quote/Framing + Bullet Box ONLY */
+    .col-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(16px, 1.8vw, 24px);
+    }
+
+    .slide-headline {
+      font-size: clamp(32px, 3.6vw, 62px);
+      font-weight: 900;
+      line-height: 1.03;
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      color: var(--text-white);
+      text-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+    }
+
+    .slide-headline .accent {
+      color: var(--accent-mustard);
+    }
+
+    .quote-box {
+      background: rgba(20, 28, 42, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-left: 4px solid var(--accent-mustard);
+      border-top: 1px solid rgba(143, 211, 255, 0.18);
+      border-right: 1px solid rgba(143, 211, 255, 0.18);
+      border-bottom: 1px solid rgba(143, 211, 255, 0.18);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: clamp(14px, 1.4vw, 22px) clamp(16px, 1.7vw, 24px);
+      font-size: clamp(15px, 1.22vw, 21px);
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--text-white);
+      font-style: italic;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .quote-box.framing {
+      font-style: normal;
+      color: var(--text-light);
+    }
+
+    .glass-panel {
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(143, 211, 255, 0.26);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 2vw, 28px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.25vw, 18px);
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 22px;
+      font-size: clamp(15px, 1.25vw, 21px);
+      font-weight: 400;
+      line-height: 1.48;
+      color: var(--text-light);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: var(--accent-mustard);
+    }
+
+    /* RIGHT COLUMN: Smoked-Glass Visual Panel with 2px Ice-Blue Hairline */
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .visual-panel {
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid var(--panel-border);
+      border-radius: var(--radius-lg);
+      padding: clamp(16px, 2vw, 28px);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      min-height: clamp(320px, 46vh, 560px);
+    }
+
+    .visual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(143, 211, 255, 0.22);
+      padding-bottom: 10px;
+    }
+
+    .visual-title {
+      font-size: clamp(14px, 1.15vw, 18px);
+      font-weight: 700;
+      color: var(--text-white);
+      letter-spacing: 0.01em;
+    }
+
+    .visual-sub {
+      font-size: clamp(11px, 0.88vw, 13px);
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .svg-container {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .svg-container svg {
+      width: 100%;
+      height: auto;
+      max-height: 460px;
+      display: block;
+    }
+
+    .visual-source {
+      margin-top: 10px;
+      font-size: clamp(11px, 0.82vw, 12px);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       PREV / NEXT NAVIGATION CONTROLS
+       ========================================================= */
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: clamp(14px, 1.6vw, 22px);
+      gap: 12px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      background: rgba(20, 28, 42, 0.78);
+      border: 1px solid rgba(143, 211, 255, 0.28);
+      color: var(--text-white);
+      font-family: 'Inter', sans-serif;
+      font-size: clamp(13px, 1vw, 15px);
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(221, 187, 56, 0.16);
+      border-color: var(--accent-mustard);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .nav-btn.primary {
+      border-color: rgba(221, 187, 56, 0.65);
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.24);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.22s ease, background 0.22s ease;
+    }
+
+    .step-dot.active {
+      width: 24px;
+      background: var(--accent-mustard);
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+    .deck-footer {
+      margin-top: clamp(12px, 1.4vw, 18px);
+      padding-top: 12px;
+      border-top: 1px solid rgba(143, 211, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: clamp(11px, 0.85vw, 13px);
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .footer-keys {
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .footer-wordmark {
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: clamp(12px, 0.95vw, 14px);
+    }
+
+    /* =========================================================
+       RECORDING MODE (R)
+       ========================================================= */
+    body.recording-mode .deck-header,
+    body.recording-mode .nav-controls,
+    body.recording-mode .footer-keys {
+      display: none !important;
+    }
+
+    body.recording-mode .deck-shell {
+      padding-top: clamp(12px, 1.5vw, 22px);
+    }
+
+    .rec-exit-btn {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 999;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 160, 163, 0.45);
+      background: rgba(161, 29, 32, 0.30);
+      color: #F4A0A3;
+      font-family: 'Inter', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    body.recording-mode .rec-exit-btn {
+      display: inline-flex;
+    }
+
+    .rec-exit-btn:hover {
+      background: rgba(161, 29, 32, 0.62);
+      color: #FFFFFF;
+    }
+
+    .rec-exit-btn.faded {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       RESPONSIVE (TABLET & PHONE 390x844)
+       ========================================================= */
+    @media (max-width: 1080px) {
+      .slide-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .visual-panel {
+        min-height: 300px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .deck-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .tabs-bar {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+      }
+
+      .tabs-bar::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .deck-shell {
+        padding: 12px 14px 16px;
+      }
+
+      .tab-full {
+        display: none;
+      }
+
+      .tab-short {
+        display: inline;
+      }
+
+      .slide-headline {
+        font-size: 28px;
+      }
+
+      .quote-box {
+        font-size: 14px;
+      }
+
+      .bullet-list li {
+        font-size: 15px;
+      }
+
+      .footer-keys,
+      .step-dots {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Recording Mode Exit Button (pale-red ×, no text label) -->
+  <button id="recExitBtn" class="rec-exit-btn" type="button" aria-label="Aufnahmemodus beenden" title="Aufnahmemodus beenden (Esc)">×</button>
+
+  <div class="deck-shell">
+    <!-- HEADER -->
+    <header class="deck-header">
+      <div class="header-left">
+        <div class="header-kicker">X / ELON MUSK · FSD v15</div>
+        <h1 class="header-title">FSD v15 <span class="accent">REALITY VIEW</span></h1>
+        <p class="header-subtitle">Vom Server-World-Model bis zum 1B-Diffusionsmodell direkt auf dem Bordcomputer.</p>
+      </div>
+      <div class="header-right">
+        <div id="stepCounter" class="step-counter">01 / 08</div>
+        <button id="recordBtn" class="btn-record" type="button" aria-pressed="false">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span>Aufnahmemodus</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- FOLDER-STYLE SECTION TABS + FLUSH MUSTARD PROGRESS BAR -->
+    <nav class="nav-strip" aria-label="Sektionen">
+      <div id="tabsBar" class="tabs-bar" role="tablist"></div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </nav>
+
+    <!-- MAIN SLIDE STAGE -->
+    <main id="slideStage" class="stage-wrapper" aria-live="polite"></main>
+
+    <!-- PREV / NEXT CONTROLS -->
+    <div class="nav-controls">
+      <button id="prevBtn" class="nav-btn" type="button">← Zurück</button>
+      <div id="stepDots" class="step-dots" aria-label="Fortschritt"></div>
+      <button id="nextBtn" class="nav-btn primary" type="button">Weiter →</button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="deck-footer">
+      <div class="footer-source">Quelle: Elon Musk auf X (FSD v15 Reality View)</div>
+      <div class="footer-keys">← / → / Leertaste · R Aufnahmemodus · F Vollbild</div>
+      <div class="footer-wordmark">TESLATOBI</div>
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================
+       8 SECTIONS / 8 STEPS DATA (GERMAN)
+       ========================================================= */
+    const SECTIONS = [
+      { id: 1, full: "1. World Model", short: "1. World" },
+      { id: 2, full: "2. Mean-Flow & UVE", short: "2. UVE" },
+      { id: 3, full: "3. 3B-Encoder", short: "3. 3B-Enc" },
+      { id: 4, full: "4. 1B-Diffusion", short: "4. 1B-Diff" },
+      { id: 5, full: "5. Frame-Recycling", short: "5. Recycl." },
+      { id: 6, full: "6. Video-Chunks", short: "6. Chunks" },
+      { id: 7, full: "7. TRIP & Latenz", short: "7. Latenz" },
+      { id: 8, full: "8. Hardware & AI5", short: "8. AI5" }
+    ];
+
+    const SLIDES = [
+      /* -------------------------------------------------------
+         SCHRITT 1: WORLD MODEL
+         ------------------------------------------------------- */
+      {
+        sectionId: 1,
+        headlineHtml: `PIXELGENAUES <span class="accent">WORLD MODEL</span>`,
+        isFraming: false,
+        quoteHtml: `„Wir haben seit letztem Jahr ein nahezu <span class="hl">pixelgenaues World Model</span>, das für die Erzeugung <span class="hl">synthetischer Daten</span> entscheidend ist.“`,
+        bulletsHtml: [
+          `Großes KI-System auf <span class="hl">Tesla-Servern</span> (nicht im Auto).`,
+          `Generiert extrem realistische <span class="hl">Fahrvideos</span> als Trainingsmaterial.`,
+          `Trainiert seltene und gefährliche Situationen ohne echte Risiko-Fahrten.`
+        ],
+        visualTitle: "Pipeline: Vom World Model zum FSD-Training",
+        visualSub: "Rechenzentrum (Offline-Training)",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tesla-Server zu World Model KI zu Synthetische Fahrvideos zu FSD-Training">
+            <defs>
+              <marker id="arrIce1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8FD3FF" />
+              </marker>
+              <marker id="arrMust1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DDBB38" />
+              </marker>
+            </defs>
+
+            <!-- Top-Left: Tesla-Server -->
+            <rect x="40" y="44" width="290" height="124" rx="14" fill="rgba(44,44,44,0.88)" stroke="#8FD3FF" stroke-width="1.8" />
+            <rect x="153" y="62" width="64" height="10" rx="3" fill="#7D8794" />
+            <rect x="153" y="77" width="64" height="10" rx="3" fill="#7D8794" />
+            <circle cx="162" cy="67" r="2.2" fill="#8FD3FF" />
+            <circle cx="162" cy="82" r="2.2" fill="#8FD3FF" />
+            <text x="185" y="122" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="800">Tesla-Server</text>
+            <text x="185" y="144" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Rechenzentrum (Offline)</text>
+
+            <!-- Arrow Right -->
+            <line x1="330" y1="106" x2="422" y2="106" stroke="#8FD3FF" stroke-width="2.4" marker-end="url(#arrIce1)" />
+
+            <!-- Top-Right: World Model (KI) -->
+            <rect x="430" y="44" width="290" height="124" rx="14" fill="rgba(221,187,56,0.18)" stroke="#DDBB38" stroke-width="2.4" />
+            <circle cx="575" cy="78" r="17" fill="none" stroke="#DDBB38" stroke-width="2" />
+            <ellipse cx="575" cy="78" rx="8" ry="17" fill="none" stroke="#DDBB38" stroke-width="1.4" />
+            <line x1="558" y1="78" x2="592" y2="78" stroke="#DDBB38" stroke-width="1.4" />
+            <text x="575" y="122" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="15" font-weight="900">World Model (KI)</text>
+            <text x="575" y="144" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Pixelgenaue Verkehrsszenen</text>
+
+            <!-- Arrow Down -->
+            <line x1="575" y1="168" x2="575" y2="244" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust1)" />
+
+            <!-- Bottom-Right: Synthetische Fahrvideos -->
+            <rect x="430" y="252" width="290" height="124" rx="14" fill="rgba(44,44,44,0.88)" stroke="#8FD3FF" stroke-width="1.8" />
+            <rect x="545" y="270" width="60" height="32" rx="6" fill="none" stroke="#8FD3FF" stroke-width="1.8" />
+            <polygon points="569,279 569,293 583,286" fill="#DDBB38" />
+            <text x="575" y="330" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="800">Synthetische Fahrvideos</text>
+            <text x="575" y="352" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Künstliche Trainingsdaten</text>
+
+            <!-- Arrow Left -->
+            <line x1="430" y1="314" x2="338" y2="314" stroke="#8FD3FF" stroke-width="2.4" marker-end="url(#arrIce1)" />
+
+            <!-- Bottom-Left: FSD-Training -->
+            <rect x="40" y="252" width="290" height="124" rx="14" fill="rgba(31,58,95,0.74)" stroke="#8FD3FF" stroke-width="1.8" />
+            <circle cx="185" cy="286" r="16" fill="none" stroke="#FFFFFF" stroke-width="2" />
+            <path d="M 177 286 L 183 292 L 194 280" fill="none" stroke="#DDBB38" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="185" y="330" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="800">FSD-Training</text>
+            <text x="185" y="352" text-anchor="middle" fill="#8FD3FF" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Seltene &amp; gefährliche Szenarien</text>
+          </svg>
+        `
+      },
+
+      /* -------------------------------------------------------
+         SCHRITT 2: MEAN-FLOW & UVE
+         ------------------------------------------------------- */
+      {
+        sectionId: 2,
+        headlineHtml: `MEAN-FLOW &amp; <span class="accent">UVE</span>`,
+        isFraming: false,
+        quoteHtml: `„Die deutlich kleinere Version im Auto ist ein <span class="hl">Conditional Mean-Flow Model</span> auf Basis der Features aus Teslas <span class="hl">Universal Vision Encoder</span> …“`,
+        bulletsHtml: [
+          `Stark abgespeckte <span class="hl">generative KI</span> direkt im Fahrzeug.`,
+          `<span class="hl">Conditional</span>: wird gezielt durch aktuelle Kameramerkmale gesteuert.`,
+          `<span class="hl">UVE</span> verdichtet Kamerabilder zu einer kompakten Zahlenrepräsentation.`
+        ],
+        visualTitle: "Datenfluss im Fahrzeug (Echtzeit)",
+        visualSub: "Von den Kameras zum Conditional Mean-Flow Model",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fahrzeug-Kameras zu Universal Vision Encoder UVE zu Kompakte Features zu Conditional Mean-Flow Model">
+            <defs>
+              <marker id="arrIce2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8FD3FF" />
+              </marker>
+              <marker id="arrMust2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DDBB38" />
+              </marker>
+            </defs>
+
+            <!-- Top-Left: Fahrzeug-Kameras -->
+            <rect x="40" y="44" width="290" height="124" rx="14" fill="rgba(44,44,44,0.88)" stroke="#8FD3FF" stroke-width="1.8" />
+            <rect x="159" y="64" width="52" height="32" rx="6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle cx="185" cy="80" r="8" fill="none" stroke="#8FD3FF" stroke-width="1.8" />
+            <circle cx="185" cy="80" r="2.6" fill="#DDBB38" />
+            <text x="185" y="124" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="800">Fahrzeug-Kameras</text>
+            <text x="185" y="146" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Live-Rohbilder rund ums Auto</text>
+
+            <!-- Arrow Right -->
+            <line x1="330" y1="106" x2="422" y2="106" stroke="#8FD3FF" stroke-width="2.4" marker-end="url(#arrIce2)" />
+
+            <!-- Top-Right: Universal Vision Encoder (UVE) -->
+            <rect x="430" y="44" width="290" height="124" rx="14" fill="rgba(31,58,95,0.74)" stroke="#8FD3FF" stroke-width="1.8" />
+            <polygon points="541,62 609,71 609,91 541,100" fill="rgba(143,211,255,0.16)" stroke="#8FD3FF" stroke-width="1.8" />
+            <text x="575" y="86" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12" font-weight="900">UVE</text>
+            <text x="575" y="126" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="800">Universal Vision Encoder</text>
+            <text x="575" y="148" text-anchor="middle" fill="#8FD3FF" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Gemeinsames Bildsystem</text>
+
+            <!-- Arrow Down -->
+            <line x1="575" y1="168" x2="575" y2="244" stroke="#8FD3FF" stroke-width="2.4" marker-end="url(#arrIce2)" />
+
+            <!-- Bottom-Right: Kompakte Features (Zahlen) -->
+            <rect x="430" y="252" width="290" height="124" rx="14" fill="rgba(44,44,44,0.88)" stroke="#8FD3FF" stroke-width="1.8" />
+            <g fill="#8FD3FF" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle">
+              <rect x="505" y="270" width="42" height="24" rx="5" fill="rgba(143,211,255,0.12)" stroke="#8FD3FF" stroke-width="1.2" />
+              <text x="526" y="286">0,84</text>
+              <rect x="554" y="270" width="42" height="24" rx="5" fill="rgba(143,211,255,0.12)" stroke="#8FD3FF" stroke-width="1.2" />
+              <text x="575" y="286">0,12</text>
+              <rect x="603" y="270" width="42" height="24" rx="5" fill="rgba(143,211,255,0.12)" stroke="#8FD3FF" stroke-width="1.2" />
+              <text x="624" y="286">0,95</text>
+            </g>
+            <text x="575" y="328" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="800">Kompakte Features</text>
+            <text x="575" y="350" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Zahlenrepräsentation der Umwelt</text>
+
+            <!-- Arrow Left -->
+            <line x1="430" y1="314" x2="338" y2="314" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust2)" />
+
+            <!-- Bottom-Left: Conditional Mean-Flow Model -->
+            <rect x="40" y="252" width="290" height="124" rx="14" fill="rgba(221,187,56,0.18)" stroke="#DDBB38" stroke-width="2.4" />
+            <path d="M 145 290 Q 165 266 185 284 T 225 276" fill="none" stroke="#DDBB38" stroke-width="2.8" stroke-linecap="round" />
+            <text x="185" y="326" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="14" font-weight="900">Conditional Mean-Flow Model</text>
+            <text x="185" y="348" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Schlanke KI direkt im Auto</text>
+          </svg>
+        `
+      },
+
+      /* -------------------------------------------------------
+         SCHRITT 3: 3B-ENCODER
+         ------------------------------------------------------- */
+      {
+        sectionId: 3,
+        headlineHtml: `EIN WELTBILD FÜR <span class="accent">BEIDE</span>`,
+        isFraming: false,
+        quoteHtml: `„… genau dieselben Features, die in das <span class="hl">3B-Encoder-Modell</span> eingespeist werden, das die Fahrmanöver berechnet.“`,
+        bulletsHtml: [
+          `Dieselben <span class="hl">UVE-Features</span> füttern Visualisierung und Fahr-Gehirn.`,
+          `<span class="hl">3 Mrd.</span> Parameter berechnen das gesamte Fahrverhalten.`,
+          `Display-Anzeige und Fahrentscheidung basieren auf exakt demselben Weltverständnis.`
+        ],
+        visualTitle: "Ein Weltbild: Visualisierung & Fahrmanöver",
+        visualSub: "UVE-Features versorgen beide Zweige",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UVE-Features verzweigen oben in Reality-View-Generator und Fahrzeug-Display, unten in 3B-Encoder und vier Aktionen Links, Rechts, Beschleunigen, Bremsen">
+            <defs>
+              <marker id="arrIce3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8FD3FF" />
+              </marker>
+              <marker id="arrMust3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DDBB38" />
+              </marker>
+            </defs>
+
+            <!-- Left Source Box: UVE-Features -->
+            <rect x="24" y="156" width="164" height="108" rx="14" fill="rgba(44,44,44,0.90)" stroke="#8FD3FF" stroke-width="1.8" />
+            <text x="106" y="206" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">UVE-Features</text>
+            <text x="106" y="228" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12" font-weight="500">Ein Weltbild</text>
+
+            <!-- Split Branches from UVE-Features -->
+            <path d="M 188 210 C 216 210 212 86 238 86" fill="none" stroke="#8FD3FF" stroke-width="2.4" marker-end="url(#arrIce3)" />
+            <path d="M 188 210 C 216 210 212 286 238 286" fill="none" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust3)" />
+
+            <!-- TOP BRANCH: Reality-View-Generator -> Fahrzeug-Display -->
+            <rect x="244" y="38" width="240" height="96" rx="14" fill="rgba(44,44,44,0.88)" stroke="#8FD3FF" stroke-width="1.8" />
+            <text x="364" y="82" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="800">Reality-View-Generator</text>
+            <text x="364" y="104" text-anchor="middle" fill="#8FD3FF" font-family="Inter, sans-serif" font-size="12" font-weight="500">Live-Visualisierung</text>
+
+            <line x1="484" y1="86" x2="538" y2="86" stroke="#8FD3FF" stroke-width="2.4" marker-end="url(#arrIce3)" />
+
+            <rect x="546" y="38" width="190" height="96" rx="14" fill="rgba(31,58,95,0.76)" stroke="#8FD3FF" stroke-width="1.8" />
+            <text x="641" y="82" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="800">Fahrzeug-Display</text>
+            <text x="641" y="104" text-anchor="middle" fill="#8FD3FF" font-family="Inter, sans-serif" font-size="12" font-weight="500">Anzeige für Fahrer</text>
+
+            <!-- BOTTOM BRANCH: 3B-Encoder -> 4 Action Boxes -->
+            <rect x="244" y="236" width="240" height="100" rx="14" fill="rgba(221,187,56,0.18)" stroke="#DDBB38" stroke-width="2.4" />
+            <text x="364" y="278" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="15.5" font-weight="900">3B-Encoder</text>
+            <text x="364" y="300" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">3 Mrd. Parameter</text>
+            <text x="364" y="319" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="11.5">Fahr-Gehirn</text>
+
+            <!-- 4 Curved Arrows to Action Boxes -->
+            <path d="M 484 286 C 514 286 514 188 538 188" fill="none" stroke="#DDBB38" stroke-width="2.2" marker-end="url(#arrMust3)" />
+            <path d="M 484 286 C 514 286 514 248 538 248" fill="none" stroke="#DDBB38" stroke-width="2.2" marker-end="url(#arrMust3)" />
+            <path d="M 484 286 C 514 286 514 308 538 308" fill="none" stroke="#DDBB38" stroke-width="2.2" marker-end="url(#arrMust3)" />
+            <path d="M 484 286 C 514 286 514 368 538 368" fill="none" stroke="#DDBB38" stroke-width="2.2" marker-end="url(#arrMust3)" />
+
+            <!-- 4 Separate Action Boxes -->
+            <rect x="546" y="164" width="190" height="48" rx="10" fill="rgba(31,58,95,0.78)" stroke="#8FD3FF" stroke-width="1.6" />
+            <text x="641" y="193" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="700">← Links</text>
+
+            <rect x="546" y="224" width="190" height="48" rx="10" fill="rgba(31,58,95,0.78)" stroke="#8FD3FF" stroke-width="1.6" />
+            <text x="641" y="253" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="700">Rechts →</text>
+
+            <rect x="546" y="284" width="190" height="48" rx="10" fill="rgba(31,58,95,0.78)" stroke="#8FD3FF" stroke-width="1.6" />
+            <text x="641" y="313" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="700">Beschleunigen</text>
+
+            <rect x="546" y="344" width="190" height="48" rx="10" fill="rgba(31,58,95,0.78)" stroke="#8FD3FF" stroke-width="1.6" />
+            <text x="641" y="373" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="700">Bremsen</text>
+          </svg>
+        `
+      },
+
+      /* -------------------------------------------------------
+         SCHRITT 4: 1B-DIFFUSION (FIXED TOP-ROW COORDS FOR STEP 4 & 5)
+         ------------------------------------------------------- */
+      {
+        sectionId: 4,
+        headlineHtml: `SEPARATES <span class="accent">1B-DIFFUSIONSMODELL</span>`,
+        isFraming: false,
+        quoteHtml: `„Wir zweigen von diesen UVE-Features ab und lassen darauf ein <span class="hl">separates Diffusionsmodell</span> mit rund <span class="hl">1 Milliarde Parametern</span> laufen.“`,
+        bulletsHtml: [
+          `Kopie der <span class="hl">UVE-Features</span> geht an ein eigenes, schlankes Netz.`,
+          `Rund <span class="hl">1 Mrd.</span> Parameter; deutlich kleiner als das Fahrmodell.`,
+          `Diffusionsmodell bereinigt Bildrauschen Schritt für Schritt zu einem klaren Bild.`
+        ],
+        visualTitle: "Architektur: Abzweigung ins 1B-Diffusionsmodell",
+        visualSub: "Basis-Pipeline (wird in Schritt 5 erweitert)",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UVE-Features zu 1B-Diffusionsmodell zu Reality View mit Hinweis auf schrittweises Entrauschen">
+            <defs>
+              <marker id="arrMust4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DDBB38" />
+              </marker>
+            </defs>
+
+            <!-- CORE BOX 1 (FIXED COORDS): UVE-Features -->
+            <rect x="30" y="75" width="185" height="96" rx="14" fill="rgba(44,44,44,0.90)" stroke="#8FD3FF" stroke-width="1.8" />
+            <text x="122.5" y="118" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">UVE-Features</text>
+            <text x="122.5" y="142" text-anchor="middle" fill="#8FD3FF" font-family="Inter, sans-serif" font-size="12" font-weight="500">Kameradaten</text>
+
+            <!-- CORE ARROW 1 -> 2 -->
+            <line x1="215" y1="123" x2="257" y2="123" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust4)" />
+
+            <!-- CORE BOX 2 (FIXED COORDS): 1B-Diffusionsmodell -->
+            <rect x="265" y="75" width="230" height="96" rx="14" fill="rgba(221,187,56,0.18)" stroke="#DDBB38" stroke-width="2.4" />
+            <text x="380" y="118" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">1B-Diffusionsmodell</text>
+            <text x="380" y="142" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">ca. 1 Mrd. Parameter</text>
+
+            <!-- CORE ARROW 2 -> 3 -->
+            <line x1="495" y1="123" x2="537" y2="123" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust4)" />
+
+            <!-- CORE BOX 3 (FIXED COORDS): Reality View -->
+            <rect x="545" y="75" width="185" height="96" rx="14" fill="rgba(31,58,95,0.82)" stroke="#DDBB38" stroke-width="2.2" />
+            <text x="637.5" y="118" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">Reality View</text>
+            <text x="637.5" y="142" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="12" font-weight="600">Klares Bild</text>
+
+            <!-- Clean explanatory note below with generous padding -->
+            <rect x="140" y="255" width="480" height="96" rx="14" fill="rgba(44,44,44,0.52)" stroke="rgba(143,211,255,0.38)" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="380" y="294" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="700">Rauschen  →  Schrittweises Entrauschen  →  Klares Bild</text>
+            <text x="380" y="322" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Nächster Schritt: Wie wird daraus ein flüssiger Videostream?</text>
+          </svg>
+        `
+      },
+
+      /* -------------------------------------------------------
+         SCHRITT 5: FRAME-RECYCLING (IDENTICAL TOP-ROW COORDS AS STEP 4)
+         ------------------------------------------------------- */
+      {
+        sectionId: 5,
+        headlineHtml: `FLÜSSIGER DURCH <span class="accent">FRAME-RECYCLING</span>`,
+        isFraming: false,
+        quoteHtml: `„Dieses nimmt das <span class="hl">zuvor generierte</span> Reality-View-Bild, fügt etwas Rauschen hinzu und <span class="hl">entrauscht</span> es dann zur aktuellen Visualisierung.“`,
+        bulletsHtml: [
+          `Kein Neustart bei reinem Zufallsrauschen für jedes neue Einzelbild.`,
+          `Leichtes Rauschen auf <span class="hl">Frame t−1</span> dient als Startpunkt.`,
+          `Ergebnis: deutlich flüssiger, zeitlich konsistenter und schneller berechnet.`
+        ],
+        visualTitle: "Erweiterung: Geschlossene Feedback-Schleife",
+        visualSub: "Direkte Erweiterung der Pipeline aus Schritt 4",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Erweiterung von Schritt 4 mit Feedback-Schleife von Reality View über Vorheriges Bild plus Rauschen zurück ins 1B-Diffusionsmodell">
+            <defs>
+              <marker id="arrIce5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#8FD3FF" />
+              </marker>
+              <marker id="arrMust5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DDBB38" />
+              </marker>
+            </defs>
+
+            <!-- CORE BOX 1 (IDENTICAL COORDS TO STEP 4): UVE-Features -->
+            <rect x="30" y="75" width="185" height="96" rx="14" fill="rgba(44,44,44,0.90)" stroke="#8FD3FF" stroke-width="1.8" />
+            <text x="122.5" y="118" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">UVE-Features</text>
+            <text x="122.5" y="142" text-anchor="middle" fill="#8FD3FF" font-family="Inter, sans-serif" font-size="11.5" font-weight="500">Aktuelle Kameradaten</text>
+
+            <!-- CORE ARROW 1 -> 2 (IDENTICAL COORDS) -->
+            <line x1="215" y1="123" x2="257" y2="123" stroke="#8FD3FF" stroke-width="2.4" marker-end="url(#arrIce5)" />
+
+            <!-- CORE BOX 2 (IDENTICAL COORDS TO STEP 4): 1B-Diffusionsmodell -->
+            <rect x="265" y="75" width="230" height="96" rx="14" fill="rgba(221,187,56,0.18)" stroke="#DDBB38" stroke-width="2.4" />
+            <text x="380" y="118" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">1B-Diffusionsmodell</text>
+            <text x="380" y="142" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12" font-weight="600">Entrauscht zu Frame t</text>
+
+            <!-- CORE ARROW 2 -> 3 (IDENTICAL COORDS) -->
+            <line x1="495" y1="123" x2="537" y2="123" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust5)" />
+
+            <!-- CORE BOX 3 (IDENTICAL COORDS TO STEP 4): Reality View -->
+            <rect x="545" y="75" width="185" height="96" rx="14" fill="rgba(31,58,95,0.82)" stroke="#DDBB38" stroke-width="2.2" />
+            <text x="637.5" y="118" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">Reality View</text>
+            <text x="637.5" y="142" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Aktuelles Bild (Frame t)</text>
+
+            <!-- NEW FEEDBACK LOOP ARROW: Box 3 bottom -> down to y=305 -> left into Bottom Box -->
+            <path d="M 637.5 171 L 637.5 305 L 598 305" fill="none" stroke="#DDBB38" stroke-width="2.8" marker-end="url(#arrMust5)" />
+            <text x="650" y="242" fill="#DDBB38" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Recycling</text>
+
+            <!-- NEW BOTTOM BOX (width=420, generous padding!) -->
+            <rect x="170" y="255" width="420" height="100" rx="14" fill="rgba(221,187,56,0.20)" stroke="#DDBB38" stroke-width="2.4" />
+            <text x="380" y="297" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="14.5" font-weight="900">Vorheriges Bild (Frame t−1) + Rauschen</text>
+            <text x="380" y="325" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12.5" font-weight="500">Flüssiger, konsistenter &amp; schneller</text>
+
+            <!-- Arrow straight up from Bottom Box into Box 2 -->
+            <line x1="380" y1="255" x2="380" y2="179" stroke="#DDBB38" stroke-width="2.8" marker-end="url(#arrMust5)" />
+          </svg>
+        `
+      },
+
+      /* -------------------------------------------------------
+         SCHRITT 6: VIDEO-CHUNKS
+         ------------------------------------------------------- */
+      {
+        sectionId: 6,
+        headlineHtml: `8 BILDER PRO <span class="accent">VIDEO-CHUNK</span>`,
+        isFraming: false,
+        quoteHtml: `„Dabei entsteht ein kurzer Videoclip (<span class="hl">8 Bilder</span> bei <span class="hl">36 fps</span> in der <span class="hl">Auflösung des Fahrzeug-Displays</span>).“`,
+        bulletsHtml: [
+          `Ausgabe in kompakten Paketen statt Einzelbild-Stückwerk.`,
+          `<span class="hl">8 Frames</span> am Stück mit <span class="hl">36 Bildern/Sekunde</span>.`,
+          `Direkt in der nativen Display-Auflösung gerendert.`
+        ],
+        visualTitle: "8-Frame-Chunk direkt aufs Fahrzeug-Display",
+        visualSub: "Kompakte Videosequenzen in nativer Auflösung",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Filmstreifen mit 8 nummerierten Frames F1 bis F8 fließt bei 36 fps ins Fahrzeug-Display">
+            <defs>
+              <marker id="arrMust6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DDBB38" />
+              </marker>
+            </defs>
+
+            <!-- Filmstrip Container -->
+            <rect x="28" y="30" width="704" height="146" rx="14" fill="rgba(44,44,44,0.84)" stroke="#8FD3FF" stroke-width="1.6" />
+            <text x="48" y="60" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="900">8-FRAME-CHUNK</text>
+
+            <!-- 36 fps Pill -->
+            <rect x="618" y="40" width="94" height="28" rx="14" fill="rgba(221,187,56,0.22)" stroke="#DDBB38" stroke-width="1.6" />
+            <text x="665" y="59" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="13" font-weight="900">36 fps</text>
+
+            <!-- 8 Clearly Spaced Frames (F1 - F8) -->
+            ${[1,2,3,4,5,6,7,8].map((n, idx) => {
+              const x = 48 + idx * 84;
+              const isLast = n === 8;
+              return `
+                <rect x="${x}" y="82" width="74" height="76" rx="10" fill="${isLast ? 'rgba(221,187,56,0.28)' : 'rgba(221,187,56,0.12)'}" stroke="#DDBB38" stroke-width="${isLast ? '2.2' : '1.5'}" />
+                <text x="${x + 37}" y="126" text-anchor="middle" fill="${isLast ? '#FFFFFF' : '#DDBB38'}" font-family="Inter, sans-serif" font-size="17" font-weight="900">F${n}</text>
+              `;
+            }).join('')}
+
+            <!-- Arrow Down -->
+            <line x1="380" y1="176" x2="380" y2="220" stroke="#DDBB38" stroke-width="2.8" marker-end="url(#arrMust6)" />
+
+            <!-- Vehicle Display Mock -->
+            <rect x="140" y="228" width="480" height="162" rx="16" fill="#141C2A" stroke="#8FD3FF" stroke-width="2" />
+            <rect x="156" y="244" width="448" height="130" rx="10" fill="rgba(31,58,95,0.54)" stroke="rgba(143,211,255,0.28)" stroke-width="1" />
+
+            <!-- Stylized Road inside Display -->
+            <polygon points="348,250 412,250 472,368 288,368" fill="rgba(255,255,255,0.07)" />
+            <line x1="380" y1="256" x2="380" y2="362" stroke="#DDBB38" stroke-width="2.5" stroke-dasharray="10 8" />
+            <rect x="366" y="324" width="28" height="24" rx="5" fill="#FFFFFF" />
+
+            <!-- Display Labels (generously padded) -->
+            <text x="176" y="276" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="900">Fahrzeug-Display (36 fps)</text>
+            <text x="176" y="298" fill="#DDBB38" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Native Display-Auflösung</text>
+          </svg>
+        `
+      },
+
+      /* -------------------------------------------------------
+         SCHRITT 7: TRIP & LATENZ
+         ------------------------------------------------------- */
+      {
+        sectionId: 7,
+        headlineHtml: `HALBE TRIP-ENGINE &amp; <span class="accent">−35 % LATENZ</span>`,
+        isFraming: false,
+        quoteHtml: `„Diese Arbeit übernimmt eine <span class="hl">halbe TRIP-Engine</span> bei jedem UVE-Frame mit <span class="hl">18 Hz</span>, verteilt auf <span class="hl">4 Zyklen</span> … neuere UVE-Features zwischen den Schichten senken die Latenz um rund <span class="hl">35 %</span>.“`,
+        bulletsHtml: [
+          `Nutzt nur <span class="hl">0,5</span> von <span class="hl">3</span> TRIP-Engines im Bordcomputer.`,
+          `<span class="hl">UVE</span> taktet mit <span class="hl">18 Hz</span>, Rechenlast verteilt sich auf <span class="hl">4 Zyklen</span>.`,
+          `Geplant: neue Features mitten in die Transformer-Layer einspeisen → <span class="hl">−35 % Latenz</span>.`
+        ],
+        visualTitle: "TRIP-Auslastung (0,5 von 3) & Transformer-Interleaving",
+        visualSub: "18 Hz über 4 Zyklen + geplante Latenzsenkung",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Oben 3 TRIP-Engines wovon eine halbe TRIP 1 für Reality View genutzt wird; unten Diffusion-Transformer-Schichten mit zwischengeschalteten UVE-Features und minus 35 Prozent Latenz">
+            <defs>
+              <marker id="arrMust7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DDBB38" />
+              </marker>
+            </defs>
+
+            <!-- TOP HALF: 3 TRIP Engines -->
+            <rect x="28" y="20" width="704" height="166" rx="14" fill="rgba(44,44,44,0.74)" stroke="rgba(143,211,255,0.28)" stroke-width="1.5" />
+            <text x="48" y="48" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="900">3 TRIP-ENGINES IM BORDCOMPUTER</text>
+            <text x="712" y="48" text-anchor="end" fill="#8FD3FF" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">18 Hz · verteilt auf 4 Zyklen</text>
+
+            <!-- TRIP 1 (Split: Left half Mustard for Reality View, Right half Muted for FSD) -->
+            <rect x="48" y="66" width="102" height="98" rx="10" fill="rgba(221,187,56,0.22)" stroke="#DDBB38" stroke-width="2.2" />
+            <text x="99" y="102" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="13.5" font-weight="900">0,5 TRIP 1</text>
+            <text x="99" y="124" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">Reality View</text>
+
+            <rect x="154" y="66" width="98" height="98" rx="10" fill="rgba(31,58,95,0.52)" stroke="rgba(143,211,255,0.35)" stroke-width="1.4" />
+            <text x="203" y="102" text-anchor="middle" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="13.5" font-weight="700">0,5 TRIP 1</text>
+            <text x="203" y="124" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="11.5">FSD-Fahren</text>
+
+            <!-- TRIP 2 (Muted for FSD) -->
+            <rect x="276" y="66" width="204" height="98" rx="10" fill="rgba(31,58,95,0.52)" stroke="rgba(143,211,255,0.35)" stroke-width="1.4" />
+            <text x="378" y="108" text-anchor="middle" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14.5" font-weight="800">TRIP 2</text>
+            <text x="378" y="132" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12">FSD-Fahrmodell</text>
+
+            <!-- TRIP 3 (Muted for FSD) -->
+            <rect x="504" y="66" width="204" height="98" rx="10" fill="rgba(31,58,95,0.52)" stroke="rgba(143,211,255,0.35)" stroke-width="1.4" />
+            <text x="606" y="108" text-anchor="middle" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14.5" font-weight="800">TRIP 3</text>
+            <text x="606" y="132" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="12">FSD-Fahrmodell</text>
+
+            <!-- BOTTOM HALF: Diffusion-Transformer + Interleaved UVE -> -35 % Latenz -->
+            <rect x="28" y="204" width="704" height="196" rx="14" fill="rgba(44,44,44,0.74)" stroke="rgba(221,187,56,0.48)" stroke-width="1.6" />
+            <text x="48" y="234" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="900">DIFFUSION-TRANSFORMER-SCHICHTEN</text>
+
+            <!-- Mustard Callout Badge: -35 % Latenz -->
+            <rect x="554" y="214" width="158" height="30" rx="15" fill="rgba(221,187,56,0.24)" stroke="#DDBB38" stroke-width="1.8" />
+            <text x="633" y="234" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="13.5" font-weight="900">−35 % Latenz</text>
+
+            <!-- Interleaving Label -->
+            <text x="380" y="274" text-anchor="middle" fill="#DDBB38" font-family="Inter, sans-serif" font-size="12.5" font-weight="700">Neuere UVE-Features mitten in die Schichten einspeisen (Interleaving)</text>
+
+            <!-- Injection Arrows into Layers 2 & 3 -->
+            <line x1="294" y1="282" x2="294" y2="310" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust7)" />
+            <line x1="466" y1="282" x2="466" y2="310" stroke="#DDBB38" stroke-width="2.6" marker-end="url(#arrMust7)" />
+
+            <!-- 4 Transformer Layers (generous width=140) -->
+            ${[1,2,3,4].map((l, idx) => {
+              const x = 52 + idx * 172;
+              const isMid = l === 2 || l === 3;
+              return `
+                <rect x="${x}" y="318" width="140" height="58" rx="10" fill="${isMid ? 'rgba(221,187,56,0.18)' : 'rgba(31,58,95,0.68)'}" stroke="${isMid ? '#DDBB38' : '#8FD3FF'}" stroke-width="${isMid ? '2' : '1.5'}" />
+                <text x="${x + 70}" y="352" text-anchor="middle" fill="${isMid ? '#DDBB38' : '#FFFFFF'}" font-family="Inter, sans-serif" font-size="14" font-weight="800">Schicht ${l}</text>
+              `;
+            }).join('')}
+
+            <!-- Horizontal Connectors -->
+            <line x1="192" y1="347" x2="224" y2="347" stroke="#8FD3FF" stroke-width="2" />
+            <line x1="364" y1="347" x2="396" y2="347" stroke="#DDBB38" stroke-width="2" />
+            <line x1="536" y1="347" x2="568" y2="347" stroke="#8FD3FF" stroke-width="2" />
+          </svg>
+        `
+      },
+
+      /* -------------------------------------------------------
+         SCHRITT 8: HARDWARE & AI5 (CLOSING SLIDE)
+         ------------------------------------------------------- */
+      {
+        sectionId: 8,
+        headlineHtml: `HARDWARE-LIMITS &amp; <span class="accent">12× AI5-SPRUNG</span>`,
+        isFraming: false,
+        quoteHtml: `„Teslas nächste Chip-Generation (<span class="hl">AI5</span>) wird rund <span class="hl">12-mal</span> so viel Rechenleistung bieten; damit läuft das Ganze deutlich entspannter.“`,
+        bulletsHtml: [
+          `Modellteil in schnellen On-Chip-<span class="hl">SRAM</span> ausgelagert.`,
+          `HW4-TRIP ist auf <span class="hl">8-Bit-Integer</span> optimiert (Softmax läuft langsamer).`,
+          `<span class="hl">AI5</span> liefert <span class="hl">12×</span> Rechenleistung für deutlich mehr Spielraum.`,
+          `<strong>Fazit:</strong> Echtzeit-KI im Auto macht aus Kameradaten eine flüssige Live-Welt; schon auf begrenzter HW4-Hardware.`
+        ],
+        visualTitle: "Rechenleistung: HW4 (aktuell) vs. AI5 (nächste Gen.)",
+        visualSub: "Relative KI-Rechenleistung · Nulllinie",
+        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        svg: () => `
+          <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Horizontales Balkendiagramm: HW4 aktuell 1x gegen AI5 nächste Generation 12x relative Rechenleistung">
+            <!-- Zero Baseline at x=210, Max (12x) at x=666 (scale: 38px per 1x) -->
+            <line x1="210" y1="52" x2="210" y2="294" stroke="#8FD3FF" stroke-width="2" />
+            <line x1="362" y1="52" x2="362" y2="294" stroke="rgba(143,211,255,0.16)" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="514" y1="52" x2="514" y2="294" stroke="rgba(143,211,255,0.16)" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="666" y1="52" x2="666" y2="294" stroke="rgba(143,211,255,0.16)" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- X-Axis Ticks -->
+            <text x="210" y="320" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="13" font-weight="600">0×</text>
+            <text x="362" y="320" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="13" font-weight="600">4×</text>
+            <text x="514" y="320" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="13" font-weight="600">8×</text>
+            <text x="666" y="320" text-anchor="middle" fill="#7D8794" font-family="Inter, sans-serif" font-size="13" font-weight="600">12×</text>
+
+            <!-- Axis Title -->
+            <text x="438" y="356" text-anchor="middle" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="14" font-weight="700">Rechenleistung (relativ)</text>
+
+            <!-- Bar 1: HW4 (aktuell) = 1x (width = 38px) -->
+            <text x="192" y="118" text-anchor="end" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="15" font-weight="700">HW4 (aktuell)</text>
+            <text x="192" y="138" text-anchor="end" fill="#7D8794" font-family="Inter, sans-serif" font-size="12">0,5 von 3 TRIP-Engines</text>
+            <rect x="210" y="94" width="38" height="56" rx="5" fill="#7D8794" />
+            <text x="262" y="130" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="20" font-weight="900">1×</text>
+
+            <!-- Bar 2: AI5 (nächste Gen.) = 12x (width = 456px) -->
+            <text x="192" y="226" text-anchor="end" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="900">AI5 (nächste Gen.)</text>
+            <text x="192" y="246" text-anchor="end" fill="#DDBB38" font-family="Inter, sans-serif" font-size="12" font-weight="600">Deutlich mehr Spielraum</text>
+            <rect x="210" y="202" width="456" height="6" fill="transparent" />
+            <rect x="210" y="202" width="456" height="56" rx="6" fill="#DDBB38" />
+            <text x="682" y="238" fill="#DDBB38" font-family="Inter, sans-serif" font-size="22" font-weight="900">12×</text>
+          </svg>
+        `
+      }
+    ];
+
+    /* =========================================================
+       STATE & DOM REFERENCES
+       ========================================================= */
+    let currentStep = 0;
+    let isRecording = false;
+    let recFadeTimer = null;
+
+    const tabsBar = document.getElementById("tabsBar");
+    const progressFill = document.getElementById("progressFill");
+    const stepCounter = document.getElementById("stepCounter");
+    const slideStage = document.getElementById("slideStage");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const stepDots = document.getElementById("stepDots");
+    const recordBtn = document.getElementById("recordBtn");
+    const recExitBtn = document.getElementById("recExitBtn");
+
+    /* =========================================================
+       BUILD TABS & DOTS
+       ========================================================= */
+    function initNavigation() {
+      tabsBar.innerHTML = SECTIONS.map((sec, idx) => `
+        <button
+          class="tab-btn"
+          type="button"
+          role="tab"
+          data-section="${sec.id}"
+          data-step="${idx}"
+          aria-selected="false"
+        >
+          <span class="tab-full">${sec.full}</span>
+          <span class="tab-short">${sec.short}</span>
+        </button>
+      `).join("");
+
+      tabsBar.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToStep(Number(btn.dataset.step));
+        });
+      });
+
+      stepDots.innerHTML = SLIDES.map((_, idx) => `
+        <button
+          class="step-dot"
+          type="button"
+          data-step="${idx}"
+          aria-label="Schritt ${idx + 1} von ${SLIDES.length}"
+        ></button>
+      `).join("");
+
+      stepDots.querySelectorAll(".step-dot").forEach(dot => {
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          goToStep(Number(dot.dataset.step));
+        });
+      });
+    }
+
+    /* =========================================================
+       RENDER CURRENT SLIDE
+       ========================================================= */
+    function renderSlide() {
+      const slide = SLIDES[currentStep];
+      const total = SLIDES.length;
+
+      // Update counter (01 / 08 to 08 / 08) & flush progress bar
+      stepCounter.textContent = `${String(currentStep + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+      progressFill.style.width = `${((currentStep + 1) / total) * 100}%`;
+
+      // Update active folder tab
+      tabsBar.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = Number(btn.dataset.section) === slide.sectionId;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        if (active && window.innerWidth <= 768) {
+          btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      });
+
+      // Update dots & prev/next buttons
+      stepDots.querySelectorAll(".step-dot").forEach((dot, idx) => {
+        dot.classList.toggle("active", idx === currentStep);
+      });
+      prevBtn.disabled = currentStep === 0;
+      nextBtn.disabled = currentStep === total - 1;
+
+      // Render two-column stage (Left: Headline + Quote/Framing + Bullets ONLY; Right: SVG Panel)
+      slideStage.innerHTML = `
+        <article class="slide-grid">
+          <div class="col-left">
+            <h2 class="slide-headline">${slide.headlineHtml}</h2>
+            <div class="quote-box${slide.isFraming ? " framing" : ""}">${slide.quoteHtml}</div>
+            <div class="glass-panel">
+              <ul class="bullet-list">
+                ${slide.bulletsHtml.map(b => `<li>${b}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-right">
+            <div class="visual-panel">
+              <div class="visual-header">
+                <div class="visual-title">${slide.visualTitle}</div>
+                <div class="visual-sub">${slide.visualSub}</div>
+              </div>
+              <div class="svg-container">
+                ${slide.svg()}
+              </div>
+              <div class="visual-source">${slide.visualSource}</div>
+            </div>
+          </div>
+        </article>
+      `;
+
+      // Sync URL hash (#1 to #8)
+      const targetHash = `#${currentStep + 1}`;
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, "", targetHash);
+      }
+    }
+
+    function goToStep(index) {
+      const clamped = Math.max(0, Math.min(SLIDES.length - 1, index));
+      if (clamped !== currentStep || !slideStage.innerHTML) {
+        currentStep = clamped;
+        renderSlide();
+      }
+    }
+
+    function nextStep() {
+      if (currentStep < SLIDES.length - 1) goToStep(currentStep + 1);
+    }
+
+    function prevStep() {
+      if (currentStep > 0) goToStep(currentStep - 1);
+    }
+
+    /* =========================================================
+       RECORDING MODE (R) & AUTO-FADE EXIT BUTTON
+       ========================================================= */
+    function resetRecExitFade() {
+      if (!isRecording) return;
+      recExitBtn.classList.remove("faded");
+      clearTimeout(recFadeTimer);
+      recFadeTimer = setTimeout(() => {
+        if (isRecording) recExitBtn.classList.add("faded");
+      }, 3000);
+    }
+
+    function setRecordingMode(active) {
+      isRecording = active;
+      document.body.classList.toggle("recording-mode", isRecording);
+      recordBtn.setAttribute("aria-pressed", isRecording ? "true" : "false");
+      clearTimeout(recFadeTimer);
+      if (isRecording) {
+        resetRecExitFade();
+      } else {
+        recExitBtn.classList.remove("faded");
+      }
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (err) {
+        // Ignore if fullscreen is restricted by iframe sandbox
+      }
+    }
+
+    /* =========================================================
+       EVENT LISTENERS
+       ========================================================= */
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      prevStep();
+    });
+
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      nextStep();
+    });
+
+    recordBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setRecordingMode(!isRecording);
+    });
+
+    recExitBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setRecordingMode(false);
+    });
+
+    // Click anywhere on main stage advances without blocking links/buttons
+    slideStage.addEventListener("click", (e) => {
+      if (e.target.closest("a, button")) return;
+      nextStep();
+    });
+
+    // Reappear pale-red exit × on mouse movement in recording mode
+    document.addEventListener("mousemove", () => {
+      if (isRecording) resetRecExitFade();
+    });
+
+    // Keyboard navigation (no 1-8 number hotkeys)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+
+      switch (e.key) {
+        case "ArrowRight":
+        case " ":
+        case "PageDown":
+          e.preventDefault();
+          nextStep();
+          break;
+        case "ArrowLeft":
+        case "Backspace":
+        case "PageUp":
+          e.preventDefault();
+          prevStep();
+          break;
+        case "Home":
+          e.preventDefault();
+          goToStep(0);
+          break;
+        case "End":
+          e.preventDefault();
+          goToStep(SLIDES.length - 1);
+          break;
+        case "r":
+        case "R":
+          e.preventDefault();
+          setRecordingMode(!isRecording);
+          break;
+        case "f":
+        case "F":
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+        case "Escape":
+          if (isRecording) {
+            e.preventDefault();
+            setRecordingMode(false);
+          }
+          break;
+      }
+    });
+
+    // URL hash deep-linking (#1 to #8)
+    function readHash() {
+      const match = window.location.hash.match(/^#(\d+)$/);
+      if (match) {
+        const parsed = Number(match[1]) - 1;
+        if (parsed >= 0 && parsed < SLIDES.length) return parsed;
+      }
+      return 0;
+    }
+
+    window.addEventListener("hashchange", () => {
+      goToStep(readHash());
+    });
+
+    // Boot
+    initNavigation();
+    currentStep = readHash();
+    renderSlide();
+  </script>
+</body>
+</html>
