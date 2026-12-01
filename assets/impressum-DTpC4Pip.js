@@ -1,0 +1,1 @@
+import{t as e}from"./impressum-C63mQqaS.js";var t=e;export{t as component};
