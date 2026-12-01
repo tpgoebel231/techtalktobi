@@ -424,6 +424,13 @@
       font-weight: 500;
     }
 
+
+    .footer-source a,
+    .visual-source a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
     /* =========================================================
        PREV / NEXT NAVIGATION CONTROLS
        ========================================================= */
@@ -682,7 +689,7 @@
 
     <!-- FOOTER -->
     <footer class="deck-footer">
-      <div class="footer-source">Quelle: Elon Musk auf X (FSD v15 Reality View)</div>
+      <div class="footer-source">Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk auf X (FSD v15 Reality View)</a></div>
       <div class="footer-keys">← / → / Leertaste · R Aufnahmemodus · F Vollbild</div>
       <div class="footer-wordmark">TESLATOBI</div>
     </footer>
@@ -719,7 +726,7 @@
         ],
         visualTitle: "Pipeline: Vom World Model zum FSD-Training",
         visualSub: "Rechenzentrum (Offline-Training)",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tesla-Server zu World Model KI zu Synthetische Fahrvideos zu FSD-Training">
             <defs>
@@ -789,7 +796,7 @@
         ],
         visualTitle: "Datenfluss im Fahrzeug (Echtzeit)",
         visualSub: "Von den Kameras zum Conditional Mean-Flow Model",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fahrzeug-Kameras zu Universal Vision Encoder UVE zu Kompakte Features zu Conditional Mean-Flow Model">
             <defs>
@@ -862,7 +869,7 @@
         ],
         visualTitle: "Ein Weltbild: Visualisierung & Fahrmanöver",
         visualSub: "UVE-Features versorgen beide Zweige",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UVE-Features verzweigen oben in Reality-View-Generator und Fahrzeug-Display, unten in 3B-Encoder und vier Aktionen Links, Rechts, Beschleunigen, Bremsen">
             <defs>
@@ -937,7 +944,7 @@
         ],
         visualTitle: "Architektur: Abzweigung ins 1B-Diffusionsmodell",
         visualSub: "Basis-Pipeline (wird in Schritt 5 erweitert)",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UVE-Features zu 1B-Diffusionsmodell zu Reality View mit Hinweis auf schrittweises Entrauschen">
             <defs>
@@ -990,7 +997,7 @@
         ],
         visualTitle: "Erweiterung: Geschlossene Feedback-Schleife",
         visualSub: "Direkte Erweiterung der Pipeline aus Schritt 4",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Erweiterung von Schritt 4 mit Feedback-Schleife von Reality View über Vorheriges Bild plus Rauschen zurück ins 1B-Diffusionsmodell">
             <defs>
@@ -1053,7 +1060,7 @@
         ],
         visualTitle: "8-Frame-Chunk direkt aufs Fahrzeug-Display",
         visualSub: "Kompakte Videosequenzen in nativer Auflösung",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Filmstreifen mit 8 nummerierten Frames F1 bis F8 fließt bei 36 fps ins Fahrzeug-Display">
             <defs>
@@ -1114,7 +1121,7 @@
         ],
         visualTitle: "TRIP-Auslastung (0,5 von 3) & Transformer-Interleaving",
         visualSub: "18 Hz über 4 Zyklen + geplante Latenzsenkung",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Oben 3 TRIP-Engines wovon eine halbe TRIP 1 für Reality View genutzt wird; unten Diffusion-Transformer-Schichten mit zwischengeschalteten UVE-Features und minus 35 Prozent Latenz">
             <defs>
@@ -1196,7 +1203,7 @@
         ],
         visualTitle: "Rechenleistung: HW4 (aktuell) vs. AI5 (nächste Gen.)",
         visualSub: "Relative KI-Rechenleistung · Nulllinie",
-        visualSource: "Quelle: Elon Musk (X), FSD v15 Reality View",
+        visualSource: 'Quelle: <a href="https://x.com/elonmusk/status/2124458557525397780" target="_blank" rel="noopener">Elon Musk (X), FSD v15 Reality View</a>',
         svg: () => `
           <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Horizontales Balkendiagramm: HW4 aktuell 1x gegen AI5 nächste Generation 12x relative Rechenleistung">
             <!-- Zero Baseline at x=210, Max (12x) at x=666 (scale: 38px per 1x) -->

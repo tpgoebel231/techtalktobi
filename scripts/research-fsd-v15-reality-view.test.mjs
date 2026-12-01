@@ -51,7 +51,8 @@ test("German file keeps the deck text", () => {
     "FSD v15 Reality View: Elon Musks Erklärung",
     "Vom Server-World-Model bis zum 1B-Diffusionsmodell direkt auf dem Bordcomputer.",
     "Aufnahmemodus",
-    "Quelle: Elon Musk auf X (FSD v15 Reality View)",
+    "Elon Musk auf X (FSD v15 Reality View)",
+    'href="https://x.com/elonmusk/status/2124458557525397780"',
     "PIXELGENAUES",
     "3 Mrd.",
     "1 Mrd.",
@@ -73,7 +74,14 @@ test("English file is translated: no leftover German UI, English number formats"
   assert.ok(en.includes("FSD v15 Reality View: Elon Musk's Explanation"));
   assert.ok(en.includes("From the server-side world model to the 1B diffusion model running directly on the onboard computer."));
   assert.ok(en.includes("Recording mode"));
-  assert.ok(en.includes("Source: Elon Musk on X (FSD v15 Reality View)"));
+  assert.ok(en.includes("Elon Musk on X (FSD v15 Reality View)"));
+  assert.ok(en.includes('href="https://x.com/elonmusk/status/2124458557525397780"'));
+  for (const html of [de, en]) {
+    assert.equal([...html.matchAll(/https:\/\/x\.com\/elonmusk\/status\/2124458557525397780/g)].length, 9);
+    assert.ok(html.includes('target="_blank"'));
+    assert.ok(html.includes('rel="noopener"'));
+    assert.ok(!html.includes('rel="noopener noreferrer"'));
+  }
   assert.ok(en.includes("PIXEL-ACCURATE"));
   assert.ok(en.includes("3 billion"));
   assert.ok(en.includes("1 billion"));
