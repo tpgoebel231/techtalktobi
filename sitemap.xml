@@ -134,6 +134,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/fsd-v15-reality-view"/>
   </url>
   <url>
+    <loc>https://techtalktobi.com/en/research/reality-view-gesetzeslage</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/reality-view-gesetzeslage"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/research/reality-view-gesetzeslage"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/reality-view-gesetzeslage"/>
+  </url>
+  <url>
     <loc>https://techtalktobi.com/en/research/topics/autonomous-driving</loc>
     <lastmod>2026-12-01</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/topics/autonomous-driving"/>
@@ -286,6 +293,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/fsd-v15-reality-view"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/research/fsd-v15-reality-view"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/fsd-v15-reality-view"/>
+  </url>
+  <url>
+    <loc>https://techtalktobi.com/de/research/reality-view-gesetzeslage</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/reality-view-gesetzeslage"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/research/reality-view-gesetzeslage"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/reality-view-gesetzeslage"/>
   </url>
   <url>
     <loc>https://techtalktobi.com/de/research/topics/autonomous-driving</loc>
