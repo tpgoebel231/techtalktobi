@@ -13,6 +13,7 @@ export const RESEARCH_SLUGS = [
   "tuev-adac-ev-tests",
   "vw-automatisiertes-fahren",
   "tesla-sicherheit-model-3-y",
+  "fsd-v15-reality-view",
 ] as const;
 
 export type ResearchSlug = (typeof RESEARCH_SLUGS)[number];
@@ -420,6 +421,35 @@ export const research: ResearchPiece[] = [
       { en: "Tesla", de: "Tesla" },
       { en: "Euro NCAP", de: "Euro NCAP" },
       { en: "TÜV", de: "TÜV" },
+    ],
+    paragraphs: [],
+  },
+  {
+    slug: "fsd-v15-reality-view",
+    kind: "tool",
+    category: "autonomous-driving",
+    date: "2026-12",
+    published: "2026-12-01",
+    image: "/images/research-fsd-v15-reality-view.jpg",
+    noBanner: true,
+    // Title from the deck. Page dek from the deck subtitle. Card title is
+    // the deck headline. COPY-REVIEW.
+    title: {
+      en: "FSD v15 Reality View: Elon Musk's Explanation",
+      de: "FSD v15 Reality View: Elon Musks Erklärung",
+    },
+    dek: {
+      en: "From the server-side world model to the 1B diffusion model running directly on the onboard computer.",
+      de: "Vom Server-World-Model bis zum 1B-Diffusionsmodell direkt auf dem Bordcomputer.",
+    },
+    cardTitle: {
+      en: "FSD v15 Reality View",
+      de: "FSD v15 Reality View",
+    },
+    tags: [
+      { en: "FSD v15", de: "FSD v15" },
+      { en: "Reality View", de: "Reality View" },
+      { en: "Tesla", de: "Tesla" },
     ],
     paragraphs: [],
   },
