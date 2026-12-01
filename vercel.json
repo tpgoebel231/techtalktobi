@@ -113,6 +113,11 @@
       "permanent": true
     },
     {
+      "source": "/research/reality-view-gesetzeslage",
+      "destination": "/de/research/reality-view-gesetzeslage",
+      "permanent": true
+    },
+    {
       "source": "/ai-robotics/Humanoid_Robotics_Stack_May2026.pdf",
       "destination": "/research/Humanoid_Robotics_Stack_May2026.pdf",
       "permanent": true
