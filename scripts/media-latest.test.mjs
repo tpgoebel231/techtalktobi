@@ -84,9 +84,9 @@ test("media page shows latest RSS videos per channel", () => {
 
 test("media kit headshot and stats use only the recorded figures", () => {
   const statsSrc = source("src/data/channel-stats.ts");
-  assert.match(statsSrc, /subscribers: 10_600/);
-  assert.match(statsSrc, /totalViews: 3_952_927/);
-  assert.match(statsSrc, /dachShare90d: 0\.926/);
+  assert.match(statsSrc, /subscribers: 10_900/);
+  assert.match(statsSrc, /totalViews: 4_151_267/);
+  assert.match(statsSrc, /dachShare90d: 0\.927/);
   assert.match(statsSrc, /views90d: 25_346/);
   assert.match(statsSrc, /watchHours90d: 418\.5/);
   const kit = source("src/pages/media-kit.tsx");
