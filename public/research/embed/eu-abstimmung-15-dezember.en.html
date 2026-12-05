@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, follow">
+  <title>EU Vote on December 15 · TeslaTobi</title>
+  <meta name="description" content="Tesla Assisted Driving (TAD) in the TCMV: France's U-turn, country status, and a live vote simulator." />
+  <link rel="canonical" href="https://techtalktobi.com/en/research/eu-abstimmung-15-dezember">
+  <style>
+    /* Inter (OFL), self-hosted variable font; replaces the Google Fonts request. */
+    @font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(/research/embed/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(/research/embed/fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  </style>
+  <style>
+    /* ==========================================================================
+       TESLATOBI DESIGN TOKENS & BASE RESET
+       ========================================================================== */
+    :root {
+      --mustard: #DDBB38;
+      --navy: #1F3A5F;
+      --dark-gray: #2C2C2C;
+      --ice-blue: #8FD3FF;
+      --white: #FFFFFF;
+      --deep-red: #A11D20;
+      --muted-gray: #7D8794;
+      --glass-bg: rgba(18, 28, 44, 0.56);
+      --glass-bg-strong: rgba(15, 23, 37, 0.74);
+      --glass-border: rgba(143, 211, 255, 0.22);
+      --text-muted: rgba(255, 255, 255, 0.76);
+      --text-subtle: rgba(255, 255, 255, 0.56);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--dark-gray) 100%);
+      color: var(--white);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       APP SHELL (16:9 RECORDING READY + MOBILE ADAPTIVE)
+       ========================================================================== */
+    .deck-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      max-width: 1920px;
+      margin: 0 auto;
+      padding: 20px 36px 14px;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       HEADER (HIDDEN IN RECORDING MODE)
+       ========================================================================== */
+    .deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--mustard);
+      text-transform: uppercase;
+    }
+
+    .deck-title {
+      font-size: clamp(22px, 2.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: var(--white);
+    }
+
+    .mustard {
+      color: var(--mustard);
+    }
+
+    .deck-intro {
+      font-size: clamp(13px, 1.05vw, 15px);
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .step-counter {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--mustard);
+      letter-spacing: 0.06em;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(221, 187, 56, 0.12);
+      border: 1px solid rgba(221, 187, 56, 0.45);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mustard);
+      background: rgba(221, 187, 56, 0.12);
+      border: 1px solid var(--mustard);
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .rec-btn:hover {
+      background: rgba(221, 187, 56, 0.24);
+    }
+
+    .rec-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       FOLDER-STYLE SECTION TABS & FLUSH PROGRESS BAR
+       ========================================================================== */
+    .tabs-wrapper {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      font-size: clamp(11px, 0.9vw, 13px);
+      font-weight: 600;
+      padding: 9px 10px 8px;
+      border: none;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      background: rgba(44, 44, 44, 0.70);
+      color: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s ease, color 0.15s ease;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: rgba(44, 44, 44, 0.92);
+      color: var(--white);
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--navy);
+      font-weight: 900;
+      border-bottom: 2px solid var(--mustard);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .tab-label-mobile {
+      display: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--mustard);
+      width: 6.25%;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       MAIN SLIDE STAGE & SECTION BANNER
+       ========================================================================== */
+    .stage-container {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 0 12px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .section-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: rgba(15, 23, 37, 0.62);
+      border-left: 4px solid var(--mustard);
+      border-bottom: 1px solid rgba(143, 211, 255, 0.22);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      flex-shrink: 0;
+    }
+
+    .section-banner-title {
+      font-size: clamp(13px, 1.05vw, 15px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--mustard);
+      text-transform: uppercase;
+    }
+
+    .section-banner-step {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slide-canvas {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .slide-canvas::-webkit-scrollbar {
+      width: 6px;
+    }
+    .slide-canvas::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    /* ==========================================================================
+       SLIDE TYPOGRAPHY & LAYOUT COMPONENTS
+       ========================================================================== */
+    .slide-headline {
+      font-size: clamp(26px, 2.8vw, 44px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass-panel p {
+      font-size: clamp(15px, 1.2vw, 19px);
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .glass-panel strong {
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .callout-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .callout-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(221, 187, 56, 0.45);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .callout-number {
+      font-size: clamp(32px, 3.4vw, 54px);
+      font-weight: 900;
+      color: var(--mustard);
+      line-height: 1.02;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .callout-label {
+      font-size: clamp(13px, 1.05vw, 16px);
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .callout-sub {
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+
+    .quote-box {
+      border-left: 3px solid var(--mustard);
+      padding: 12px 16px;
+      background: rgba(221, 187, 56, 0.08);
+      border-radius: 0 10px 10px 0;
+    }
+
+    .quote-original {
+      font-size: clamp(15px, 1.25vw, 20px);
+      font-weight: 700;
+      font-style: italic;
+      color: var(--white);
+    }
+
+    .quote-trans {
+      font-size: 14px;
+      color: var(--text-subtle);
+      margin-top: 4px;
+    }
+
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      background: var(--deep-red);
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .rule-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--mustard);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rule-card-num {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--mustard);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .rule-card-title {
+      font-size: clamp(16px, 1.25vw, 20px);
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    .rule-card-desc {
+      font-size: clamp(13px, 1.05vw, 16px);
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .bottom-note {
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: rgba(143, 211, 255, 0.08);
+      border: 1px solid rgba(143, 211, 255, 0.25);
+      font-size: clamp(13px, 1.05vw, 16px);
+      color: var(--white);
+    }
+
+    /* ==========================================================================
+       TABLES (UNFOLDING & COMPACT)
+       ========================================================================== */
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+
+    .data-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ice-blue);
+      padding: 6px 14px;
+      border-bottom: 1px solid rgba(143, 211, 255, 0.25);
+    }
+
+    .data-table td {
+      background: var(--glass-bg);
+      padding: 13px 14px;
+      font-size: clamp(13px, 1.05vw, 16px);
+      line-height: 1.45;
+      color: var(--text-muted);
+      vertical-align: top;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .data-table tr td:first-child {
+      border-top-left-radius: 10px;
+      border-bottom-left-radius: 10px;
+      border-left: 4px solid transparent;
+      font-weight: 900;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .data-table tr td:last-child {
+      border-top-right-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+
+    .data-table tr.row-highlight td {
+      background: rgba(221, 187, 56, 0.14);
+      border-top-color: rgba(221, 187, 56, 0.35);
+      border-bottom-color: rgba(221, 187, 56, 0.35);
+      color: var(--white);
+    }
+
+    .data-table tr.row-highlight td:first-child {
+      border-left: 4px solid var(--mustard);
+      color: var(--mustard);
+    }
+
+    .data-table.compact td {
+      padding: 10px 14px;
+      font-size: clamp(13px, 1vw, 15px);
+    }
+
+    .pct-badge {
+      font-weight: 900;
+      color: var(--mustard);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       SVG CHARTS
+       ========================================================================== */
+    .chart-box {
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 18px 22px 14px;
+    }
+
+    .chart-source {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+    }
+
+    /* ==========================================================================
+       LIVE VOTE SIMULATOR (STEP 14)
+       ========================================================================== */
+    .sim-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      cursor: default;
+    }
+
+    .sim-dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 16px;
+      align-items: center;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+
+    .sim-gauge {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-gauge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .sim-gauge-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+    }
+
+    .sim-gauge-val {
+      font-size: clamp(22px, 2vw, 30px);
+      font-weight: 900;
+      color: var(--mustard);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sim-bar-track {
+      position: relative;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      overflow: visible;
+    }
+
+    .sim-bar-fill {
+      height: 100%;
+      border-radius: 7px;
+      background: var(--mustard);
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+
+    .sim-bar-fill.fail {
+      background: var(--muted-gray);
+    }
+
+    .sim-threshold {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 2px;
+      background: var(--white);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+    }
+
+    .sim-threshold-label {
+      position: absolute;
+      top: 18px;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ice-blue);
+      white-space: nowrap;
+    }
+
+    .sim-verdict {
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-align: center;
+      text-transform: uppercase;
+      min-width: 240px;
+      transition: all 0.2s ease;
+    }
+
+    .sim-verdict.pass {
+      background: var(--mustard);
+      color: var(--navy);
+      box-shadow: 0 4px 20px rgba(221, 187, 56, 0.35);
+    }
+
+    .sim-verdict.fail {
+      background: var(--deep-red);
+      color: var(--white);
+      box-shadow: 0 4px 20px rgba(161, 29, 32, 0.4);
+    }
+
+    .sim-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(143, 211, 255, 0.3);
+      background: rgba(15, 23, 37, 0.65);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--mustard);
+      color: var(--white);
+    }
+
+    .preset-btn.active {
+      background: rgba(221, 187, 56, 0.2);
+      border-color: var(--mustard);
+      color: var(--mustard);
+    }
+
+    .sim-groups {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sim-group {
+      background: var(--glass-bg);
+      border: 1px solid rgba(143, 211, 255, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ice-blue);
+    }
+
+    .sim-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .country-chip {
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(44, 44, 44, 0.55);
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    .country-chip:hover {
+      border-color: rgba(221, 187, 56, 0.6);
+      color: var(--white);
+    }
+
+    .country-chip.yes {
+      background: rgba(221, 187, 56, 0.18);
+      border-color: var(--mustard);
+      color: var(--white);
+    }
+
+    .country-chip .chip-pct {
+      font-weight: 600;
+      font-size: 11px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .country-chip.yes .chip-pct {
+      color: var(--mustard);
+    }
+
+    /* ==========================================================================
+       TIMELINE CARDS (STEP 15)
+       ========================================================================== */
+    .timeline-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-top: 4px solid var(--mustard);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-step {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--mustard);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .timeline-title {
+      font-size: clamp(17px, 1.35vw, 22px);
+      font-weight: 900;
+      color: var(--white);
+    }
+
+    .timeline-desc {
+      font-size: clamp(14px, 1.08vw, 16px);
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       NAVIGATION CONTROLS & FOOTER
+       ========================================================================== */
+    .deck-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(143, 211, 255, 0.22);
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .footer-source {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .footer-center {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(221, 187, 56, 0.25);
+      border-color: var(--mustard);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .shortcut-hint {
+      color: var(--text-subtle);
+      font-size: 12px;
+    }
+
+    .footer-brand {
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--mustard);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       RECORDING MODE
+       ========================================================================== */
+    body.recording-mode .deck-header,
+    body.recording-mode .nav-controls {
+      display: none !important;
+    }
+
+    body.recording-mode .deck-shell {
+      padding-top: 14px;
+    }
+
+    .rec-exit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 9999;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 160, 160, 0.5);
+      background: rgba(161, 29, 32, 0.55);
+      color: #FFD6D6;
+      font-size: 18px;
+      line-height: 1;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 0.4s ease, background 0.15s ease;
+    }
+
+    body.recording-mode .rec-exit-btn {
+      display: flex;
+    }
+
+    .rec-exit-btn.faded {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rec-exit-btn:hover {
+      background: rgba(161, 29, 32, 0.85);
+    }
+
+    /* ==========================================================================
+       MOBILE & SMALL SCREEN ADAPTATIONS (390x844 READY)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .grid-2, .grid-2-equal, .grid-3, .grid-4, .sim-dashboard, .sim-groups {
+        grid-template-columns: 1fr;
+      }
+      .sim-verdict {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      html, body {
+        overflow: auto;
+      }
+      .deck-shell {
+        height: auto;
+        min-height: 100vh;
+        padding: 14px 14px 16px;
+      }
+      .deck-header {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .section-tabs {
+        gap: 3px;
+      }
+      .tab-btn {
+        padding: 7px 4px;
+        font-size: 11px;
+      }
+      .tab-label-desktop {
+        display: none;
+      }
+      .tab-label-mobile {
+        display: inline;
+      }
+      .stage-container {
+        padding: 12px 0;
+      }
+      .slide-canvas {
+        overflow-y: visible;
+        justify-content: flex-start;
+      }
+      .glass-panel {
+        padding: 16px;
+      }
+      .data-table th:nth-child(3),
+      .data-table td:nth-child(3) {
+        display: none;
+      }
+      .deck-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .footer-source {
+        white-space: normal;
+      }
+      .shortcut-hint {
+        display: none;
+      }
+      .footer-center {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pale-red × exit button for Recording Mode -->
+  <button id="recExitBtn" class="rec-exit-btn" title="Exit recording mode" aria-label="Exit recording mode">&times;</button>
+
+  <div class="deck-shell">
+    <!-- MAIN HEADER -->
+    <header class="deck-header">
+      <div class="header-left">
+        <div class="kicker">TESLATOBI RESEARCH &middot; December 5, 2026</div>
+        <h1 class="deck-title">EU VOTE ON <span class="mustard">DECEMBER 15</span></h1>
+        <p class="deck-intro">Tesla Assisted Driving (TAD) in the TCMV: France's U-turn, country status, and a live vote simulator.</p>
+      </div>
+      <div class="header-right">
+        <div id="stepCounter" class="step-counter">01 / 16</div>
+        <button id="recToggleBtn" class="rec-btn" type="button">Recording (R)</button>
+      </div>
+    </header>
+
+    <!-- FOLDER-STYLE SECTION TABS + FLUSH PROGRESS BAR -->
+    <div class="tabs-wrapper">
+      <nav id="sectionTabs" class="section-tabs" aria-label="Sections"></nav>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- MAIN SLIDE STAGE -->
+    <main id="stageContainer" class="stage-container">
+      <div class="section-banner">
+        <div id="sectionBannerTitle" class="section-banner-title">01 &middot; FRANCE'S U-TURN &amp; DECEMBER 15</div>
+        <div id="sectionBannerStep" class="section-banner-step">Step 1 of 16</div>
+      </div>
+      <div id="slideCanvas" class="slide-canvas"></div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="deck-footer">
+      <div id="footerSource" class="footer-source">Source: Minist&egrave;re des Transports (December 4, 2026) &middot; TCMV agenda (December 15, 2026)</div>
+      <div class="footer-center">
+        <div class="nav-controls">
+          <button id="prevBtn" class="nav-btn" type="button">&larr; Back</button>
+          <button id="nextBtn" class="nav-btn" type="button">Next &rarr;</button>
+        </div>
+        <span class="shortcut-hint">&larr; &rarr; / Space &middot; R recording &middot; F fullscreen</span>
+      </div>
+      <div class="footer-brand">TESLATOBI</div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. SECTIONS METADATA (7 SECTIONS, 16 STEPS TOTAL)
+         ======================================================================== */
+      const SECTIONS = [
+        {
+          id: 1,
+          desktopLabel: '1. France & Dec 15',
+          mobileLabel: '1. Start',
+          banner: '01 \u00B7 FRANCE\'S U-TURN & DECEMBER 15',
+          source: 'Source: Minist\u00E8re des Transports (December 4, 2026) \u00B7 TCMV agenda (December 15, 2026)',
+          startStep: 1
+        },
+        {
+          id: 2,
+          desktopLabel: '2. TCMV rules',
+          mobileLabel: '2. Rules',
+          banner: '02 \u00B7 THE TCMV RULES OF THE GAME',
+          source: 'Source: EU Regulation 2018/858 Art. 39 \u00B7 comitology procedure',
+          startStep: 4
+        },
+        {
+          id: 3,
+          desktopLabel: '3. Starting bloc (14)',
+          mobileLabel: '3. Block',
+          banner: '03 \u00B7 THE STARTING BLOC (14 COUNTRIES / 62.5%)',
+          source: 'Source: National authorities \u00B7 BMV (October 6, 2026) \u00B7 Minist\u00E8re des Transports (December 4, 2026) \u00B7 ETSC',
+          startStep: 6
+        },
+        {
+          id: 4,
+          desktopLabel: '4. The 4 review countries',
+          mobileLabel: '4. Review',
+          banner: '04 \u00B7 THE 4 ACTIVE REVIEW COUNTRIES',
+          source: 'Source: Ministerio de Industria (July 23, 2026) \u00B7 Riksdag (August 31, 2026) \u00B7 Reuters/ETSC (May 2026) \u00B7 RT\u00C9 (May 2026)',
+          startStep: 8
+        },
+        {
+          id: 5,
+          desktopLabel: '5. The 9 waiting',
+          mobileLabel: '5. Rest',
+          banner: '05 \u00B7 THE 9 OTHER EU COUNTRIES',
+          source: 'Source: Elektrowoz (April 17, 2026) \u00B7 RAR (June 2026) \u00B7 IMT (September 25, 2026) \u00B7 Totalcar (July 29, 2026) \u00B7 BMIMI (July 7, 2026)',
+          startStep: 12
+        },
+        {
+          id: 6,
+          desktopLabel: '6. Vote simulator',
+          mobileLabel: '6. Calculator',
+          banner: '06 \u00B7 INTERACTIVE VOTE SIMULATOR (DECEMBER 15, 2026)',
+          source: 'Source: Eurostat population shares \u00B7 Own scenario calculation (as of December 5, 2026)',
+          startStep: 14
+        },
+        {
+          id: 7,
+          desktopLabel: '7. After the vote',
+          mobileLabel: '7. Process',
+          banner: '07 \u00B7 AFTER THE VOTE & CONCLUSION',
+          source: 'Source: EU Regulation 2018/858 Art. 39 \u00B7 Minist\u00E8re des Transports (December 4, 2026)',
+          startStep: 15
+        }
+      ];
+
+      /* ========================================================================
+         2. LIVE SIMULATOR DATA (ALL 27 EU STATES)
+         ======================================================================== */
+      const EU_COUNTRIES = [
+        // 12er-Block (28,7 %)
+        { code: 'IT', name: 'Italy', pct: 13.2, group: 'block12' },
+        { code: 'NL', name: 'Netherlands', pct: 4.0, group: 'block12' },
+        { code: 'BE', name: 'Belgium', pct: 2.6, group: 'block12' },
+        { code: 'CZ', name: 'Czechia', pct: 2.4, group: 'block12' },
+        { code: 'DK', name: 'Denmark', pct: 1.3, group: 'block12' },
+        { code: 'FI', name: 'Finland', pct: 1.3, group: 'block12' },
+        { code: 'SK', name: 'Slovakia', pct: 1.2, group: 'block12' },
+        { code: 'HR', name: 'Croatia', pct: 0.9, group: 'block12' },
+        { code: 'LT', name: 'Lithuania', pct: 0.6, group: 'block12' },
+        { code: 'SI', name: 'Slovenia', pct: 0.5, group: 'block12' },
+        { code: 'LV', name: 'Latvia', pct: 0.4, group: 'block12' },
+        { code: 'EE', name: 'Estonia', pct: 0.3, group: 'block12' },
+        // Große Signale
+        { code: 'DE', name: 'Germany', pct: 18.6, group: 'big2' },
+        { code: 'FR', name: 'France', pct: 15.2, group: 'big2' },
+        // 4 Prüfländer
+        { code: 'ES', name: 'Spain', pct: 10.8, group: 'review4' },
+        { code: 'SE', name: 'Sweden', pct: 2.3, group: 'review4' },
+        { code: 'GR', name: 'Greece', pct: 2.3, group: 'review4' },
+        { code: 'IE', name: 'Ireland', pct: 1.2, group: 'review4' },
+        // 9 Wartende
+        { code: 'PL', name: 'Poland', pct: 8.2, group: 'wait9' },
+        { code: 'RO', name: 'Romania', pct: 4.2, group: 'wait9' },
+        { code: 'PT', name: 'Portugal', pct: 2.4, group: 'wait9' },
+        { code: 'HU', name: 'Hungary', pct: 2.1, group: 'wait9' },
+        { code: 'AT', name: 'Austria', pct: 2.0, group: 'wait9' },
+        { code: 'BG', name: 'Bulgaria', pct: 1.4, group: 'wait9' },
+        { code: 'CY', name: 'Cyprus', pct: 0.2, group: 'wait9' },
+        { code: 'LU', name: 'Luxembourg', pct: 0.15, group: 'wait9' },
+        { code: 'MT', name: 'Malta', pct: 0.1, group: 'wait9' }
+      ];
+
+      const BLOCK12_CODES = ['IT','NL','BE','CZ','DK','FI','SK','HR','LT','SI','LV','EE'];
+      const STARTBLOCK_CODES = [...BLOCK12_CODES, 'DE', 'FR'];
+
+      const SIM_PRESETS = [
+        {
+          id: 'startblock',
+          label: 'Starting bloc (14 / 62.5%)',
+          codes: STARTBLOCK_CODES
+        },
+        {
+          id: 'realisticA',
+          label: 'Realistic A: + Spain (15 / 73.3%)',
+          codes: [...STARTBLOCK_CODES, 'ES']
+        },
+        {
+          id: 'realisticB',
+          label: 'Realistic B: + GR & IE (16 / 66.0%)',
+          codes: [...STARTBLOCK_CODES, 'GR', 'IE']
+        },
+        {
+          id: 'worstA',
+          label: 'Worst Case A: 0.2% trap (15 / 64.8%)',
+          codes: [...STARTBLOCK_CODES, 'GR']
+        },
+        {
+          id: 'worstB',
+          label: 'Worst Case B: Without DE (16 / 58.2%)',
+          codes: [...BLOCK12_CODES, 'FR', 'ES', 'GR', 'IE']
+        },
+        {
+          id: 'best',
+          label: 'Best Case (21 / 89.6%)',
+          codes: [...STARTBLOCK_CODES, 'ES', 'PL', 'PT', 'GR', 'AT', 'IE', 'LU']
+        }
+      ];
+
+      // Simulator state persists across slide navigation
+      let simSelected = new Set(STARTBLOCK_CODES);
+      let activePresetId = 'startblock';
+
+      function formatDE(num, decimals = 1) {
+        return num.toFixed(decimals);
+      }
+
+      /* ========================================================================
+         3. UNFOLDING TABLE DATA FOR SECTION 4 (STEPS 8-11)
+         ======================================================================== */
+      const REVIEW_ROWS = [
+        {
+          country: 'Spain',
+          share: '10.8% (48.6 million)',
+          agency: 'Ministry of Industry & DGT',
+          details: 'About 30 test vehicles (~275,000 test km in the ES-AV register with no reported serious incidents). Minister Jordi Hereu (July 23, 2026): no national go-it-alone approach; coordination with the European Commission. Alone enough for 73.3%.'
+        },
+        {
+          country: 'Sweden',
+          share: '2.3% (10.6 million)',
+          agency: 'Transportstyrelsen & Trafikverket',
+          details: 'Limited on-road tests. Trafikverket advised against it on April 30, 2026, because of the speed offset; Infrastructure Minister Andreas Carlson put that in perspective in the Riksdag on August 31, 2026, as "one input among many."'
+        },
+        {
+          country: 'Greece',
+          share: '2.3% (10.4 million)',
+          agency: 'Ministry of Transport',
+          details: 'Announced a fast-track procedure in May 2026 to recognize the RDW certificate (Reuters/ETSC). Has publicly stalled since the summer; no new voting position.'
+        },
+        {
+          country: 'Ireland',
+          share: '1.2% (5.4 million)',
+          agency: 'Dept. of Transport & NSAI',
+          details: 'Legal basis created in March 2026 (Road Traffic Act). Ongoing exchange with NSAI; ministry (May 2026): approval possible once the EU authorization is in place.'
+        }
+      ];
+
+      function renderReviewTable(visibleCount) {
+        const rowsHtml = REVIEW_ROWS.slice(0, visibleCount).map((row, idx) => {
+          const isNewest = idx === visibleCount - 1;
+          return `
+            <tr class="${isNewest ? 'row-highlight' : ''}">
+              <td>${row.country}</td>
+              <td><span class="pct-badge">${row.share}</span></td>
+              <td>${row.agency}</td>
+              <td>${row.details}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <h2 class="slide-headline">WHO PROVIDES THE MISSING <span class="mustard">2.5%</span>?</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Country</th>
+                <th>EU share</th>
+                <th>Authorities</th>
+                <th>Steps so far &amp; public communication</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      }
+
+      /* ========================================================================
+         4. ALL 16 SLIDE DEFINITIONS
+         ======================================================================== */
+      const SLIDES = [
+        // STEP 1
+        {
+          section: 1,
+          render: () => `
+            <h2 class="slide-headline">PARIS SAYS <span class="mustard">YES</span></h2>
+            <div class="grid-2">
+              <div class="glass-panel">
+                <p>On <strong>December 4, 2026</strong>, France's transport minister, <strong>Philippe Tabarot</strong>, unexpectedly changes course and announces a French "Yes" in the EU committee (TCMV).</p>
+                <p>Together with the <strong>12 countries already authorized</strong> (incl. Italy) and <strong>Germany</strong>, the arithmetic now has <strong>14 countries and 62.5% of the EU population</strong> behind Tesla Assisted Driving (TAD).</p>
+                <p>Item 4 on the TCMV agenda on <strong>December 15, 2026</strong> (10:40-11:10 a.m. CET) is marked <strong>"with possible vote"</strong>.</p>
+              </div>
+              <div class="callout-stack">
+                <div class="callout-card">
+                  <div class="callout-number">December 15, 2026</div>
+                  <div class="callout-label">10:40 a.m. &middot; TCMV item 4</div>
+                  <div class="callout-sub">30-minute slot &ldquo;with possible vote&rdquo;</div>
+                </div>
+                <div class="callout-card">
+                  <div class="callout-number">62.5%</div>
+                  <div class="callout-label">14 countries in the starting bloc</div>
+                  <div class="callout-sub">12 recognized states + DE + FR</div>
+                </div>
+              </div>
+            </div>
+          `
+        },
+        // STEP 2
+        {
+          section: 1,
+          render: () => `
+            <h2 class="slide-headline">OFFICIAL STATEMENT FROM <span class="mustard">PARIS</span></h2>
+            <div class="grid-2">
+              <div class="glass-panel">
+                <p>In parallel with Tabarot's statement on X, the French transport ministry (<strong>Minist\u00E8re des Transports</strong>) published a formal press release on <strong>December 4, 2026</strong>.</p>
+                <p>The basis was its own on-road tests with two vehicles, carried out by the independent testing organization <strong>UTAC</strong> in August and September 2026. The ministry confirms that, after the adjustments, the system meets the required safety level.</p>
+                <div class="quote-box">
+                  <div class="quote-original">&ldquo;Conduite assist\u00E9e ne signifie pas conduite autonome.&rdquo;</div>
+                  <div class="quote-trans">Assisted driving is not autonomous driving.</div>
+                </div>
+              </div>
+              <div class="callout-stack">
+                <div class="callout-card">
+                  <div class="callout-number">UTAC</div>
+                  <div class="callout-label">Its own on-road tests, Aug/Sep 2026</div>
+                  <div class="callout-sub">2 equipped test vehicles in France</div>
+                </div>
+              </div>
+            </div>
+          `
+        },
+        // STEP 3
+        {
+          section: 1,
+          render: () => `
+            <h2 class="slide-headline"><span class="mustard">FOUR</span> SPECIFIC CONDITIONS</h2>
+            <div class="grid-4">
+              <div class="rule-card">
+                <div class="rule-card-num">Condition 01</div>
+                <div class="rule-card-title">Speed-limit management</div>
+                <div class="rule-card-desc">Among other things, capping the speed tolerance at a maximum of +10%.</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-num">Condition 02</div>
+                <div class="rule-card-title">Driver attention</div>
+                <div class="rule-card-desc">Tighter monitoring of attention at the wheel.</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-num">Condition 03</div>
+                <div class="rule-card-title">French traffic rules</div>
+                <div class="rule-card-desc">Explicitly named: bus and taxi lanes, traffic lights, and stop signs.</div>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-num">Condition 04</div>
+                <div class="rule-card-title">Map data for France</div>
+                <div class="rule-card-desc">Updated map base for the French road network.</div>
+              </div>
+            </div>
+            <div class="bottom-note">
+              <strong>Implemented by Tesla and validated by RDW:</strong> Paris also requires close rollout monitoring and the immediate handling of driver feedback.
+            </div>
+          `
+        },
+        // STEP 4
+        {
+          section: 2,
+          render: () => `
+            <h2 class="slide-headline"><span class="mustard">DOUBLE</span> TCMV THRESHOLD</h2>
+            <div class="glass-panel" style="margin-bottom: 16px;">
+              <p>In the technical EU committee (TCMV), unanimity is not required, but a <strong>qualified majority</strong> is. Both thresholds must be cleared at the same time: at least <strong>15 of 27 member states</strong> AND at least <strong>65.0% of the EU population</strong>.</p>
+            </div>
+            <div class="chart-box">
+              <svg viewBox="0 0 820 175" width="100%" height="auto" role="img" aria-label="Double threshold in the TCMV: 14 of 15 countries and 62.5 of 65.0 percent">
+                <!-- Row 1: Mitgliedstaaten (0 to 27) -->
+                <text x="0" y="24" fill="#FFFFFF" font-size="14" font-weight="700">Member states (target: \u2265 15 of 27)</text>
+                <text x="820" y="24" fill="#DDBB38" font-size="16" font-weight="900" text-anchor="end">14 / 27</text>
+                <rect x="0" y="34" width="820" height="26" rx="6" fill="#7D8794" fill-opacity="0.32" />
+                <rect x="0" y="34" width="425.2" height="26" rx="6" fill="#DDBB38" />
+                <!-- Threshold at 15/27 = 55.56% -> x = 455.6 -->
+                <line x1="455.6" y1="28" x2="455.6" y2="68" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="462" y="74" fill="#8FD3FF" font-size="12" font-weight="700">Threshold: 15 countries</text>
+
+                <!-- Row 2: EU-Bevölkerung (0 to 100%) -->
+                <text x="0" y="108" fill="#FFFFFF" font-size="14" font-weight="700">EU population (target: \u2265 65.0%)</text>
+                <text x="820" y="108" fill="#DDBB38" font-size="16" font-weight="900" text-anchor="end">62.5%</text>
+                <rect x="0" y="118" width="820" height="26" rx="6" fill="#7D8794" fill-opacity="0.32" />
+                <rect x="0" y="118" width="512.5" height="26" rx="6" fill="#DDBB38" />
+                <!-- Threshold at 65% -> x = 533 -->
+                <line x1="533" y1="112" x2="533" y2="152" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="540" y="158" fill="#8FD3FF" font-size="12" font-weight="700">Threshold: 65.0%</text>
+              </svg>
+              <div class="chart-source">Source: Eurostat / TCMV procedural rules</div>
+            </div>
+          `
+        },
+        // STEP 5
+        {
+          section: 2,
+          render: () => `
+            <div class="alert-pill">THE DECISIVE CATCH</div>
+            <h2 class="slide-headline">AN ABSTENTION COUNTS AS <span class="mustard">NO</span></h2>
+            <div class="grid-2">
+              <div class="glass-panel">
+                <p>In technical EU committees, <strong>abstentions and absences are entirely normal</strong>; especially for smaller countries without their own testing capacity.</p>
+                <p>Under a qualified majority, every abstention or non-participation counts arithmetically <strong>like a no vote</strong>, because 15 countries and 65.0% must be reached with active <strong>yes votes</strong>.</p>
+              </div>
+              <div class="callout-stack">
+                <div class="callout-card">
+                  <div class="callout-number">+1 country</div>
+                  <div class="callout-label">Still short of the 15-country threshold</div>
+                </div>
+                <div class="callout-card">
+                  <div class="callout-number">+2.5%</div>
+                  <div class="callout-label">Still short of the 65.0% threshold</div>
+                </div>
+              </div>
+            </div>
+          `
+        },
+        // STEP 6
+        {
+          section: 3,
+          render: () => `
+            <h2 class="slide-headline"><span class="mustard">FOURTEEN</span> COUNTRIES IN THE STARTING BLOC</h2>
+            <div class="chart-box" style="margin-bottom: 16px;">
+              <svg viewBox="0 0 820 200" width="100%" height="auto" role="img" aria-label="Composition of the starting bloc: 62.5 percent">
+                <!-- Bar 1: 12er-Block (28,7 %) -->
+                <text x="0" y="24" fill="#FFFFFF" font-size="14" font-weight="600">12 recognized countries (incl. IT)</text>
+                <rect x="260" y="8" width="229.6" height="22" rx="5" fill="#7D8794" />
+                <text x="498" y="24" fill="#FFFFFF" font-size="14" font-weight="700">28.7%</text>
+
+                <!-- Bar 2: Deutschland (18,6 %) -->
+                <text x="0" y="68" fill="#FFFFFF" font-size="14" font-weight="600">Germany (BMV signal)</text>
+                <rect x="260" y="52" width="148.8" height="22" rx="5" fill="#7D8794" />
+                <text x="418" y="68" fill="#FFFFFF" font-size="14" font-weight="700">18.6%</text>
+
+                <!-- Bar 3: Frankreich (15,2 %) -->
+                <text x="0" y="112" fill="#FFFFFF" font-size="14" font-weight="600">France (yes pledge, Dec 4)</text>
+                <rect x="260" y="96" width="121.6" height="22" rx="5" fill="#7D8794" />
+                <text x="390" y="112" fill="#FFFFFF" font-size="14" font-weight="700">15.2%</text>
+
+                <!-- Divider -->
+                <line x1="0" y1="136" x2="820" y2="136" stroke="#8FD3FF" stroke-opacity="0.25" stroke-width="1" />
+
+                <!-- Bar 4: Gesamt Startblock (62,5 %) -->
+                <text x="0" y="168" fill="#DDBB38" font-size="15" font-weight="900">Starting bloc total (14 countries)</text>
+                <rect x="260" y="150" width="500" height="26" rx="6" fill="#DDBB38" />
+                <text x="768" y="169" fill="#DDBB38" font-size="16" font-weight="900">62.5%</text>
+              </svg>
+              <div class="chart-source">Source: Eurostat population shares (as of December 5, 2026)</div>
+            </div>
+            <div class="glass-panel">
+              <p><strong>The 12 countries with national recognition (28.7%):</strong> NL, LT, EE, DK, BE, SI, CZ, HR, SK, LV, FI, and <strong>Italy</strong> (since November 19/20, 2026).</p>
+            </div>
+          `
+        },
+        // STEP 7
+        {
+          section: 3,
+          render: () => `
+            <h2 class="slide-headline">TWO OPEN <span class="mustard">RISKS</span></h2>
+            <div class="grid-2-equal">
+              <div class="glass-panel">
+                <div class="rule-card-num">Risk 01</div>
+                <div class="rule-card-title">Germany (18.6%): still formally open</div>
+                <p>The German signal dates from <strong>October 6, 2026</strong> (BMV agreement on a maximum 10% speed tolerance and support for timely EU authorization).</p>
+                <p>The <strong>KBA</strong> is still formally reviewing the RDW documents, however; less binding than France's firm pledge for December 15.</p>
+              </div>
+              <div class="glass-panel">
+                <div class="rule-card-num">Risk 02</div>
+                <div class="rule-card-title">No legal obligation (ETSC)</div>
+                <p>The 12 states with national recognition (e.g. Finland's <strong>Traficom</strong>) are not legally required to vote in the TCMV for EU-wide approval as well.</p>
+                <p>Politically, though, their "Yes" is considered <strong>very likely</strong>.</p>
+              </div>
+            </div>
+          `
+        },
+        // STEPS 8-11 (UNFOLDING TABLE)
+        { section: 4, render: () => renderReviewTable(1) },
+        { section: 4, render: () => renderReviewTable(2) },
+        { section: 4, render: () => renderReviewTable(3) },
+        { section: 4, render: () => renderReviewTable(4) },
+        // STEP 12
+        {
+          section: 5,
+          render: () => `
+            <h2 class="slide-headline">SIX COUNTRIES IN <span class="mustard">WAITING MODE</span></h2>
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Country</th>
+                  <th>EU share</th>
+                  <th>Authority / status</th>
+                  <th>Public positioning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Poland</td>
+                  <td><span class="pct-badge">8.2%</span></td>
+                  <td>TDT / Ministry of Infrastructure</td>
+                  <td>Application April 14, 2026, technical meeting July 14, 2026, supplementary filings with TDT in September 2026; no automatic adoption without a local review.</td>
+                </tr>
+                <tr>
+                  <td>Romania</td>
+                  <td><span class="pct-badge">4.2%</span></td>
+                  <td>RAR</td>
+                  <td>RAR (June 2026): the RDW exemption does not apply; the national traffic code prohibits taking hands off the wheel.</td>
+                </tr>
+                <tr>
+                  <td>Portugal</td>
+                  <td><span class="pct-badge">2.4%</span></td>
+                  <td>IMT</td>
+                  <td>IMT (September 25, 2026): no validation of its own has been carried out; waiting for the EU decision in the TCMV.</td>
+                </tr>
+                <tr>
+                  <td>Hungary</td>
+                  <td><span class="pct-badge">2.1%</span></td>
+                  <td>KBM</td>
+                  <td>KBM (July 29, 2026): follows the EU legal framework; no details while negotiations are ongoing.</td>
+                </tr>
+                <tr>
+                  <td>Austria</td>
+                  <td><span class="pct-badge">2.0%</span></td>
+                  <td>BMIMI</td>
+                  <td>BMIMI (July 7, 2026): no national go-it-alone approach; waiting for the EU vote.</td>
+                </tr>
+                <tr>
+                  <td>Luxembourg</td>
+                  <td><span class="pct-badge">0.15%</span></td>
+                  <td>Ministries</td>
+                  <td>Ministerial test approval since June 2026; no customer release so far.</td>
+                </tr>
+              </tbody>
+            </table>
+          `
+        },
+        // STEP 13
+        {
+          section: 5,
+          render: () => `
+            <h2 class="slide-headline">THREE <span class="mustard">SILENT</span> STATES</h2>
+            <div class="grid-2">
+              <div class="glass-panel">
+                <p>From <strong>Bulgaria (1.4%)</strong>, <strong>Cyprus (0.2%)</strong>, and <strong>Malta (0.1%)</strong>, there have so far been no public statements or test approvals at all.</p>
+                <p>The common pattern among the 9 laggards: <strong>national snap decisions are rejected</strong>; the decision is deliberately deferred to Brussels.</p>
+              </div>
+              <div class="callout-stack">
+                <div class="callout-card">
+                  <div class="callout-number">0</div>
+                  <div class="callout-label">Declared no votes among the waiting countries</div>
+                  <div class="callout-sub">But a high risk of abstention in the TCMV</div>
+                </div>
+              </div>
+            </div>
+          `
+        },
+        // STEP 14: LIVE VOTE SIMULATOR
+        {
+          section: 6,
+          render: () => `
+            <h2 class="slide-headline" style="margin-bottom: 12px;">LIVE VOTE <span class="mustard">SIMULATOR</span></h2>
+            <div id="simRoot" class="sim-wrapper"></div>
+          `,
+          afterRender: () => renderSimulator()
+        },
+        // STEP 15
+        {
+          section: 7,
+          render: () => `
+            <h2 class="slide-headline">WHAT FOLLOWS A <span class="mustard">YES</span></h2>
+            <div class="grid-3">
+              <div class="timeline-card">
+                <div class="timeline-step">Step 1</div>
+                <div class="timeline-title">December 15, 2026 &middot; TCMV vote</div>
+                <div class="timeline-desc">Qualified majority (\u2265 15 countries and \u2265 65.0% of the population) for the European Commission's draft.</div>
+              </div>
+              <div class="timeline-card">
+                <div class="timeline-step">Step 2</div>
+                <div class="timeline-title">European Commission &middot; implementing decision</div>
+                <div class="timeline-desc">Formal adoption and publication of the decision under Article 39 of EU Regulation 2018/858.</div>
+              </div>
+              <div class="timeline-card">
+                <div class="timeline-step">Step 3</div>
+                <div class="timeline-title">RDW &rarr; OTA-Update</div>
+                <div class="timeline-desc">The Dutch RDW converts the national exemption into an EU-wide type approval. After that, activation comes via an OTA update; without a separate national legal ordinance in France or other EU states.</div>
+              </div>
+            </div>
+            <div class="bottom-note">
+              <strong>Realistic time frame:</strong> Because of the two formal steps in Brussels and The Hague, several days to a few weeks still lie between a positive vote and OTA activation.
+            </div>
+          `
+        },
+        // STEP 16
+        {
+          section: 7,
+          render: () => `
+            <h2 class="slide-headline">TWO <span class="mustard">KEY FACTORS</span></h2>
+            <div class="grid-2-equal">
+              <div class="glass-panel">
+                <div class="rule-card-num">Factor 01</div>
+                <div class="rule-card-title">1. GERMANY (18.6%)</div>
+                <p>Will Berlin convert the October signal into a formal yes vote by December 15?</p>
+                <p>Without Germany, the starting bloc falls to <strong>43.9%</strong>; even with Spain, that is then no longer enough.</p>
+              </div>
+              <div class="glass-panel">
+                <div class="rule-card-num">Factor 02</div>
+                <div class="rule-card-title">2. SPAIN OR GR + IE</div>
+                <p>At least <strong>Spain (10.8%)</strong>; or <strong>Greece (2.3%) and Ireland (1.2%)</strong> together; must come out of abstention in order to avoid the 0.2% trap.</p>
+              </div>
+            </div>
+            <div class="bottom-note" style="border-color: rgba(221, 187, 56, 0.5); background: rgba(221, 187, 56, 0.1);">
+              <strong class="mustard">Open question:</strong> At 10:40 a.m. on December 15, will it really say &ldquo;vote&rdquo;; or only &ldquo;with possible vote&rdquo;?
+            </div>
+          `
+        }
+      ];
+
+      /* ========================================================================
+         5. LIVE VOTE SIMULATOR RENDER & INTERACTION
+         ======================================================================== */
+      function renderSimulator() {
+        const root = document.getElementById('simRoot');
+        if (!root) return;
+
+        let yesCount = 0;
+        let yesPop = 0;
+        EU_COUNTRIES.forEach((c) => {
+          if (simSelected.has(c.code)) {
+            yesCount += 1;
+            yesPop += c.pct;
+          }
+        });
+        // Avoid floating point drift
+        yesPop = Math.round(yesPop * 100) / 100;
+
+        const countPass = yesCount >= 15;
+        const popPass = yesPop >= 65.0;
+        const overallPass = countPass && popPass;
+
+        const countPctBar = Math.min(100, (yesCount / 27) * 100);
+        const popPctBar = Math.min(100, yesPop);
+
+        const presetsHtml = SIM_PRESETS.map((p) => `
+          <button type="button" class="preset-btn ${activePresetId === p.id ? 'active' : ''}" data-preset="${p.id}">
+            ${p.label}
+          </button>
+        `).join('');
+
+        const renderGroup = (groupKey, title) => {
+          const chips = EU_COUNTRIES.filter((c) => c.group === groupKey).map((c) => {
+            const isYes = simSelected.has(c.code);
+            return `
+              <button type="button" class="country-chip ${isYes ? 'yes' : ''}" data-code="${c.code}" title="${c.name} (${formatDE(c.pct, c.pct === 0.15 ? 2 : 1)}%)">
+                <span>${c.code}</span>
+                <span class="chip-pct">${formatDE(c.pct, c.pct === 0.15 ? 2 : 1)}%</span>
+              </button>
+            `;
+          }).join('');
+          return `
+            <div class="sim-group">
+              <div class="sim-group-title">${title}</div>
+              <div class="sim-chips">${chips}</div>
+            </div>
+          `;
+        };
+
+        root.innerHTML = `
+          <div class="sim-dashboard">
+            <div class="sim-gauge">
+              <div class="sim-gauge-header">
+                <span class="sim-gauge-label">YES VOTES (COUNTRIES)</span>
+                <span class="sim-gauge-val">${yesCount} / 27</span>
+              </div>
+              <div class="sim-bar-track">
+                <div class="sim-bar-fill ${countPass ? '' : 'fail'}" style="width: ${countPctBar}%;"></div>
+                <div class="sim-threshold" style="left: ${(15 / 27) * 100}%;">
+                  <span class="sim-threshold-label">\u2265 15</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-gauge">
+              <div class="sim-gauge-header">
+                <span class="sim-gauge-label">EU POPULATION</span>
+                <span class="sim-gauge-val">${formatDE(yesPop, 1)}%</span>
+              </div>
+              <div class="sim-bar-track">
+                <div class="sim-bar-fill ${popPass ? '' : 'fail'}" style="width: ${popPctBar}%;"></div>
+                <div class="sim-threshold" style="left: 65%;">
+                  <span class="sim-threshold-label">\u2265 65.0%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-verdict ${overallPass ? 'pass' : 'fail'}">
+              ${overallPass ? 'QUALIFIED MAJORITY REACHED' : 'FAILED (NO MAJORITY)'}
+            </div>
+          </div>
+
+          <div class="sim-presets">${presetsHtml}</div>
+
+          <div class="sim-groups">
+            ${renderGroup('block12', 'Bloc of 12 (28.7%)')}
+            ${renderGroup('big2', 'Major signals (DE & FR)')}
+            ${renderGroup('review4', '4 review countries (ES, SE, GR, IE)')}
+            ${renderGroup('wait9', '9 waiting EU countries')}
+          </div>
+        `;
+
+        // Bind preset buttons
+        root.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const preset = SIM_PRESETS.find((p) => p.id === btn.dataset.preset);
+            if (preset) {
+              simSelected = new Set(preset.codes);
+              activePresetId = preset.id;
+              renderSimulator();
+            }
+          });
+        });
+
+        // Bind country chips
+        root.querySelectorAll('.country-chip').forEach((chip) => {
+          chip.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const code = chip.dataset.code;
+            if (simSelected.has(code)) {
+              simSelected.delete(code);
+            } else {
+              simSelected.add(code);
+            }
+            activePresetId = null;
+            renderSimulator();
+          });
+        });
+      }
+
+      /* ========================================================================
+         6. DECK STATE, RENDERING & NAVIGATION
+         ======================================================================== */
+      const totalSteps = SLIDES.length;
+      let currentStep = 1;
+
+      const stepCounterEl = document.getElementById('stepCounter');
+      const sectionTabsEl = document.getElementById('sectionTabs');
+      const progressFillEl = document.getElementById('progressFill');
+      const sectionBannerTitleEl = document.getElementById('sectionBannerTitle');
+      const sectionBannerStepEl = document.getElementById('sectionBannerStep');
+      const slideCanvasEl = document.getElementById('slideCanvas');
+      const footerSourceEl = document.getElementById('footerSource');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const stageContainer = document.getElementById('stageContainer');
+      const recToggleBtn = document.getElementById('recToggleBtn');
+      const recExitBtn = document.getElementById('recExitBtn');
+
+      function buildTabs() {
+        sectionTabsEl.innerHTML = SECTIONS.map((sec) => `
+          <button type="button" class="tab-btn" data-sec="${sec.id}" data-start="${sec.startStep}">
+            <span class="tab-label-desktop">${sec.desktopLabel}</span>
+            <span class="tab-label-mobile">${sec.mobileLabel}</span>
+          </button>
+        `).join('');
+
+        sectionTabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            goToStep(parseInt(btn.dataset.start, 10));
+          });
+        });
+      }
+
+      function goToStep(step) {
+        const clamped = Math.max(1, Math.min(totalSteps, step));
+        currentStep = clamped;
+        const slide = SLIDES[currentStep - 1];
+        const section = SECTIONS.find((s) => s.id === slide.section);
+
+        // Update URL hash
+        if (window.location.hash !== '#' + currentStep) {
+          history.replaceState(null, '', '#' + currentStep);
+        }
+
+        // Update Header Counter & Progress Bar
+        const padded = String(currentStep).padStart(2, '0');
+        stepCounterEl.textContent = `${padded} / ${totalSteps}`;
+        progressFillEl.style.width = `${(currentStep / totalSteps) * 100}%`;
+
+        // Update Active Tab
+        sectionTabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', parseInt(btn.dataset.sec, 10) === section.id);
+        });
+
+        // Update Banner & Footer Source
+        sectionBannerTitleEl.textContent = section.banner;
+        sectionBannerStepEl.textContent = `Step ${currentStep} of ${totalSteps}`;
+        footerSourceEl.textContent = section.source;
+
+        // Render Slide Content
+        slideCanvasEl.innerHTML = slide.render();
+        slideCanvasEl.scrollTop = 0;
+        if (typeof slide.afterRender === 'function') {
+          slide.afterRender();
+        }
+
+        // Update Nav Buttons
+        prevBtn.disabled = currentStep === 1;
+        nextBtn.disabled = currentStep === totalSteps;
+      }
+
+      function nextStep() {
+        if (currentStep < totalSteps) goToStep(currentStep + 1);
+      }
+
+      function prevStep() {
+        if (currentStep > 1) goToStep(currentStep - 1);
+      }
+
+      /* ========================================================================
+         7. RECORDING MODE & AUTO-FADE EXIT BUTTON
+         ======================================================================== */
+      let recFadeTimer = null;
+
+      function showRecExitTemporarily() {
+        if (!document.body.classList.contains('recording-mode')) return;
+        recExitBtn.classList.remove('faded');
+        clearTimeout(recFadeTimer);
+        recFadeTimer = setTimeout(() => {
+          recExitBtn.classList.add('faded');
+        }, 3000);
+      }
+
+      function setRecordingMode(active) {
+        document.body.classList.toggle('recording-mode', active);
+        if (active) {
+          showRecExitTemporarily();
+        } else {
+          clearTimeout(recFadeTimer);
+          recExitBtn.classList.remove('faded');
+        }
+      }
+
+      function toggleRecordingMode() {
+        setRecordingMode(!document.body.classList.contains('recording-mode'));
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      /* ========================================================================
+         8. EVENT LISTENERS (STRICTLY NO 1-9 SHORTCUTS)
+         ======================================================================== */
+      prevBtn.addEventListener('click', (e) => { e.stopPropagation(); prevStep(); });
+      nextBtn.addEventListener('click', (e) => { e.stopPropagation(); nextStep(); });
+      recToggleBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleRecordingMode(); });
+      recExitBtn.addEventListener('click', (e) => { e.stopPropagation(); setRecordingMode(false); });
+
+      document.addEventListener('mousemove', () => {
+        if (document.body.classList.contains('recording-mode')) {
+          showRecExitTemporarily();
+        }
+      });
+
+      // Click anywhere on slide canvas advances, except interactive elements
+      stageContainer.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, .sim-wrapper')) return;
+        nextStep();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        // Never bind number keys 1-9
+        if (e.key >= '1' && e.key <= '9') return;
+
+        switch (e.key) {
+          case 'ArrowRight':
+          case 'ArrowDown':
+          case 'PageDown':
+          case ' ':
+            e.preventDefault();
+            nextStep();
+            break;
+          case 'ArrowLeft':
+          case 'ArrowUp':
+          case 'PageUp':
+          case 'Backspace':
+            e.preventDefault();
+            prevStep();
+            break;
+          case 'Home':
+            e.preventDefault();
+            goToStep(1);
+            break;
+          case 'End':
+            e.preventDefault();
+            goToStep(totalSteps);
+            break;
+          case 'r':
+          case 'R':
+            e.preventDefault();
+            toggleRecordingMode();
+            break;
+          case 'f':
+          case 'F':
+            e.preventDefault();
+            toggleFullscreen();
+            break;
+          case 'Escape':
+            if (document.body.classList.contains('recording-mode')) {
+              e.preventDefault();
+              setRecordingMode(false);
+            }
+            break;
+          default:
+            break;
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        const parsed = parseInt(window.location.hash.replace('#', ''), 10);
+        if (!isNaN(parsed) && parsed >= 1 && parsed <= totalSteps && parsed !== currentStep) {
+          goToStep(parsed);
+        }
+      });
+
+      /* ========================================================================
+         9. INIT
+         ======================================================================== */
+      buildTabs();
+      const initialHash = parseInt(window.location.hash.replace('#', ''), 10);
+      goToStep(!isNaN(initialHash) && initialHash >= 1 && initialHash <= totalSteps ? initialHash : 1);
+    })();
+  </script>
+</body>
+</html>

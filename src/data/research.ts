@@ -15,6 +15,7 @@ export const RESEARCH_SLUGS = [
   "tesla-sicherheit-model-3-y",
   "fsd-v15-reality-view",
   "reality-view-gesetzeslage",
+  "eu-abstimmung-15-dezember",
 ] as const;
 
 export type ResearchSlug = (typeof RESEARCH_SLUGS)[number];
@@ -479,6 +480,34 @@ export const research: ResearchPiece[] = [
       { en: "Reality View", de: "Reality View" },
       { en: "UNECE R171", de: "UNECE R171" },
       { en: "StVO", de: "StVO" },
+    ],
+    paragraphs: [],
+  },
+  {
+    slug: "eu-abstimmung-15-dezember",
+    kind: "tool",
+    category: "autonomous-driving",
+    date: "2026-12",
+    published: "2026-12-05",
+    image: "/images/research-eu-abstimmung-15-dezember.jpg",
+    noBanner: true,
+    // Title from the deck. Page dek from the deck intro. COPY-REVIEW.
+    title: {
+      en: "EU Vote on December 15",
+      de: "EU-Abstimmung am 15. Dezember",
+    },
+    dek: {
+      en: "Tesla Assisted Driving (TAD) in the TCMV: France's U-turn, country status, and a live vote simulator.",
+      de: "Tesla Assisted Driving (TAD) im TCMV: Frankreichs Kehrtwende, Länderstatus und Live-Stimmen-Simulator.",
+    },
+    cardTitle: {
+      en: "EU Vote on December 15",
+      de: "EU-Abstimmung am 15. Dezember",
+    },
+    tags: [
+      { en: "TAD", de: "TAD" },
+      { en: "TCMV", de: "TCMV" },
+      { en: "EU", de: "EU" },
     ],
     paragraphs: [],
   },

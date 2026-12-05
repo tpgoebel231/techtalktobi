@@ -118,6 +118,11 @@
       "permanent": true
     },
     {
+      "source": "/research/eu-abstimmung-15-dezember",
+      "destination": "/de/research/eu-abstimmung-15-dezember",
+      "permanent": true
+    },
+    {
       "source": "/ai-robotics/Humanoid_Robotics_Stack_May2026.pdf",
       "destination": "/research/Humanoid_Robotics_Stack_May2026.pdf",
       "permanent": true
