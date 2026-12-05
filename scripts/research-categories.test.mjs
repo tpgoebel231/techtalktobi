@@ -31,6 +31,7 @@ const EXPECTED = {
   "vw-automatisiertes-fahren": "autonomous-driving",
   "fsd-v15-reality-view": "autonomous-driving",
   "reality-view-gesetzeslage": "autonomous-driving",
+  "eu-abstimmung-15-dezember": "autonomous-driving",
   "ai-robotics": "robotics",
   "tesla-gruenheide": "robotics",
   muskonomy: "muskonomy",
@@ -122,7 +123,7 @@ test("sitemap lists all six category pages with lastmod and hreflang", () => {
       const loc = `${SITE_ORIGIN}/${locale}/research/topics/${topic}`;
       const block = sitemap.split("<url>").find((chunk) => chunk.includes(`<loc>${loc}</loc>`));
       assert.ok(block, loc);
-      const lastmod = topic === "autonomous-driving" ? "2026-12-01" : topic === "muskonomy" ? "2026-11-26" : "2026-11-20";
+      const lastmod = topic === "autonomous-driving" ? "2026-12-05" : topic === "muskonomy" ? "2026-11-26" : "2026-11-20";
       assert.ok(block.includes(`<lastmod>${lastmod}</lastmod>`), `${loc} lastmod ${lastmod}`);
       assert.ok(block.includes(`hreflang="de" href="${SITE_ORIGIN}/de/research/topics/${topic}"`));
       assert.ok(block.includes(`hreflang="x-default" href="${SITE_ORIGIN}/en/research/topics/${topic}"`));
@@ -145,6 +146,8 @@ test("bare category URLs bounce to the English pages; existing bounces stay", ()
   assert.ok(!("/en/research/fsd-v15-reality-view" in LEGACY_PAGE_REDIRECTS));
   assert.equal(LEGACY_PAGE_REDIRECTS["/research/reality-view-gesetzeslage"], "/de/research/reality-view-gesetzeslage");
   assert.ok(!("/en/research/reality-view-gesetzeslage" in LEGACY_PAGE_REDIRECTS));
+  assert.equal(LEGACY_PAGE_REDIRECTS["/research/eu-abstimmung-15-dezember"], "/de/research/eu-abstimmung-15-dezember");
+  assert.ok(!("/en/research/eu-abstimmung-15-dezember" in LEGACY_PAGE_REDIRECTS));
 });
 
 test("German nav label stays Recherche", () => {

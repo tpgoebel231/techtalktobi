@@ -10,6 +10,7 @@ import { TuevAdacEvTestsDashboard } from "@/components/tuev-adac-ev-tests-dashbo
 import { TeslaSicherheitModel3YDashboard } from "@/components/tesla-sicherheit-model-3-y-dashboard";
 import { FsdV15RealityViewDashboard } from "@/components/fsd-v15-reality-view-dashboard";
 import { RealityViewGesetzeslageDashboard } from "@/components/reality-view-gesetzeslage-dashboard";
+import { EuAbstimmung15DezemberDashboard } from "@/components/eu-abstimmung-15-dezember-dashboard";
 import { VwAutomatisiertesFahrenDashboard } from "@/components/vw-automatisiertes-fahren-dashboard";
 import { MuskonomyMap } from "@/components/muskonomy-map";
 import { ResearchCard } from "@/components/research-card";
@@ -155,6 +156,8 @@ function widgetFor(slug: ResearchSlug) {
       return <FsdV15RealityViewDashboard />;
     case "reality-view-gesetzeslage":
       return <RealityViewGesetzeslageDashboard />;
+    case "eu-abstimmung-15-dezember":
+      return <EuAbstimmung15DezemberDashboard />;
   }
 }
 
