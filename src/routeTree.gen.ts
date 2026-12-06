@@ -20,6 +20,9 @@ import { Route as LocaleImpressumRouteImport } from './routes/$locale/impressum'
 import { Route as LocaleImprintRouteImport } from './routes/$locale/imprint'
 import { Route as LocaleMediaKitRouteImport } from './routes/$locale/media-kit'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale/privacy'
+import { Route as ApiDoodleRouteImport } from './routes/api/doodle'
+import { Route as DoodleIndexRouteImport } from './routes/doodle/index'
+import { Route as DoodlePollIdRouteImport } from './routes/doodle/$pollId'
 import { Route as LocaleLiveInBonnIndexRouteImport } from './routes/$locale/live-in-bonn/index'
 import { Route as LocaleLiveInBonnDetailsRouteImport } from './routes/$locale/live-in-bonn/details'
 import { Route as LocaleMediaIndexRouteImport } from './routes/$locale/media/index'
@@ -87,6 +90,21 @@ const LocalePrivacyRoute = LocalePrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
   getParentRoute: () => LocaleRouteRoute,
+} as any)
+const ApiDoodleRoute = ApiDoodleRouteImport.update({
+  id: '/api/doodle',
+  path: '/api/doodle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoodleIndexRoute = DoodleIndexRouteImport.update({
+  id: '/doodle/',
+  path: '/doodle/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DoodlePollIdRoute = DoodlePollIdRouteImport.update({
+  id: '/doodle/$pollId',
+  path: '/doodle/$pollId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleLiveInBonnIndexRoute = LocaleLiveInBonnIndexRouteImport.update({
   id: '/live-in-bonn/',
@@ -161,7 +179,10 @@ export interface FileRoutesByFullPath {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/api/doodle': typeof ApiDoodleRoute
+  '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale/': typeof LocaleIndexRoute
+  '/doodle/': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
@@ -185,7 +206,10 @@ export interface FileRoutesByTo {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/api/doodle': typeof ApiDoodleRoute
+  '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale': typeof LocaleIndexRoute
+  '/doodle': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
@@ -211,7 +235,10 @@ export interface FileRoutesById {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/api/doodle': typeof ApiDoodleRoute
+  '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale/': typeof LocaleIndexRoute
+  '/doodle/': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
@@ -238,7 +265,10 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/api/doodle'
+    | '/doodle/$pollId'
     | '/$locale/'
+    | '/doodle/'
     | '/$locale/live-in-bonn/details'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
@@ -262,7 +292,10 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/api/doodle'
+    | '/doodle/$pollId'
     | '/$locale'
+    | '/doodle'
     | '/$locale/live-in-bonn/details'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
@@ -287,7 +320,10 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/api/doodle'
+    | '/doodle/$pollId'
     | '/$locale/'
+    | '/doodle/'
     | '/$locale/live-in-bonn/details'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
@@ -306,6 +342,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
+  ApiDoodleRoute: typeof ApiDoodleRoute
+  DoodlePollIdRoute: typeof DoodlePollIdRoute
+  DoodleIndexRoute: typeof DoodleIndexRoute
   ApiHelgaAuthorizeRoute: typeof ApiHelgaAuthorizeRoute
   ApiHelgaListenRoute: typeof ApiHelgaListenRoute
   ApiHelgaListenLinkRoute: typeof ApiHelgaListenLinkRoute
@@ -391,6 +430,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/privacy'
       preLoaderRoute: typeof LocalePrivacyRouteImport
       parentRoute: typeof LocaleRouteRoute
+    }
+    '/api/doodle': {
+      id: '/api/doodle'
+      path: '/api/doodle'
+      fullPath: '/api/doodle'
+      preLoaderRoute: typeof ApiDoodleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doodle/': {
+      id: '/doodle/'
+      path: '/doodle'
+      fullPath: '/doodle/'
+      preLoaderRoute: typeof DoodleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doodle/$pollId': {
+      id: '/doodle/$pollId'
+      path: '/doodle/$pollId'
+      fullPath: '/doodle/$pollId'
+      preLoaderRoute: typeof DoodlePollIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/$locale/live-in-bonn/': {
       id: '/$locale/live-in-bonn/'
@@ -523,6 +583,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRouteRoute: LocaleRouteRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
+  ApiDoodleRoute: ApiDoodleRoute,
+  DoodlePollIdRoute: DoodlePollIdRoute,
+  DoodleIndexRoute: DoodleIndexRoute,
   ApiHelgaAuthorizeRoute: ApiHelgaAuthorizeRoute,
   ApiHelgaListenRoute: ApiHelgaListenRoute,
   ApiHelgaListenLinkRoute: ApiHelgaListenLinkRoute,
@@ -532,3 +595,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}

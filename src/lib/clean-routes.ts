@@ -18,6 +18,13 @@ export const CLEAN_ROUTE_PATHS = [
  */
 export const LIVE_IN_BONN_LISTED = false;
 
+/** Scheduling polls are unlisted. Same tracker skip as a clean route, but they keep the site fonts. */
+export function isDoodlePath(pathname: string | undefined): boolean {
+  if (!pathname) return false;
+  const path = pathname.replace(/\/+$/, "").replace(/\.html$/, "") || "/";
+  return path === "/doodle" || path.startsWith("/doodle/");
+}
+
 export function isCleanPath(pathname: string | undefined): boolean {
   if (!pathname) return false;
   const path = pathname.replace(/\/+$/, "").replace(/\.html$/, "") || "/";

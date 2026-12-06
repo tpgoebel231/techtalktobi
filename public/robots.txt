@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /temp/
 Disallow: /internal
+Disallow: /doodle
+Disallow: /api/doodle
 
 Sitemap: https://techtalktobi.com/sitemap.xml
