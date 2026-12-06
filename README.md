@@ -32,6 +32,16 @@ npm run dev
 
 Auth is off (`VITE_AUTH_ENABLED=false`).
 
+## Scheduling polls (`/doodle`)
+
+Group scheduling lives at `/doodle` (share links are `/doodle/<id>`). It is not in the nav or the sitemap, and the pages send `noindex`. Polls and votes are private JSON in the same Vercel Blob store as Helga recordings, under a `doodle/` prefix. The browser never receives a blob URL.
+
+On the Vercel project, connect a Blob store if one is not connected yet (Storage → Blob → connect to this project). That sets `BLOB_READ_WRITE_TOKEN` for Production and Preview. Helga already uses that variable, so a project that stores call audio needs nothing new. Redeploy `main` after the token exists. There is no database migration.
+
+`npm run dev` writes polls to `.data/doodle` when `BLOB_READ_WRITE_TOKEN` is unset. `DOODLE_DATA_DIR` overrides that directory for local use only. Do not set it on Vercel. With `VERCEL` set and no Blob token, the API returns 503.
+
+The API runs only on the TanStack server (the Vercel project). A static GitHub Pages snapshot has no `/api/doodle`.
+
 ## Helga
 
 The About page call button is off. The only switch is `HELGA_CALL_BUTTON_ENABLED` in `src/lib/helga.ts`. It ships as `false`, which hides “Talk to Helga” and “Mit Helga sprechen”. Set it to `true`, and update the assertion in `src/lib/helga-call-button.test.ts`, to show the button again. Do not use a Vercel env var for this: GitHub Pages never reads that environment, so techtalktobi.com would keep the button. The API routes stay mounted either way.
