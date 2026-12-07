@@ -29,11 +29,6 @@ import { Route as LocaleMediaIndexRouteImport } from './routes/$locale/media/ind
 import { Route as LocaleMediaSlugRouteImport } from './routes/$locale/media/$slug'
 import { Route as LocaleResearchIndexRouteImport } from './routes/$locale/research/index'
 import { Route as LocaleResearchSlugRouteImport } from './routes/$locale/research/$slug'
-import { Route as ApiHelgaAuthorizeRouteImport } from './routes/api/helga/authorize'
-import { Route as ApiHelgaListenRouteImport } from './routes/api/helga/listen'
-import { Route as ApiHelgaListenLinkRouteImport } from './routes/api/helga/listen-link'
-import { Route as ApiHelgaRecordingRouteImport } from './routes/api/helga/recording'
-import { Route as ApiHelgaWebhookRouteImport } from './routes/api/helga/webhook'
 import { Route as LocaleResearchTopicsTopicRouteImport } from './routes/$locale/research/topics/$topic'
 
 const IndexRoute = IndexRouteImport.update({
@@ -136,31 +131,6 @@ const LocaleResearchSlugRoute = LocaleResearchSlugRouteImport.update({
   path: '/research/$slug',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
-const ApiHelgaAuthorizeRoute = ApiHelgaAuthorizeRouteImport.update({
-  id: '/api/helga/authorize',
-  path: '/api/helga/authorize',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiHelgaListenRoute = ApiHelgaListenRouteImport.update({
-  id: '/api/helga/listen',
-  path: '/api/helga/listen',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiHelgaListenLinkRoute = ApiHelgaListenLinkRouteImport.update({
-  id: '/api/helga/listen-link',
-  path: '/api/helga/listen-link',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiHelgaRecordingRoute = ApiHelgaRecordingRouteImport.update({
-  id: '/api/helga/recording',
-  path: '/api/helga/recording',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiHelgaWebhookRoute = ApiHelgaWebhookRouteImport.update({
-  id: '/api/helga/webhook',
-  path: '/api/helga/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LocaleResearchTopicsTopicRoute =
   LocaleResearchTopicsTopicRouteImport.update({
     id: '/research/topics/$topic',
@@ -186,11 +156,6 @@ export interface FileRoutesByFullPath {
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
-  '/api/helga/authorize': typeof ApiHelgaAuthorizeRoute
-  '/api/helga/listen': typeof ApiHelgaListenRoute
-  '/api/helga/listen-link': typeof ApiHelgaListenLinkRoute
-  '/api/helga/recording': typeof ApiHelgaRecordingRoute
-  '/api/helga/webhook': typeof ApiHelgaWebhookRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media/': typeof LocaleMediaIndexRoute
   '/$locale/research/': typeof LocaleResearchIndexRoute
@@ -213,11 +178,6 @@ export interface FileRoutesByTo {
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
-  '/api/helga/authorize': typeof ApiHelgaAuthorizeRoute
-  '/api/helga/listen': typeof ApiHelgaListenRoute
-  '/api/helga/listen-link': typeof ApiHelgaListenLinkRoute
-  '/api/helga/recording': typeof ApiHelgaRecordingRoute
-  '/api/helga/webhook': typeof ApiHelgaWebhookRoute
   '/$locale/live-in-bonn': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media': typeof LocaleMediaIndexRoute
   '/$locale/research': typeof LocaleResearchIndexRoute
@@ -242,11 +202,6 @@ export interface FileRoutesById {
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
-  '/api/helga/authorize': typeof ApiHelgaAuthorizeRoute
-  '/api/helga/listen': typeof ApiHelgaListenRoute
-  '/api/helga/listen-link': typeof ApiHelgaListenLinkRoute
-  '/api/helga/recording': typeof ApiHelgaRecordingRoute
-  '/api/helga/webhook': typeof ApiHelgaWebhookRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media/': typeof LocaleMediaIndexRoute
   '/$locale/research/': typeof LocaleResearchIndexRoute
@@ -272,11 +227,6 @@ export interface FileRouteTypes {
     | '/$locale/live-in-bonn/details'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
-    | '/api/helga/authorize'
-    | '/api/helga/listen'
-    | '/api/helga/listen-link'
-    | '/api/helga/recording'
-    | '/api/helga/webhook'
     | '/$locale/live-in-bonn/'
     | '/$locale/media/'
     | '/$locale/research/'
@@ -299,11 +249,6 @@ export interface FileRouteTypes {
     | '/$locale/live-in-bonn/details'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
-    | '/api/helga/authorize'
-    | '/api/helga/listen'
-    | '/api/helga/listen-link'
-    | '/api/helga/recording'
-    | '/api/helga/webhook'
     | '/$locale/live-in-bonn'
     | '/$locale/media'
     | '/$locale/research'
@@ -327,11 +272,6 @@ export interface FileRouteTypes {
     | '/$locale/live-in-bonn/details'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
-    | '/api/helga/authorize'
-    | '/api/helga/listen'
-    | '/api/helga/listen-link'
-    | '/api/helga/recording'
-    | '/api/helga/webhook'
     | '/$locale/live-in-bonn/'
     | '/$locale/media/'
     | '/$locale/research/'
@@ -345,11 +285,6 @@ export interface RootRouteChildren {
   ApiDoodleRoute: typeof ApiDoodleRoute
   DoodlePollIdRoute: typeof DoodlePollIdRoute
   DoodleIndexRoute: typeof DoodleIndexRoute
-  ApiHelgaAuthorizeRoute: typeof ApiHelgaAuthorizeRoute
-  ApiHelgaListenRoute: typeof ApiHelgaListenRoute
-  ApiHelgaListenLinkRoute: typeof ApiHelgaListenLinkRoute
-  ApiHelgaRecordingRoute: typeof ApiHelgaRecordingRoute
-  ApiHelgaWebhookRoute: typeof ApiHelgaWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -494,41 +429,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleResearchSlugRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
-    '/api/helga/authorize': {
-      id: '/api/helga/authorize'
-      path: '/api/helga/authorize'
-      fullPath: '/api/helga/authorize'
-      preLoaderRoute: typeof ApiHelgaAuthorizeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/helga/listen': {
-      id: '/api/helga/listen'
-      path: '/api/helga/listen'
-      fullPath: '/api/helga/listen'
-      preLoaderRoute: typeof ApiHelgaListenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/helga/listen-link': {
-      id: '/api/helga/listen-link'
-      path: '/api/helga/listen-link'
-      fullPath: '/api/helga/listen-link'
-      preLoaderRoute: typeof ApiHelgaListenLinkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/helga/recording': {
-      id: '/api/helga/recording'
-      path: '/api/helga/recording'
-      fullPath: '/api/helga/recording'
-      preLoaderRoute: typeof ApiHelgaRecordingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/helga/webhook': {
-      id: '/api/helga/webhook'
-      path: '/api/helga/webhook'
-      fullPath: '/api/helga/webhook'
-      preLoaderRoute: typeof ApiHelgaWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/$locale/research/topics/$topic': {
       id: '/$locale/research/topics/$topic'
       path: '/research/topics/$topic'
@@ -586,21 +486,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDoodleRoute: ApiDoodleRoute,
   DoodlePollIdRoute: DoodlePollIdRoute,
   DoodleIndexRoute: DoodleIndexRoute,
-  ApiHelgaAuthorizeRoute: ApiHelgaAuthorizeRoute,
-  ApiHelgaListenRoute: ApiHelgaListenRoute,
-  ApiHelgaListenLinkRoute: ApiHelgaListenLinkRoute,
-  ApiHelgaRecordingRoute: ApiHelgaRecordingRoute,
-  ApiHelgaWebhookRoute: ApiHelgaWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

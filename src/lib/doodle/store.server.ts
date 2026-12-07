@@ -1,9 +1,8 @@
 /**
  * Poll persistence.
  *
- * Production: private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set
- * (the same token Helga recordings use). Objects live under `doodle/`
- * and are never exposed as public URLs.
+ * Production: private Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set.
+ * Objects live under `doodle/` and are never exposed as public URLs.
  *
  * Local dev: `.data/doodle`, or `DOODLE_DATA_DIR`. Do not set that on Vercel.
  * On Vercel with no token the store is unavailable and the API returns 503.

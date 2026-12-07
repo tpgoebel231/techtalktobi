@@ -304,7 +304,7 @@ describe("poll API", () => {
     assert.equal(forged.status, 403);
 
     const missing = await handleDoodleRequest(
-      request("GET", "http://localhost/api/doodle?id=../helga-recordings-no", undefined, {
+      request("GET", "http://localhost/api/doodle?id=../other-store-no", undefined, {
         "x-forwarded-for": "203.0.113.41",
       }),
       store,

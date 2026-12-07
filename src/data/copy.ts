@@ -111,21 +111,6 @@ export const copy = {
       consultCta: "Advisory",
       mediaKitCta: "October 2026 YouTube Studio export (PDF)",
     },
-    helga: {
-      talk: "Talk to Helga",
-      close: "Close",
-      dek: "Helga is Tobias Goebel's assistant. The microphone is used only while the call is open.",
-      start: "Start",
-      stop: "Stop",
-      connecting: "Connecting…",
-      live: "On the call",
-      idle: "Not on a call",
-      micDenied:
-        "Microphone blocked. Allow the microphone for this site in your browser settings, then try again.",
-      micUnavailable: "This browser has no microphone available.",
-      error: "The call could not start. Try again in a moment.",
-      recording: "This conversation may be recorded for operations review.",
-    },
     consulting: {
       eyebrow: "Advisory",
       title: "Advisory on autonomous systems",
@@ -302,21 +287,6 @@ export const copy = {
       otherProductions: "Weitere Produktionen",
       consultCta: "Beratung",
       mediaKitCta: "YouTube-Studio-Export, Oktober 2026 (PDF)",
-    },
-    helga: {
-      talk: "Mit Helga sprechen",
-      close: "Schließen",
-      dek: "Helga ist die Assistentin von Tobias Goebel. Das Mikrofon wird nur während des Gesprächs verwendet.",
-      start: "Start",
-      stop: "Beenden",
-      connecting: "Verbindung…",
-      live: "Im Gespräch",
-      idle: "Kein Gespräch",
-      micDenied:
-        "Mikrofon blockiert. Erlauben Sie das Mikrofon für diese Website in den Browser-Einstellungen und versuchen Sie es erneut.",
-      micUnavailable: "In diesem Browser ist kein Mikrofon verfügbar.",
-      error: "Das Gespräch konnte nicht starten. Bitte versuchen Sie es gleich noch einmal.",
-      recording: "Dieses Gespräch kann für die betriebliche Prüfung aufgezeichnet werden.",
     },
     consulting: {
       eyebrow: "Beratung",
