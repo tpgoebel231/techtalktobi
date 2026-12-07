@@ -101,5 +101,30 @@ test("submit keeps the current scroll position and does not jump to the banner",
 
 test("next and previous still scroll to the top of the new page", () => {
   assert.match(html, /\$\("prevBtn"\)\.addEventListener\("click", \(\) => \{ if \(page > 0\) \{ page--; render\(\); scrollTo\(0, 0\); \} \}\);/);
-  assert.match(html, /\$\("nextBtn"\)\.addEventListener\("click", \(\) => \{ if \(\(page \+ 1\) \* PER_PAGE < flat\.length\) \{ page\+\+; render\(\); scrollTo\(0, 0\); \} \}\);/);
+  assert.match(html, /\$\("nextBtn"\)\.addEventListener\("click", \(\) => \{ goNextPage\(\); \}\);/);
+  assert.match(html, /function goNextPage\(\) \{\s*if \(\(page \+ 1\) \* PER_PAGE >= flat\.length\) return false;\s*page\+\+;\s*render\(\);\s*scrollTo\(0, 0\);\s*return true;\s*\}/);
+});
+
+test("a successful submit with a next page advances like Next; errors and the last page stay", () => {
+  const submitStart = html.indexOf('$("reviewForm").addEventListener("submit"');
+  const submitEnd = html.indexOf("if (token) load()");
+  const submit = html.slice(submitStart, submitEnd);
+  const successStart = submit.indexOf('const r = await call("POST", "/api/decisions"');
+  const catchStart = submit.indexOf("} catch (err) {");
+  assert.ok(successStart > 0 && catchStart > successStart);
+  const success = submit.slice(successStart, catchStart);
+  const advanceAt = success.indexOf("if (goNextPage()) {");
+  assert.ok(advanceAt > 0, "success path should try to advance with the Next logic");
+  // Advance happens only after the saved decisions are recorded.
+  assert.ok(success.indexOf("saved.set(d.comment_id, d)") < advanceAt);
+  // Early returns (validation problems, nothing new) happen before the POST, so they never advance.
+  assert.ok(submit.indexOf("if (problems.length)") < successStart);
+  assert.ok(submit.indexOf("if (!decisions.length)") < successStart);
+  // Error path: no advance, scroll kept.
+  const errPath = submit.slice(catchStart);
+  assert.doesNotMatch(errPath, /goNextPage/);
+  assert.match(errPath, /window\.scrollTo\(0, scrollY\)/);
+  // Last page: goNextPage returns false, so the old stay-put scroll logic runs.
+  const afterAdvance = success.slice(advanceAt);
+  assert.match(afterAdvance, /window\.scrollTo\(0, scrollY\)/);
 });
