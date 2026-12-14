@@ -11,9 +11,9 @@ const media = source("src/pages/media.tsx");
 const kit = source("src/pages/media-kit.tsx");
 const mediaLinks = source("src/data/media.ts");
 
-test("TeslaTobi gender is the standalone 95.9 / 4.1 / 0.1 report, not 97.1 / 2.9", () => {
-  assert.match(statsSrc, /male: 0\.959/);
-  assert.match(statsSrc, /female: 0\.041/);
+test("TeslaTobi gender is the standalone 94.5 / 5.4 / 0.1 report, not 97.1 / 2.9", () => {
+  assert.match(statsSrc, /male: 0\.945/);
+  assert.match(statsSrc, /female: 0\.054/);
   assert.match(statsSrc, /userSpecified: 0\.001/);
   assert.doesNotMatch(statsSrc, /0\.971|97\.1|0\.029|2\.9|male: 0\.957|female: 0\.042/);
   assert.doesNotMatch(grid, /97\.1|2\.9/);
@@ -23,18 +23,18 @@ test("TeslaTobi gender is the standalone 95.9 / 4.1 / 0.1 report, not 97.1 / 2.9
 
 test("both channels keep current figures and add the kit sponsor numbers", () => {
   // TeslaTobi: existing fields refreshed Dec 2026; TechTalk-Tobi unchanged
-  assert.match(statsSrc, /subscribers: 10_900/);
-  assert.match(statsSrc, /totalViews: 4_151_267/);
-  assert.match(statsSrc, /views90d: 1_158_359/);
-  assert.match(statsSrc, /watchHours90d: 61_357/);
+  assert.match(statsSrc, /subscribers: 11_300/);
+  assert.match(statsSrc, /totalViews: 4_328_470/);
+  assert.match(statsSrc, /views90d: 1_236_470/);
+  assert.match(statsSrc, /watchHours90d: 73_578/);
   assert.match(statsSrc, /medianViews: 13_038/);
   assert.match(statsSrc, /meanViews: 14_271/);
-  assert.match(statsSrc, /dachShare90d: 0\.927/);
-  assert.match(statsSrc, /code: "DE", share: 0\.772/);
-  assert.match(statsSrc, /code: "AT", share: 0\.086/);
-  assert.match(statsSrc, /code: "CH", share: 0\.069/);
-  assert.match(statsSrc, /band: "13-17", share: 0\.009/);
-  assert.match(statsSrc, /band: "65\+", share: 0\.162/);
+  assert.match(statsSrc, /dachShare90d: 0\.933/);
+  assert.match(statsSrc, /code: "DE", share: 0\.775/);
+  assert.match(statsSrc, /code: "AT", share: 0\.088/);
+  assert.match(statsSrc, /code: "CH", share: 0\.07/);
+  assert.match(statsSrc, /band: "13-17", share: 0\.01/);
+  assert.match(statsSrc, /band: "65\+", share: 0\.164/);
   // TechTalk-Tobi
   assert.match(statsSrc, /subscribers: 271/);
   assert.match(statsSrc, /totalViews: 32_234/);
@@ -64,14 +64,8 @@ test("the stats grid and as-of line appear on the kit and media pages", () => {
   assert.match(grid, /copy\.age/);
   assert.match(kit, /ChannelStatsGrid/);
   assert.match(media, /ChannelStatsGrid/);
-  assert.match(
-    copy,
-    /statsAsOf: "As of December 1, 2026 \(YouTube Analytics, 90 days Sep 3 to Dec 1, 2026\)"/,
-  );
-  assert.match(
-    copy,
-    /statsAsOf: "Stand: 1. Dez. 2026 \(YouTube Analytics, 90 Tage vom 3. Sep. bis 1. Dez. 2026\)"/,
-  );
+  assert.match(copy, /TeslaTobi as of December 11, 2026 \(YouTube Analytics, 90 days Sep 13 to Dec 11, 2026\)/);
+  assert.match(copy, /TeslaTobi: Stand 11\. Dez\. 2026 \(YouTube Analytics, 90 Tage vom 13\. Sep\. bis 11\. Dez\. 2026\)/);
 });
 
 test("the October 2026 Studio export PDF path is unchanged and relabeled", () => {
