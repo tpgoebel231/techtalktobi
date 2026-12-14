@@ -131,7 +131,8 @@ export const copy = {
         "Use Tobias P. Goebel as the name. TeslaTobi for the German YouTube channel, TechTalkTobi for the English channel. Online: tpgoebel. Headshot as supplied. Not affiliated with Tesla, Inc.",
       headshot: "Download headshot",
       stats: "Channel numbers",
-      statsAsOf: "As of December 1, 2026 (YouTube Analytics, 90 days Sep 3 to Dec 1, 2026)",
+      statsAsOf:
+        "TeslaTobi as of December 11, 2026 (YouTube Analytics, 90 days Sep 13 to Dec 11, 2026), except median and mean views per video (December 1, 2026). TechTalkTobi: 90 days to Nov 17, 2026.",
       teslaSubscribers: "subscribers",
       teslaViews: "total views",
       teslaDach: "DACH share, last 90 days",
@@ -308,7 +309,8 @@ export const copy = {
         "Bitte Tobias P. Goebel als Namen verwenden. TeslaTobi für den deutschen YouTube-Kanal, TechTalkTobi für den englischen. Online: tpgoebel. Porträt bitte wie bereitgestellt. Nicht verbunden mit Tesla, Inc.",
       headshot: "Porträt herunterladen",
       stats: "Kanalzahlen",
-      statsAsOf: "Stand: 1. Dez. 2026 (YouTube Analytics, 90 Tage vom 3. Sep. bis 1. Dez. 2026)",
+      statsAsOf:
+        "TeslaTobi: Stand 11. Dez. 2026 (YouTube Analytics, 90 Tage vom 13. Sep. bis 11. Dez. 2026), außer Median und Mittelwert der Aufrufe je Video (1. Dez. 2026). TechTalkTobi: 90 Tage bis 17. Nov. 2026.",
       teslaSubscribers: "Abonnenten",
       teslaViews: "Aufrufe insgesamt",
       teslaDach: "DACH-Anteil, letzte 90 Tage",
