@@ -22,14 +22,14 @@ test("home shows the three newest pieces", async () => {
   const mod = await loadResearchModule();
   const newest = mod.newestResearch(3).map((p) => p.slug);
   assert.deepEqual(newest, [
+    "tesla-hw3-europa",
     "eu-abstimmung-15-dezember",
     "reality-view-gesetzeslage",
-    "fsd-v15-reality-view",
   ]);
   assert.deepEqual(mod.newestResearch(3, "en").map((p) => p.slug), [
+    "tesla-hw3-europa",
     "eu-abstimmung-15-dezember",
     "reality-view-gesetzeslage",
-    "fsd-v15-reality-view",
   ]);
   assert.deepEqual(mod.newestResearch(3, "de").map((p) => p.slug), newest);
   const dates = mod.researchNewestFirst().map((p) => p.date);
@@ -54,11 +54,11 @@ test("More research prefers the same topic, then the newest pieces", async () =>
   }
   assert.deepEqual(
     mod.relatedResearch("tesla-gruenheide", 3).map((p) => p.slug),
-    ["ai-robotics", "eu-abstimmung-15-dezember", "reality-view-gesetzeslage"],
+    ["ai-robotics", "tesla-hw3-europa", "eu-abstimmung-15-dezember"],
   );
   assert.deepEqual(
     mod.relatedResearch("tesla-gruenheide", 3, "en").map((p) => p.slug),
-    ["ai-robotics", "eu-abstimmung-15-dezember", "reality-view-gesetzeslage"],
+    ["ai-robotics", "tesla-hw3-europa", "eu-abstimmung-15-dezember"],
   );
 });
 
@@ -79,6 +79,7 @@ test("internal cards and links open in the same tab", () => {
     "src/components/fsd-v15-reality-view-dashboard.tsx",
     "src/components/reality-view-gesetzeslage-dashboard.tsx",
     "src/components/eu-abstimmung-15-dezember-dashboard.tsx",
+    "src/components/tesla-hw3-europa-dashboard.tsx",
     "src/components/gruenheide-dashboard.tsx",
   ]) {
     const text = source(file);
@@ -104,6 +105,7 @@ test("slide-deck embeds get a phone height and an Open deck button", () => {
     "src/components/fsd-v15-reality-view-dashboard.tsx",
     "src/components/reality-view-gesetzeslage-dashboard.tsx",
     "src/components/eu-abstimmung-15-dezember-dashboard.tsx",
+    "src/components/tesla-hw3-europa-dashboard.tsx",
   ]) {
     const text = source(file);
     assert.match(text, /className=\{DECK_FRAME_CLASS\}/, file);

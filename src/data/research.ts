@@ -16,6 +16,7 @@ export const RESEARCH_SLUGS = [
   "fsd-v15-reality-view",
   "reality-view-gesetzeslage",
   "eu-abstimmung-15-dezember",
+  "tesla-hw3-europa",
 ] as const;
 
 export type ResearchSlug = (typeof RESEARCH_SLUGS)[number];
@@ -508,6 +509,34 @@ export const research: ResearchPiece[] = [
       { en: "TAD", de: "TAD" },
       { en: "TCMV", de: "TCMV" },
       { en: "EU", de: "EU" },
+    ],
+    paragraphs: [],
+  },
+  {
+    slug: "tesla-hw3-europa",
+    kind: "tool",
+    category: "autonomous-driving",
+    date: "2026-12",
+    published: "2026-12-17",
+    image: "/images/research-tesla-hw3-europa.jpg",
+    noBanner: true,
+    // Title from the deck. Page dek from the deck subtitle.
+    title: {
+      en: "Tesla HW3 in Europe: The Solution Options",
+      de: "Tesla HW3 in Europa: Die Lösungsoptionen",
+    },
+    dek: {
+      en: "Facts on the RDW approval, an analysis of the European HW3 fleet, and estimated costs for Tesla.",
+      de: "Fakten zur RDW-Zulassung, Europa-Flottenanalyse und geschätzte Kosten für Tesla",
+    },
+    cardTitle: {
+      en: "Tesla HW3 in Europe: The Solution Options",
+      de: "Tesla HW3 in Europa: Die Lösungsoptionen",
+    },
+    tags: [
+      { en: "HW3", de: "HW3" },
+      { en: "RDW", de: "RDW" },
+      { en: "FSD", de: "FSD" },
     ],
     paragraphs: [],
   },
