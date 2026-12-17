@@ -564,6 +564,17 @@
       color: var(--muted-text);
     }
 
+    .footer-sources a {
+      color: var(--ice-blue);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(143, 211, 255, 0.35);
+    }
+
+    .footer-sources a:hover {
+      color: var(--mustard);
+      border-bottom-color: var(--mustard);
+    }
+
     .footer-sources {
       flex: 1.4;
       line-height: 1.4;
@@ -710,7 +721,7 @@
     <!-- Footer -->
     <footer class="deck-footer">
       <div class="footer-sources" id="footerSources">
-        Sources: NTA Ireland SPSV rules • European approval and fleet data (as of December 2026)
+        Sources: <a href="https://www.irishstatutebook.ie/2025/en/si/0092.html" target="_blank" rel="noopener noreferrer">NTA Ireland SPSV rules</a> (<a href="https://www.nationaltransport.ie/wp-content/uploads/2023/07/SPSV-Age-Rules-July-2023.pdf" target="_blank" rel="noopener noreferrer">NTA leaflet</a>) • European approval and fleet data (as of December 2026)
       </div>
       <div class="footer-keys">← → / Space • R Recording • F Fullscreen</div>
       <div class="footer-wordmark">TESLATOBI</div>
@@ -722,12 +733,12 @@
       const sections = [
         {
           banner: "STARTING POINT: TIME PRESSURE & EUROPEAN FLEET",
-          sources: "Sources: NTA Ireland SPSV taxi rules • European fleet estimate (incl. Norway, UK & Switzerland, December 2026)",
+          sources: "Sources: <a href='https://www.irishstatutebook.ie/2025/en/si/0092.html' target='_blank' rel='noopener noreferrer'>NTA Ireland SPSV taxi rules</a> (<a href='https://www.nationaltransport.ie/wp-content/uploads/2023/07/SPSV-Age-Rules-July-2023.pdf' target='_blank' rel='noopener noreferrer'>NTA leaflet</a>) • European fleet estimate (incl. Norway, UK & Switzerland, December 2026)",
           startStep: 0
         },
         {
           banner: "EXCLUSIVE RESEARCH: RDW & REGULATION",
-          sources: "Sources: Our own Woo requests to the Dutch RDW (July 2026 & December 15, 2026) • UNECE R171.02 / Mercedes-Benz",
+          sources: "Sources: <a href='https://x.com/tpgoebel/status/2133148623651451373' target='_blank' rel='noopener noreferrer'>Our own Woo requests to the Dutch RDW (July 2026 & December 15, 2026)</a> (<a href='https://www.rdw.nl/en/news/2026/rdw-explanation-of-european-type-approval-for-tesla-assisted-driving' target='_blank' rel='noopener noreferrer'>RDW</a>) • <a href='https://documents.un.org/api/symbol/access?s=ECE/TRANS/WP.29/2026/86&amp;l=en&amp;t=pdf' target='_blank' rel='noopener noreferrer'>UNECE R171.02</a> (<a href='https://documents.un.org/api/symbol/access?s=ECE/TRANS/WP.29/1192&amp;l=en&amp;t=pdf' target='_blank' rel='noopener noreferrer'>WP.29 report</a>) / <a href='https://media.mercedes-benz.com/en/article/20b8a6c7-b424-4225-af81-2b7d2cf89e21' target='_blank' rel='noopener noreferrer'>Mercedes-Benz</a>",
           startStep: 2
         },
         {
@@ -812,7 +823,7 @@
               <div class="glass-panel">
                 <ul class="fact-list">
                   <li><strong>Woo request #1 (July 2026 / report October 2026)</strong> to the Dutch RDW: After a brief email exchange, Tesla had not even started the type-approval process for HW3.</li>
-                  <li><strong>Second Woo request (as of December 14/15, 2026):</strong> Tesla still has not filed an application for Hardware 3.</li>
+                  <li><strong>As of December 16, 2026:</strong> According to an informal RDW reply to Tobias's Woo request of December 15, Tesla still has not filed an HW3 application; there is no official confirmation (<a href='https://x.com/tpgoebel/status/2133148623651451373' target='_blank' rel='noopener noreferrer'>source: X post</a>).</li>
                   <li><strong>Conclusion:</strong> The frequently cited excuse of a “backlog at the authorities” does not hold for HW3: without an application, there is no review.</li>
                 </ul>
                 <div class="warning-box">
@@ -826,9 +837,9 @@
                   <div class="callout-desc">For HW3 with the RDW</div>
                 </div>
                 <div class="callout-card">
-                  <div class="callout-value">Dec 15, 2026</div>
+                  <div class="callout-value">Dec 16, 2026</div>
                   <div class="callout-divider"></div>
-                  <div class="callout-desc">As of the 2nd Woo request</div>
+                  <div class="callout-desc">As of the informal RDW reply</div>
                 </div>
               </div>
             </div>
@@ -842,16 +853,16 @@
             <div class="two-col-layout">
               <div class="glass-panel">
                 <ul class="fact-list">
-                  <li><strong>Common assumption:</strong> Tesla is deliberately holding back the HW3 application until the updated <strong>UNECE regulation R171.02</strong> takes effect in Europe in January.</li>
+                  <li><strong>Common assumption:</strong> Tesla is deliberately holding back the HW3 application until the updated <strong>UNECE regulation R171.02</strong> takes effect in Europe, expected from December 27, 2026 (according to the UK Department for Transport, <a href='https://notanfsdtracker.com/foi-uk-dft-no-objection-un-r171-series-02-tesla-fsd' target='_blank' rel='noopener noreferrer'>source</a>).</li>
                   <li><strong>Counterevidence from Mercedes-Benz:</strong> Mercedes planned ahead and already received the corresponding approval in advance.</li>
                   <li><strong>Key point:</strong> Filing early was entirely possible from a regulatory standpoint; there was no substantive reason to wait.</li>
                 </ul>
               </div>
               <div class="callouts-stack">
                 <div class="callout-card">
-                  <div class="callout-value">JANUARY</div>
+                  <div class="callout-value">Dec 27, 2026</div>
                   <div class="callout-divider"></div>
-                  <div class="callout-desc">UNECE R171.02 takes effect</div>
+                  <div class="callout-desc">Expected entry into force of UNECE R171.02</div>
                 </div>
                 <div class="callout-card">
                   <div class="callout-value">MERCEDES</div>
@@ -1158,7 +1169,7 @@
         stepCounterEl.textContent = counterText;
         bannerStepMiniEl.textContent = counterText;
         sectionBannerTitleEl.textContent = sec.banner;
-        footerSourcesEl.textContent = sec.sources;
+        footerSourcesEl.innerHTML = sec.sources;
         slideHeadlineEl.innerHTML = slide.headline;
 
         // Animation neu triggern

@@ -63,7 +63,8 @@ test("German file keeps the deck text", () => {
     "DIE DOPPELTE",
     "KEIN</span> ANTRAG BEIM RDW",
     "UNECE R171.02",
-    "Zweite Woo-Anfrage (Stand 14./15. Dezember 2026)",
+    "Stand 16.12.2026:",
+    "voraussichtlich ab 27. Dezember 2026 (laut britischem Verkehrsministerium,",
     "Option 5: Volle Rückerstattung",
     "~450-540 MIO. €",
     "Baujahre 2019-2023",
@@ -84,8 +85,8 @@ test("English file is translated: no leftover German UI, English date and number
   assert.ok(en.includes("Recording [R]"));
   assert.ok(en.includes("Sources:"));
   assert.ok(en.includes("December 2026"));
-  assert.ok(en.includes("December 14/15, 2026"));
-  assert.ok(en.includes("Dec 15, 2026"));
+  assert.ok(en.includes("As of December 16, 2026:"));
+  assert.ok(en.includes("Dec 16, 2026"));
   assert.ok(!/\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(visible));
   assert.ok(en.includes("← Back"));
   assert.ok(en.includes("Next →"));
