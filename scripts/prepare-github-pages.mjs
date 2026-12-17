@@ -128,6 +128,7 @@ export const LEGACY_PAGE_REDIRECTS = {
   "/research/fsd-v15-reality-view": "/de/research/fsd-v15-reality-view",
   "/research/reality-view-gesetzeslage": "/de/research/reality-view-gesetzeslage",
   "/research/eu-abstimmung-15-dezember": "/de/research/eu-abstimmung-15-dezember",
+  "/research/tesla-hw3-europa": "/de/research/tesla-hw3-europa",
   // Bare category URLs follow /research (English index).
   "/research/topics": "/en/research",
   "/research/topics/autonomous-driving": "/en/research/topics/autonomous-driving",

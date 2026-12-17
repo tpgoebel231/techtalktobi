@@ -123,6 +123,11 @@
       "permanent": true
     },
     {
+      "source": "/research/tesla-hw3-europa",
+      "destination": "/de/research/tesla-hw3-europa",
+      "permanent": true
+    },
+    {
       "source": "/ai-robotics/Humanoid_Robotics_Stack_May2026.pdf",
       "destination": "/research/Humanoid_Robotics_Stack_May2026.pdf",
       "permanent": true
