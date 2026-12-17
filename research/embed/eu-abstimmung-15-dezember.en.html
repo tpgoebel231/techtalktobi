@@ -790,6 +790,18 @@
       color: var(--text-subtle);
     }
 
+    .footer-source a,
+    .glass-panel a {
+      color: #8FD3FF;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(143, 211, 255, 0.35);
+    }
+
+    .footer-source a:hover,
+    .glass-panel a:hover {
+      color: var(--mustard, #DDBB38);
+    }
+
     .footer-source {
       flex: 1;
       white-space: nowrap;
@@ -977,7 +989,7 @@
       <div class="header-left">
         <div class="kicker">TESLATOBI RESEARCH &middot; December 5, 2026</div>
         <h1 class="deck-title">EU VOTE ON <span class="mustard">DECEMBER 15</span></h1>
-        <p class="deck-intro">Tesla Assisted Driving (TAD) in the TCMV: France's U-turn, country status, and a live vote simulator.</p>
+        <p class="deck-intro">Tesla Assisted Driving (TAD) in the TCMV: France's U-turn, country status, and a live vote simulator. <strong>Result on December 15, 2026: positive opinion</strong> (22 in favor, 0 against, 1 abstention, 4 not represented).</p>
       </div>
       <div class="header-right">
         <div id="stepCounter" class="step-counter">01 / 16</div>
@@ -1004,7 +1016,7 @@
 
     <!-- FOOTER -->
     <footer class="deck-footer">
-      <div id="footerSource" class="footer-source">Source: Minist&egrave;re des Transports (December 4, 2026) &middot; TCMV agenda (December 15, 2026)</div>
+      <div id="footerSource" class="footer-source">Source: Minist&egrave;re des Transports (December 4, 2026) &middot; TCMV agenda (December 15, 2026) &middot; <a href="https://x.com/PhilippeTabarot/status/2128806633266413803" target="_blank" rel="noopener noreferrer">Philippe Tabarot on X</a></div>
       <div class="footer-center">
         <div class="nav-controls">
           <button id="prevBtn" class="nav-btn" type="button">&larr; Back</button>
@@ -1029,7 +1041,7 @@
           desktopLabel: '1. France & Dec 15',
           mobileLabel: '1. Start',
           banner: '01 \u00B7 FRANCE\'S U-TURN & DECEMBER 15',
-          source: 'Source: Minist\u00E8re des Transports (December 4, 2026) \u00B7 TCMV agenda (December 15, 2026)',
+          source: 'Source: Minist\u00E8re des Transports (December 4, 2026) \u00B7 TCMV agenda (December 15, 2026) \u00B7 <a href="https://x.com/PhilippeTabarot/status/2128806633266413803" target="_blank" rel="noopener noreferrer">Philippe Tabarot on X</a>',
           startStep: 1
         },
         {
@@ -1259,7 +1271,7 @@
             <h2 class="slide-headline">OFFICIAL STATEMENT FROM <span class="mustard">PARIS</span></h2>
             <div class="grid-2">
               <div class="glass-panel">
-                <p>In parallel with Tabarot's statement on X, the French transport ministry (<strong>Minist\u00E8re des Transports</strong>) published a formal press release on <strong>December 4, 2026</strong>.</p>
+                <p>In parallel with <a href="https://x.com/PhilippeTabarot/status/2128806633266413803" target="_blank" rel="noopener noreferrer">Tabarot's statement on X</a>, the French transport ministry (<strong>Minist\u00E8re des Transports</strong>) published a formal press release on <strong>December 4, 2026</strong>.</p>
                 <p>The basis was its own on-road tests with two vehicles, carried out by the independent testing organization <strong>UTAC</strong> in August and September 2026. The ministry confirms that, after the adjustments, the system meets the required safety level.</p>
                 <div class="quote-box">
                   <div class="quote-original">&ldquo;Conduite assist\u00E9e ne signifie pas conduite autonome.&rdquo;</div>
@@ -1536,6 +1548,7 @@
             <div class="bottom-note">
               <strong>Realistic time frame:</strong> Because of the two formal steps in Brussels and The Hague, several days to a few weeks still lie between a positive vote and OTA activation.
             </div>
+            <div class="bottom-note" style="border-color: rgba(221, 187, 56, 0.5); background: rgba(221, 187, 56, 0.1);"><strong>Result on December 15, 2026:</strong> The TCMV delivered a positive opinion: 22 member states voted in favor, 0 against, 1 abstained, 4 were not represented; the population threshold was met (<a href='https://ec.europa.eu/transparency/comitology-register/screen/documents/120276/1' target='_blank' rel='noopener noreferrer'>source: Comitology Register</a>, <a href='https://www.bmv.de/SharedDocs/DE/Pressemitteilungen/2026/118-bilger-wichtiger-schritt-fuer-die-mobilitaet-der-zukunft-in-europa.html' target='_blank' rel='noopener noreferrer'>BMV press release</a>).</div>
           `
         },
         // STEP 16
@@ -1547,7 +1560,7 @@
               <div class="glass-panel">
                 <div class="rule-card-num">Factor 01</div>
                 <div class="rule-card-title">1. GERMANY (18.6%)</div>
-                <p>Will Berlin convert the October signal into a formal yes vote by December 15?</p>
+                <p>Did Berlin convert the October signal into a formal yes vote by December 15?</p>
                 <p>Without Germany, the starting bloc falls to <strong>43.9%</strong>; even with Spain, that is then no longer enough.</p>
               </div>
               <div class="glass-panel">
@@ -1557,7 +1570,7 @@
               </div>
             </div>
             <div class="bottom-note" style="border-color: rgba(221, 187, 56, 0.5); background: rgba(221, 187, 56, 0.1);">
-              <strong class="mustard">Open question:</strong> At 10:40 a.m. on December 15, will it really say &ldquo;vote&rdquo;; or only &ldquo;with possible vote&rdquo;?
+              <strong class="mustard">Open question before the vote:</strong> At 10:40 a.m. on December 15, did it really say &ldquo;vote&rdquo;; or only &ldquo;with possible vote&rdquo;?
             </div>
           `
         }
@@ -1743,7 +1756,7 @@
         // Update Banner & Footer Source
         sectionBannerTitleEl.textContent = section.banner;
         sectionBannerStepEl.textContent = `Step ${currentStep} of ${totalSteps}`;
-        footerSourceEl.textContent = section.source;
+        footerSourceEl.innerHTML = section.source;
 
         // Render Slide Content
         slideCanvasEl.innerHTML = slide.render();

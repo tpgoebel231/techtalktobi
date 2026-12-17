@@ -790,6 +790,18 @@
       color: var(--text-subtle);
     }
 
+    .footer-source a,
+    .glass-panel a {
+      color: #8FD3FF;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(143, 211, 255, 0.35);
+    }
+
+    .footer-source a:hover,
+    .glass-panel a:hover {
+      color: var(--mustard, #DDBB38);
+    }
+
     .footer-source {
       flex: 1;
       white-space: nowrap;
@@ -977,7 +989,7 @@
       <div class="header-left">
         <div class="kicker">TESLATOBI RESEARCH &middot; 05.12.2026</div>
         <h1 class="deck-title">EU-ABSTIMMUNG AM <span class="mustard">15. DEZEMBER</span></h1>
-        <p class="deck-intro">Tesla Assisted Driving (TAD) im TCMV: Frankreichs Kehrtwende, L&auml;nderstatus und Live-Stimmen-Simulator.</p>
+        <p class="deck-intro">Tesla Assisted Driving (TAD) im TCMV: Frankreichs Kehrtwende, L&auml;nderstatus und Live-Stimmen-Simulator. <strong>Ergebnis 15.12.2026: positive Stellungnahme</strong> (22 dafür, 0 dagegen, 1 Enthaltung, 4 nicht vertreten).</p>
       </div>
       <div class="header-right">
         <div id="stepCounter" class="step-counter">01 / 16</div>
@@ -1004,7 +1016,7 @@
 
     <!-- FOOTER -->
     <footer class="deck-footer">
-      <div id="footerSource" class="footer-source">Quelle: Minist&egrave;re des Transports (04.12.2026) &middot; TCMV-Tagesordnung (15.12.2026)</div>
+      <div id="footerSource" class="footer-source">Quelle: Minist&egrave;re des Transports (04.12.2026) &middot; TCMV-Tagesordnung (15.12.2026) &middot; <a href='https://x.com/PhilippeTabarot/status/2128806633266413803' target='_blank' rel='noopener noreferrer'>Philippe Tabarot auf X</a></div>
       <div class="footer-center">
         <div class="nav-controls">
           <button id="prevBtn" class="nav-btn" type="button">&larr; Zur&uuml;ck</button>
@@ -1029,7 +1041,7 @@
           desktopLabel: '1. Frankreich & 15.12.',
           mobileLabel: '1. Start',
           banner: '01 \u00B7 FRANKREICHS KEHRTWENDE & DER 15. DEZEMBER',
-          source: 'Quelle: Minist\u00E8re des Transports (04.12.2026) \u00B7 TCMV-Tagesordnung (15.12.2026)',
+          source: 'Quelle: Minist\u00E8re des Transports (04.12.2026) \u00B7 TCMV-Tagesordnung (15.12.2026) \u00B7 <a href="https://x.com/PhilippeTabarot/status/2128806633266413803" target="_blank" rel="noopener noreferrer">Philippe Tabarot auf X</a>',
           startStep: 1
         },
         {
@@ -1259,7 +1271,7 @@
             <h2 class="slide-headline">OFFIZIELLE MITTEILUNG <span class="mustard">PARIS</span></h2>
             <div class="grid-2">
               <div class="glass-panel">
-                <p>Parallel zu Tabarots Statement auf X ver\u00F6ffentlichte das franz\u00F6sische Verkehrsministerium (<strong>Minist\u00E8re des Transports</strong>) am <strong>04.12.2026</strong> eine formelle Pressemitteilung.</p>
+                <p>Parallel zu <a href="https://x.com/PhilippeTabarot/status/2128806633266413803" target="_blank" rel="noopener noreferrer">Tabarots Statement auf X</a> ver\u00F6ffentlichte das franz\u00F6sische Verkehrsministerium (<strong>Minist\u00E8re des Transports</strong>) am <strong>04.12.2026</strong> eine formelle Pressemitteilung.</p>
                 <p>Grundlage waren eigene Stra\u00DFentests mit zwei Fahrzeugen durch die unabh\u00E4ngige Pr\u00FCforganisation <strong>UTAC</strong> im August und September 2026. Das Ministerium best\u00E4tigt, dass das System nach den Anpassungen das erforderliche Sicherheitsniveau erreicht.</p>
                 <div class="quote-box">
                   <div class="quote-original">&bdquo;Conduite assist\u00E9e ne signifie pas conduite autonome.&ldquo;</div>
@@ -1536,6 +1548,7 @@
             <div class="bottom-note">
               <strong>Realistischer Zeitrahmen:</strong> Durch die beiden formalen Schritte in Br\u00FCssel und Den Haag liegen zwischen positivem Votum und OTA-Freischaltung noch einige Tage bis wenige Wochen.
             </div>
+            <div class="bottom-note" style="border-color: rgba(221, 187, 56, 0.5); background: rgba(221, 187, 56, 0.1);"><strong>Ergebnis 15.12.2026:</strong> Der TCMV gab eine positive Stellungnahme ab: 22 Mitgliedstaaten stimmten dafür, 0 dagegen, 1 enthielt sich, 4 waren nicht vertreten; die Bevölkerungsschwelle wurde erreicht (<a href='https://ec.europa.eu/transparency/comitology-register/screen/documents/120276/1' target='_blank' rel='noopener noreferrer'>Quelle: Komitologie-Register</a>, <a href='https://www.bmv.de/SharedDocs/DE/Pressemitteilungen/2026/118-bilger-wichtiger-schritt-fuer-die-mobilitaet-der-zukunft-in-europa.html' target='_blank' rel='noopener noreferrer'>BMV-Pressemitteilung</a>).</div>
           `
         },
         // STEP 16
@@ -1547,7 +1560,7 @@
               <div class="glass-panel">
                 <div class="rule-card-num">Faktor 01</div>
                 <div class="rule-card-title">1. DEUTSCHLAND (18,6 %)</div>
-                <p>Setzt Berlin das Oktober-Signal bis zum 15.12. in eine formale Ja-Stimme um?</p>
+                <p>Setzte Berlin das Oktober-Signal bis zum 15.12. in eine formale Ja-Stimme um?</p>
                 <p>Ohne Deutschland f\u00E4llt der Startblock auf <strong>43,9 %</strong>; selbst mit Spanien reicht es dann nicht mehr.</p>
               </div>
               <div class="glass-panel">
@@ -1557,7 +1570,7 @@
               </div>
             </div>
             <div class="bottom-note" style="border-color: rgba(221, 187, 56, 0.5); background: rgba(221, 187, 56, 0.1);">
-              <strong class="mustard">Offene Frage:</strong> Steht am 15. Dezember um 10:40 Uhr wirklich &bdquo;Abstimmung&ldquo;; oder nur &bdquo;with possible vote&ldquo;?
+              <strong class="mustard">Offene Frage vor der Abstimmung:</strong> Stand am 15. Dezember um 10:40 Uhr wirklich &bdquo;Abstimmung&ldquo;; oder nur &bdquo;with possible vote&ldquo;?
             </div>
           `
         }
@@ -1743,7 +1756,7 @@
         // Update Banner & Footer Source
         sectionBannerTitleEl.textContent = section.banner;
         sectionBannerStepEl.textContent = `Schritt ${currentStep} von ${totalSteps}`;
-        footerSourceEl.textContent = section.source;
+        footerSourceEl.innerHTML = section.source;
 
         // Render Slide Content
         slideCanvasEl.innerHTML = slide.render();
