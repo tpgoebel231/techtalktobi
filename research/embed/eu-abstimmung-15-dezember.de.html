@@ -527,6 +527,13 @@
       padding: 18px 22px 14px;
     }
 
+    /* Step 4: make room for the December 15 result note without clipping the headline. */
+    .slide-canvas:has(.chart-box-result) .slide-headline { margin-bottom: 10px; }
+    .slide-canvas:has(.chart-box-result) .glass-panel { padding-top: 14px; padding-bottom: 14px; }
+    .chart-box-result { padding-top: 12px; padding-bottom: 8px; }
+    .chart-box-result .chart-source { margin-top: 4px; }
+    .chart-box-result + .bottom-note { margin-top: 8px; padding-top: 8px; padding-bottom: 8px; }
+
     .chart-source {
       font-size: 12px;
       color: var(--text-subtle);
@@ -790,6 +797,7 @@
       color: var(--text-subtle);
     }
 
+    .bottom-note a,
     .footer-source a,
     .glass-panel a {
       color: #8FD3FF;
@@ -797,6 +805,7 @@
       border-bottom: 1px solid rgba(143, 211, 255, 0.35);
     }
 
+    .bottom-note a:hover,
     .footer-source a:hover,
     .glass-panel a:hover {
       color: var(--mustard, #DDBB38);
@@ -1219,7 +1228,7 @@
         }).join('');
 
         return `
-          <h2 class="slide-headline">WER BRINGT DIE FEHLENDEN <span class="mustard">2,5 %</span>?</h2>
+          <h2 class="slide-headline">WER BRINGT DIE FEHLENDEN <span class="mustard">2,5 %</span>? ANALYSE VOR DER ABSTIMMUNG</h2>
           <table class="data-table">
             <thead>
               <tr>
@@ -1328,7 +1337,7 @@
             <div class="glass-panel" style="margin-bottom: 16px;">
               <p>Im technischen EU-Ausschuss (TCMV) ist keine Einstimmigkeit n\u00F6tig, aber eine <strong>qualifizierte Mehrheit</strong>. Beide Schwellen m\u00FCssen gleichzeitig \u00FCbersprungen werden: mindestens <strong>15 von 27 Mitgliedstaaten</strong> UND mindestens <strong>65,0 % der EU-Bev\u00F6lkerung</strong>.</p>
             </div>
-            <div class="chart-box">
+            <div class="chart-box chart-box-result">
               <svg viewBox="0 0 820 175" width="100%" height="auto" role="img" aria-label="Doppelte H\u00FCrde im TCMV: 14 von 15 L\u00E4ndern und 62,5 von 65,0 Prozent">
                 <!-- Row 1: Mitgliedstaaten (0 to 27) -->
                 <text x="0" y="24" fill="#FFFFFF" font-size="14" font-weight="700">Mitgliedstaaten (Ziel: \u2265 15 von 27)</text>
@@ -1348,8 +1357,9 @@
                 <line x1="533" y1="112" x2="533" y2="152" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3" />
                 <text x="540" y="158" fill="#8FD3FF" font-size="12" font-weight="700">H\u00FCrde: 65,0 %</text>
               </svg>
-              <div class="chart-source">Quelle: Eurostat / TCMV-Verfahrensregeln</div>
+              <div class="chart-source">Vor der Abstimmung: Startblock mit 14 L&auml;ndern und 62,5 %. Quelle: Eurostat / TCMV-Verfahrensregeln</div>
             </div>
+            <div class="bottom-note" style="border-color: rgba(221, 187, 56, 0.5); background: rgba(221, 187, 56, 0.1);"><strong>Ergebnis 15.12.2026:</strong> Der TCMV gab eine positive Stellungnahme ab: 22 Mitgliedstaaten stimmten dafür, 0 dagegen, 1 enthielt sich, 4 waren nicht vertreten; die Bevölkerungsschwelle wurde erreicht (<a href='https://ec.europa.eu/transparency/comitology-register/screen/documents/120276/1' target='_blank' rel='noopener noreferrer'>Quelle: Komitologie-Register</a>, <a href='https://www.bmv.de/SharedDocs/DE/Pressemitteilungen/2026/118-bilger-wichtiger-schritt-fuer-die-mobilitaet-der-zukunft-in-europa.html' target='_blank' rel='noopener noreferrer'>BMV-Pressemitteilung</a>).</div>
           `
         },
         // STEP 5
@@ -1365,12 +1375,12 @@
               </div>
               <div class="callout-stack">
                 <div class="callout-card">
-                  <div class="callout-number">+1 Land</div>
-                  <div class="callout-label">Fehlt noch zur 15er-H\u00FCrde</div>
+                  <div class="callout-number">22 Ja-Stimmen</div>
+                  <div class="callout-label">Ergebnis 15.12.2026: 15er-H\u00FCrde \u00FCberschritten</div>
                 </div>
                 <div class="callout-card">
-                  <div class="callout-number">+2,5 %</div>
-                  <div class="callout-label">Fehlen noch zur 65,0-%-H\u00FCrde</div>
+                  <div class="callout-number">65,0 %</div>
+                  <div class="callout-label">Ergebnis 15.12.2026: Bev\u00F6lkerungsschwelle erreicht</div>
                 </div>
               </div>
             </div>
@@ -1417,19 +1427,20 @@
         {
           section: 3,
           render: () => `
-            <h2 class="slide-headline">ZWEI OFFENE <span class="mustard">RISIKEN</span></h2>
+            <h2 class="slide-headline">ZWEI RISIKEN <span class="mustard">VOR DER ABSTIMMUNG</span></h2>
             <div class="grid-2-equal">
               <div class="glass-panel">
-                <div class="rule-card-num">Risiko 01</div>
-                <div class="rule-card-title">Deutschland (18,6 %): formal noch offen</div>
+                <div class="rule-card-num">Risiko 01 (vor der Abstimmung)</div>
+                <div class="rule-card-title">Deutschland (18,6 %): stimmte der Anerkennung zu</div>
                 <p>Das deutsche Signal stammt vom <strong>06.10.2026</strong> (BMV-Einigung auf max. 10 % Tempotoleranz und Unterst\u00FCtzung einer zeitnahen EU-Genehmigung).</p>
-                <p>Das <strong>KBA</strong> pr\u00FCft die RDW-Unterlagen formal aber noch weiter; weniger verbindlich als Frankreichs feste Zusage f\u00FCr den 15.12.</p>
+                <p>Vor der Abstimmung: Das <strong>KBA</strong> pr\u00FCfte die RDW-Unterlagen formal noch weiter; das galt als weniger verbindlich als Frankreichs feste Zusage f\u00FCr den 15.12.</p>
+                <p>Am 15.12.2026 hat Deutschland der Anerkennung zugestimmt (<a href='https://www.bmv.de/SharedDocs/DE/Pressemitteilungen/2026/118-bilger-wichtiger-schritt-fuer-die-mobilitaet-der-zukunft-in-europa.html' target='_blank' rel='noopener noreferrer'>BMV-Pressemitteilung</a>).</p>
               </div>
               <div class="glass-panel">
-                <div class="rule-card-num">Risiko 02</div>
+                <div class="rule-card-num">Risiko 02 (vor der Abstimmung)</div>
                 <div class="rule-card-title">Keine rechtliche Bindung (ETSC)</div>
                 <p>Die 12 Staaten mit nationaler Anerkennung (z. B. Finnlands <strong>Traficom</strong>) sind rechtlich nicht verpflichtet, im TCMV auch f\u00FCr die EU-weite Freigabe zu stimmen.</p>
-                <p>Politisch gilt ihr \u201EJa\u201C aber als <strong>sehr wahrscheinlich</strong>.</p>
+                <p>Vor der Abstimmung: Politisch galt ihr \u201EJa\u201C als <strong>sehr wahrscheinlich</strong>.</p>
               </div>
             </div>
           `
@@ -1501,14 +1512,14 @@
             <h2 class="slide-headline">DREI <span class="mustard">STILLE</span> STAATEN</h2>
             <div class="grid-2">
               <div class="glass-panel">
-                <p>Nur aus <strong>Bulgarien (1,4 %)</strong>, <strong>Zypern (0,2 %)</strong> und <strong>Malta (0,1 %)</strong> liegen bislang keinerlei \u00F6ffentliche Stellungnahmen oder Testgenehmigungen vor.</p>
+                <p>Vor der Abstimmung: Aus <strong>Bulgarien (1,4 %)</strong>, <strong>Zypern (0,2 %)</strong> und <strong>Malta (0,1 %)</strong> lagen bis dahin keinerlei \u00F6ffentliche Stellungnahmen oder Testgenehmigungen vor.</p>
                 <p>Das gemeinsame Muster der 9 Nachz\u00FCgler: <strong>Nationale Schnellsch\u00FCsse werden abgelehnt</strong>; die Entscheidung wird bewusst nach Br\u00FCssel geschoben.</p>
               </div>
               <div class="callout-stack">
                 <div class="callout-card">
                   <div class="callout-number">0</div>
                   <div class="callout-label">Erkl\u00E4rte Nein-Stimmen unter den Wartenden</div>
-                  <div class="callout-sub">Aber hohes Enthaltungsrisiko im TCMV</div>
+                  <div class="callout-sub">Vor der Abstimmung: hohes Enthaltungsrisiko im TCMV</div>
                 </div>
               </div>
             </div>
@@ -1560,13 +1571,13 @@
               <div class="glass-panel">
                 <div class="rule-card-num">Faktor 01</div>
                 <div class="rule-card-title">1. DEUTSCHLAND (18,6 %)</div>
-                <p>Setzte Berlin das Oktober-Signal bis zum 15.12. in eine formale Ja-Stimme um?</p>
-                <p>Ohne Deutschland f\u00E4llt der Startblock auf <strong>43,9 %</strong>; selbst mit Spanien reicht es dann nicht mehr.</p>
+                <p>Ja: Laut BMV hat Deutschland der Anerkennung zugestimmt (<a href='https://www.bmv.de/SharedDocs/DE/Pressemitteilungen/2026/118-bilger-wichtiger-schritt-fuer-die-mobilitaet-der-zukunft-in-europa.html' target='_blank' rel='noopener noreferrer'>BMV-Pressemitteilung</a>).</p>
+                <p>Vor der Abstimmung: Ohne Deutschland fiele der Startblock auf <strong>43,9 %</strong>; selbst mit Spanien reichte es dann nicht mehr.</p>
               </div>
               <div class="glass-panel">
                 <div class="rule-card-num">Faktor 02</div>
                 <div class="rule-card-title">2. SPANIEN ODER GR + IE</div>
-                <p>Mindestens <strong>Spanien (10,8 %)</strong>; oder <strong>Griechenland (2,3 %) und Irland (1,2 %)</strong> zusammen; muss aus der Enthaltung kommen, um die 0,2-%-Falle zu vermeiden.</p>
+                <p>Vor der Abstimmung: Mindestens <strong>Spanien (10,8 %)</strong> oder <strong>Griechenland (2,3 %) und Irland (1,2 %)</strong> zusammen musste aus der Enthaltung kommen, um die 0,2-%-Falle zu vermeiden. Wie einzelne L\u00E4nder au\u00DFer Deutschland abstimmten, geht aus den vorliegenden Quellen nicht hervor.</p>
               </div>
             </div>
             <div class="bottom-note" style="border-color: rgba(221, 187, 56, 0.5); background: rgba(221, 187, 56, 0.1);">
