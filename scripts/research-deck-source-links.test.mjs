@@ -77,3 +77,28 @@ test("Reality View law deck describes the OLG Karlsruhe ruling as the wiper deci
   assert.ok(embed("reality-view-gesetzeslage", "de").includes("SCHEIBENWISCHER"));
   assert.ok(embed("reality-view-gesetzeslage", "en").includes("WINDSHIELD-WIPER"));
 });
+
+test("EU vote deck pre-vote slides describe the December 15 outcome", () => {
+  const de = embed("eu-abstimmung-15-dezember", "de");
+  const en = embed("eu-abstimmung-15-dezember", "en");
+  for (const gone of ["formal noch offen", "ZWEI OFFENE", "Fehlt noch zur", "Fehlen noch zur", "Setzte Berlin"]) {
+    assert.ok(!de.includes(gone), "de still has: " + gone);
+  }
+  for (const gone of ["still formally open", "TWO OPEN", "Still short of", "Did Berlin convert"]) {
+    assert.ok(!en.includes(gone), "en still has: " + gone);
+  }
+  assert.ok(de.includes("Deutschland (18,6 %): stimmte der Anerkennung zu"));
+  assert.ok(de.includes("ANALYSE VOR DER ABSTIMMUNG"));
+  assert.ok(en.includes("Germany (18.6%): voted in favor of recognition"));
+  assert.ok(en.includes("ANALYSIS BEFORE THE VOTE"));
+  assert.ok(de.includes('id="simRoot"') && en.includes('id="simRoot"'));
+});
+
+test("HW3 warning box is dated and attributed to the informal RDW reply", () => {
+  const de = embed("tesla-hw3-europa", "de");
+  const en = embed("tesla-hw3-europa", "en");
+  assert.ok(!de.includes("Aktenlage beim RDW bestätigt"));
+  assert.ok(!en.includes("RDW records confirm"));
+  assert.ok(de.includes("Stand 16.12.2026 laut informeller RDW-Antwort: Für Hardware 3"));
+  assert.ok(en.includes("As of December 16, 2026, according to an informal RDW reply: No approval procedure"));
+});
