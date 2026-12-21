@@ -15,7 +15,7 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
   { id: "draussen", label: "Draußen" },
   { id: "drinnen", label: "Drinnen" },
   { id: "danach", label: "Danach" },
-  { id: "trivia", label: "TeslaTobi Trivia" },
+  { id: "trivia", label: "Denksport" },
 ] as const;
 
 export type GalleryPhoto = {
