@@ -1,0 +1,1 @@
+import{t as e}from"./impressum-D5755NAs.js";var t=e;export{t as component};
