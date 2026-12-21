@@ -107,6 +107,11 @@ export function LiveInBonnDetailsPage() {
             </a>
           </p>
           <p className="details-hero-guests">{details.anmeldungen}</p>
+          <p className="details-hero-actions">
+            <a className="btn btn-gold" href="/de/live-in-bonn/fotos">
+              Fotos vom Stammtisch
+            </a>
+          </p>
           <p>
             <a className="details-back" href="/de/live-in-bonn">
               Zurück zur Übersichtsseite

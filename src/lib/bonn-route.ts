@@ -1,7 +1,8 @@
 import { redirect } from "@tanstack/react-router";
 import bonnCss from "../styles/live-in-bonn.css?url";
 
-type BonnPath = "/$locale/live-in-bonn" | "/$locale/live-in-bonn/details" | "/$locale/datenschutz";
+type BonnPath = "/$locale/live-in-bonn" | "/$locale/live-in-bonn/details"
+  | "/$locale/live-in-bonn/fotos" | "/$locale/datenschutz";
 
 /** German-only pages: /en/... redirects to the /de/... page. */
 export function requireDe(locale: string, to: BonnPath) {

@@ -26,6 +26,7 @@ import { Route as DoodleIndexRouteImport } from './routes/doodle/index'
 import { Route as DoodlePollIdRouteImport } from './routes/doodle/$pollId'
 import { Route as LocaleLiveInBonnIndexRouteImport } from './routes/$locale/live-in-bonn/index'
 import { Route as LocaleLiveInBonnDetailsRouteImport } from './routes/$locale/live-in-bonn/details'
+import { Route as LocaleLiveInBonnFotosRouteImport } from './routes/$locale/live-in-bonn/fotos'
 import { Route as LocaleMediaIndexRouteImport } from './routes/$locale/media/index'
 import { Route as LocaleMediaSlugRouteImport } from './routes/$locale/media/$slug'
 import { Route as LocaleResearchIndexRouteImport } from './routes/$locale/research/index'
@@ -117,6 +118,11 @@ const LocaleLiveInBonnDetailsRoute = LocaleLiveInBonnDetailsRouteImport.update({
   path: '/live-in-bonn/details',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleLiveInBonnFotosRoute = LocaleLiveInBonnFotosRouteImport.update({
+  id: '/live-in-bonn/fotos',
+  path: '/live-in-bonn/fotos',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
 const LocaleMediaIndexRoute = LocaleMediaIndexRouteImport.update({
   id: '/media/',
   path: '/media/',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/$locale/': typeof LocaleIndexRoute
   '/doodle/': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
+  '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/$locale': typeof LocaleIndexRoute
   '/doodle': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
+  '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
   '/$locale/live-in-bonn': typeof LocaleLiveInBonnIndexRoute
@@ -209,6 +217,7 @@ export interface FileRoutesById {
   '/$locale/': typeof LocaleIndexRoute
   '/doodle/': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
+  '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
@@ -235,6 +244,7 @@ export interface FileRouteTypes {
     | '/$locale/'
     | '/doodle/'
     | '/$locale/live-in-bonn/details'
+    | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
     | '/$locale/live-in-bonn/'
@@ -258,6 +268,7 @@ export interface FileRouteTypes {
     | '/$locale'
     | '/doodle'
     | '/$locale/live-in-bonn/details'
+    | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
     | '/$locale/live-in-bonn'
@@ -282,6 +293,7 @@ export interface FileRouteTypes {
     | '/$locale/'
     | '/doodle/'
     | '/$locale/live-in-bonn/details'
+    | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
     | '/$locale/live-in-bonn/'
@@ -421,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleLiveInBonnDetailsRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/live-in-bonn/fotos': {
+      id: '/$locale/live-in-bonn/fotos'
+      path: '/live-in-bonn/fotos'
+      fullPath: '/$locale/live-in-bonn/fotos'
+      preLoaderRoute: typeof LocaleLiveInBonnFotosRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/$locale/media/': {
       id: '/$locale/media/'
       path: '/media'
@@ -469,6 +488,7 @@ interface LocaleRouteRouteChildren {
   LocalePrivacyRoute: typeof LocalePrivacyRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleLiveInBonnDetailsRoute: typeof LocaleLiveInBonnDetailsRoute
+  LocaleLiveInBonnFotosRoute: typeof LocaleLiveInBonnFotosRoute
   LocaleMediaSlugRoute: typeof LocaleMediaSlugRoute
   LocaleResearchSlugRoute: typeof LocaleResearchSlugRoute
   LocaleLiveInBonnIndexRoute: typeof LocaleLiveInBonnIndexRoute
@@ -487,6 +507,7 @@ const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocalePrivacyRoute: LocalePrivacyRoute,
   LocaleIndexRoute: LocaleIndexRoute,
   LocaleLiveInBonnDetailsRoute: LocaleLiveInBonnDetailsRoute,
+  LocaleLiveInBonnFotosRoute: LocaleLiveInBonnFotosRoute,
   LocaleMediaSlugRoute: LocaleMediaSlugRoute,
   LocaleResearchSlugRoute: LocaleResearchSlugRoute,
   LocaleLiveInBonnIndexRoute: LocaleLiveInBonnIndexRoute,
