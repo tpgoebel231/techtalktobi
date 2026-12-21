@@ -506,3 +506,31 @@
   .lib .fotos-lightbox-prev { left: 6px; }
   .lib .fotos-lightbox-next { right: 6px; }
 }
+
+/* gallery videos */
+.lib .fotos-tile-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #141518cc;
+  border: 2px solid #ffffffcc;
+  color: var(--white);
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 4px;
+  pointer-events: none;
+}
+.lib .fotos-lightbox-video {
+  display: block;
+  max-width: 94vw;
+  max-height: calc(100dvh - 104px);
+  width: auto;
+  height: auto;
+  border-radius: 6px;
+  background: #000;
+}

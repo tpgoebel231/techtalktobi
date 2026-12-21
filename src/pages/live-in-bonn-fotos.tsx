@@ -12,6 +12,7 @@ import payload from "@/data/live-in-bonn-fotos.enc.json";
 import {
   GALLERY_SECTIONS,
   decryptBinaryImage,
+  decryptVideo,
   unlockGallery,
   type EncryptedGalleryPayload,
   type GalleryPhoto,
@@ -101,6 +102,10 @@ export function LiveInBonnFotosPage() {
 
   const activePhotos = photosBySection[activeSection];
 
+  // Decrypted video Blob URLs keyed by entry id; loaded only when a video is opened.
+  const [videoUrls, setVideoUrls] = useState<Record<string, string>>({});
+  const videoLoadingRef = useRef<Set<string>>(new Set());
+
   const ensureDecrypted = useCallback(
     async (fileName: string, mime: string) => {
       if (!unlocked) return;
@@ -146,6 +151,27 @@ export function LiveInBonnFotosPage() {
     if (prev && !blobUrls[prev.full]) void ensureDecrypted(prev.full, prev.mime);
     if (next && !blobUrls[next.full]) void ensureDecrypted(next.full, next.mime);
   }, [unlocked, lightboxIndex, activePhotos, blobUrls, ensureDecrypted]);
+
+  // Decrypt a video only after the visitor opens it in the lightbox (no autoplay).
+  useEffect(() => {
+    if (!unlocked || lightboxIndex === null) return;
+    const current = activePhotos[lightboxIndex];
+    if (!current?.video || videoUrls[current.id] || videoLoadingRef.current.has(current.id)) return;
+    videoLoadingRef.current.add(current.id);
+    void decryptVideo(current.video, unlocked.key, async (name) => {
+      const res = await fetch("/live-in-bonn/fotos/" + name, { credentials: "same-origin" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.arrayBuffer();
+    })
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        allUrlsRef.current.add(url);
+        setVideoUrls((prev) => ({ ...prev, [current.id]: url }));
+      })
+      .catch(() => {
+        videoLoadingRef.current.delete(current.id);
+      });
+  }, [unlocked, lightboxIndex, activePhotos, videoUrls]);
 
   // Lock body scroll and handle keyboard navigation while lightbox is open
   useEffect(() => {
@@ -322,7 +348,7 @@ export function LiveInBonnFotosPage() {
                     type="button"
                     className="fotos-tile"
                     onClick={() => setLightboxIndex(index)}
-                    aria-label={`Foto ${index + 1} von ${activePhotos.length} vergrößern`}
+                    aria-label={`${photo.video ? "Video" : "Foto"} ${index + 1} von ${activePhotos.length} öffnen`}
                   >
                     {thumbSrc ? (
                       <img
@@ -336,6 +362,11 @@ export function LiveInBonnFotosPage() {
                     ) : (
                       <span className="fotos-tile-placeholder" aria-hidden="true" />
                     )}
+                    {photo.video ? (
+                      <span className="fotos-tile-play" aria-hidden="true">
+                        ▶
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -383,7 +414,23 @@ export function LiveInBonnFotosPage() {
             ) : null}
 
             <div className="fotos-lightbox-media">
-              {currentLightboxSrc ? (
+              {currentLightboxPhoto.video && videoUrls[currentLightboxPhoto.id] ? (
+                <video
+                  key={currentLightboxPhoto.id}
+                  className="fotos-lightbox-video"
+                  src={videoUrls[currentLightboxPhoto.id]}
+                  poster={currentLightboxSrc || undefined}
+                  controls
+                  playsInline
+                  preload="none"
+                  width={currentLightboxPhoto.video.w}
+                  height={currentLightboxPhoto.video.h}
+                  onTouchStart={(e) => e.stopPropagation()}
+                  onTouchEnd={(e) => e.stopPropagation()}
+                />
+              ) : currentLightboxPhoto.video ? (
+                <span className="fotos-lightbox-loading">Video wird geladen…</span>
+              ) : currentLightboxSrc ? (
                 <img
                   src={currentLightboxSrc}
                   alt=""

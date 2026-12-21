@@ -40,6 +40,28 @@ const SECTIONS = [
 ];
 
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"]);
+const VIDEO_EXTS = new Set([".mp4", ".mov", ".m4v"]);
+// Videos: H.264 two-pass at this video bitrate (720 px short edge), AAC 128k, faststart,
+// all container metadata dropped. Encrypted as raw binary in parts below GitHub's 50 MB warning.
+const VIDEO_KBPS = 1500;
+const CHUNK_BYTES = 40 * 1024 * 1024;
+
+function encodeVideo(srcPath, tmpDir) {
+  const out = join(tmpDir, "video.mp4");
+  const poster = join(tmpDir, "poster.jpg");
+  const passlog = join(tmpDir, "x264pass");
+  const vf = "scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)'";
+  const common = ["-v", "error", "-y", "-i", srcPath, "-map", "0:v:0", "-map_metadata", "-1", "-map_chapters", "-1",
+    "-vf", vf, "-c:v", "libx264", "-preset", "slow", "-b:v", VIDEO_KBPS + "k", "-passlogfile", passlog];
+  execFileSync("ffmpeg", [...common, "-pass", "1", "-an", "-f", "null", "/dev/null"], { stdio: "inherit" });
+  execFileSync("ffmpeg", [...common, "-map", "0:a:0?", "-pass", "2", "-profile:v", "high", "-pix_fmt", "yuv420p",
+    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out], { stdio: "inherit" });
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", "1", "-i", out, "-frames:v", "1", "-q:v", "2", poster], { stdio: "inherit" });
+  const probe = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0",
+    "-show_entries", "stream=width,height:format=duration", "-of", "json", out], { encoding: "utf8" }));
+  return { file: out, poster, w: probe.streams[0].width, h: probe.streams[0].height,
+    duration: Math.round(Number(probe.format.duration)) };
+}
 
 const PY_PROCESS = `
 import io, json, sys
@@ -191,7 +213,7 @@ async function loadOrInitManifest(password, manifestPath, reset) {
 function listImages(dir) {
   if (!existsSync(dir) || !statSync(dir).isDirectory()) return [];
   return readdirSync(dir)
-    .filter((name) => IMAGE_EXTS.has(extname(name).toLowerCase()))
+    .filter((name) => IMAGE_EXTS.has(extname(name).toLowerCase()) || VIDEO_EXTS.has(extname(name).toLowerCase()))
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
     .map((name) => join(dir, name));
 }
@@ -231,12 +253,14 @@ async function main() {
         for (const srcPath of files) {
           const fullTmp = join(tmpDir, "full.webp");
           const thumbTmp = join(tmpDir, "thumb.webp");
+          const videoInfo = VIDEO_EXTS.has(extname(srcPath).toLowerCase()) ? encodeVideo(srcPath, tmpDir) : null;
+          const imageSrc = videoInfo ? videoInfo.poster : srcPath;
           const out = execFileSync(
             "python3",
             [
               "-c",
               PY_PROCESS,
-              srcPath,
+              imageSrc,
               String(sec.fullMax),
               String(sec.thumbMax),
               String(sec.fullQuality),
@@ -253,6 +277,18 @@ async function main() {
           const thumbEnc = await encryptBin(key, readFileSync(thumbTmp));
           writeFileSync(join(opts.outDir, fullName), fullEnc);
           writeFileSync(join(opts.outDir, thumbName), thumbEnc);
+          let video;
+          if (videoInfo) {
+            const bytes = readFileSync(videoInfo.file);
+            const parts = [];
+            for (let off = 0; off < bytes.length; off += CHUNK_BYTES) {
+              const name = randomBytes(16).toString("hex") + ".bin";
+              writeFileSync(join(opts.outDir, name), await encryptBin(key, bytes.subarray(off, off + CHUNK_BYTES)));
+              parts.push(name);
+            }
+            video = { parts, mime: "video/mp4", w: videoInfo.w, h: videoInfo.h, duration: videoInfo.duration, bytes: bytes.length };
+            process.stderr.write("video: " + bytes.length + " bytes in " + parts.length + " part(s)\n");
+          }
           newPhotos.push({
             id: randomBytes(8).toString("hex"),
             section: sec.id,
@@ -263,6 +299,7 @@ async function main() {
             tw: dims.tw,
             th: dims.th,
             mime: "image/webp",
+            ...(video ? { video } : {}),
           });
           added += 1;
         }
