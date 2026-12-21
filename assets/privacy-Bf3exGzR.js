@@ -1,0 +1,1 @@
+import{t as e}from"./privacy-CGEdNhmg.js";var t=e;export{t as component};

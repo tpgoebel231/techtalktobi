@@ -1,0 +1,1 @@
+import{t as e}from"./impressum-D8-wfHKC.js";var t=e;export{t as component};
