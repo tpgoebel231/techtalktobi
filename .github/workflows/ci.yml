@@ -31,3 +31,22 @@ jobs:
       # Fails if /de/datenschutz has any [placeholder] left.
       - run: npm run check:legal
       - run: npm run build
+
+  doodle:
+    name: Doodle app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/doodle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/doodle/package-lock.json
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck
