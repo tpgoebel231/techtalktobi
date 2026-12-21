@@ -674,9 +674,10 @@ export async function githubPagesStartOptions() {
     sitemap: { enabled: false },
     pages: [
       ...canonicalRoutes(pieces).filter((route) => route !== "/"),
-      // Root /privacy is its own route (src/routes/privacy.tsx) so the client
-      // router does not bounce it to /en after hydration.
+      // Root /privacy and /tools are their own routes so the client router
+      // does not bounce them to /en after hydration.
       "/privacy",
+      "/tools",
     ].map((path) => ({ path })),
   };
 }
@@ -763,6 +764,42 @@ export function publishRootPrivacyPage(root, prerenderedHtml) {
   return ["/privacy"];
 }
 
+
+export function toolsRootSeo() {
+  const title = "Tools · TechTalkTobi";
+  const description =
+    "Free browser-based image utilities and Tesla community tools, formerly hosted on ImageHero.";
+  return {
+    title,
+    description,
+    canonical: `${SITE_ORIGIN}/tools`,
+    ogUrl: `${SITE_ORIGIN}/tools`,
+    image: DEFAULT_OG_IMAGE,
+    type: "website",
+    locale: "en_US",
+    htmlLang: "en",
+    alternates: [],
+  };
+}
+
+export function publishRootToolsPage(root) {
+  let prerenderedHtml;
+  try {
+    prerenderedHtml = readPrerenderedHtml(root, "/tools");
+  } catch {
+    return [];
+  }
+  assertRenderableBody(prerenderedHtml, "/tools");
+  const html = applyRouteHead(prerenderedHtml, toolsRootSeo());
+  const fileHtml = join(root, "tools.html");
+  const dirIndex = join(root, "tools", "index.html");
+  mkdirSync(dirname(fileHtml), { recursive: true });
+  mkdirSync(dirname(dirIndex), { recursive: true });
+  writeFileSync(fileHtml, html);
+  writeFileSync(dirIndex, legacyRedirectHtml("/tools"));
+  return ["/tools"];
+}
+
 export async function prepare(root = "dist/client") {
   // Ship guard: unfilled legal placeholders block the gh-pages snapshot.
   await assertNoLegalPlaceholders();
@@ -814,6 +851,10 @@ export async function prepare(root = "dist/client") {
   // Must run after legacy aliases so a future /privacy bounce cannot overwrite it.
   const rootPrivacy = publishRootPrivacyPage(root, rootPrivacyHtml(root, htmlByRoute));
   console.log(`prepare-github-pages: root privacy page ${rootPrivacy.join(", ")}`);
+  const rootTools = publishRootToolsPage(root);
+  if (rootTools.length) {
+    console.log(`prepare-github-pages: root tools page ${rootTools.join(", ")}`);
+  }
 
   console.log(`prepare-github-pages: web manifest ${publishWebManifest(root).join(", ")}`);
   writeFileSync(join(root, "CNAME"), "techtalktobi.com\n");
