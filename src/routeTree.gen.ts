@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale/about'
 import { Route as LocaleConsultingRouteImport } from './routes/$locale/consulting'
@@ -44,6 +45,11 @@ const LocaleRouteRoute = LocaleRouteRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleIndexRoute = LocaleIndexRouteImport.update({
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/tools': typeof ToolsRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/consulting': typeof LocaleConsultingRoute
   '/$locale/datenschutz': typeof LocaleDatenschutzRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
+  '/tools': typeof ToolsRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/consulting': typeof LocaleConsultingRoute
   '/$locale/datenschutz': typeof LocaleDatenschutzRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/privacy': typeof PrivacyRoute
+  '/tools': typeof ToolsRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/consulting': typeof LocaleConsultingRoute
   '/$locale/datenschutz': typeof LocaleDatenschutzRoute
@@ -213,6 +222,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/privacy'
+    | '/tools'
     | '/$locale/about'
     | '/$locale/consulting'
     | '/$locale/datenschutz'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/privacy'
+    | '/tools'
     | '/$locale/about'
     | '/$locale/consulting'
     | '/$locale/datenschutz'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/privacy'
+    | '/tools'
     | '/$locale/about'
     | '/$locale/consulting'
     | '/$locale/datenschutz'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
+  ToolsRoute: typeof ToolsRoute
   ApiDoodleRoute: typeof ApiDoodleRoute
   DoodlePollIdRoute: typeof DoodlePollIdRoute
   DoodleIndexRoute: typeof DoodleIndexRoute
@@ -308,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/': {
@@ -483,6 +503,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRouteRoute: LocaleRouteRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
+  ToolsRoute: ToolsRoute,
   ApiDoodleRoute: ApiDoodleRoute,
   DoodlePollIdRoute: DoodlePollIdRoute,
   DoodleIndexRoute: DoodleIndexRoute,
@@ -490,3 +511,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}

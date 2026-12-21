@@ -51,6 +51,9 @@ export function SiteFooter() {
           >
             {copy.nav.about}
           </Link>
+          <a href="/tools" className="text-muted no-underline hover:text-fg">
+            Tools
+          </a>
           <a
             href={links.x}
             className="text-muted no-underline hover:text-fg"
