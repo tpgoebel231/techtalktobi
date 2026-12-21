@@ -93,6 +93,22 @@ test("gallery manifest and encrypted .bin files decrypt with the details passwor
     assert.equal(photo.mime, "image/webp");
     referencedBins.add(photo.thumb);
     referencedBins.add(photo.full);
+    if (photo.video) {
+      assert.equal(photo.video.mime, "video/mp4");
+      const parts = [];
+      for (const part of photo.video.parts) {
+        assert.match(part, /^[a-f0-9]{32}\.bin$/);
+        assert.ok(readFileSync(join(fotosDir, part)).length < 50 * 1024 * 1024, "video part under 50 MB");
+        referencedBins.add(part);
+        parts.push(await decryptBin(key, join(fotosDir, part)));
+      }
+      const mp4 = Buffer.concat(parts);
+      assert.equal(mp4.length, photo.video.bytes);
+      assert.equal(mp4.subarray(4, 8).toString("ascii"), "ftyp");
+      for (const atom of ["©xyz", "loci", "com.apple.quicktime.location"]) {
+        assert.ok(!mp4.includes(Buffer.from(atom, "latin1")), "video metadata " + atom);
+      }
+    }
 
     const maxEdge = photo.section === "trivia" ? 2400 : 1600;
     assert.ok(Math.max(photo.w, photo.h) <= maxEdge, "full edge " + photo.w + "x" + photo.h);

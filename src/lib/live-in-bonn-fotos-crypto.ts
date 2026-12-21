@@ -18,6 +18,15 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
   { id: "danach", label: "Danach" },
 ] as const;
 
+export type GalleryVideo = {
+  parts: string[];
+  mime: "video/mp4";
+  w: number;
+  h: number;
+  duration: number;
+  bytes: number;
+};
+
 export type GalleryPhoto = {
   id: string;
   section: GallerySectionId;
@@ -28,6 +37,8 @@ export type GalleryPhoto = {
   tw: number;
   th: number;
   mime: "image/webp";
+  /** Present when this entry is a video; thumb/full are its poster frame. */
+  video?: GalleryVideo;
 };
 
 export type GalleryManifest = {
@@ -124,6 +135,34 @@ export async function decryptBinaryImage(
   return new Blob([plain], { type: mime });
 }
 
+/** Fetch and decrypt every part of a video, in order, into one Blob. */
+export async function decryptVideo(
+  video: GalleryVideo,
+  key: CryptoKey,
+  fetchPart: (name: string) => Promise<ArrayBuffer>,
+): Promise<Blob> {
+  const blobs: Blob[] = [];
+  for (const part of video.parts) {
+    blobs.push(await decryptBinaryImage(await fetchPart(part), key, video.mime));
+  }
+  return new Blob(blobs, { type: video.mime });
+}
+
+function isGalleryVideo(value: unknown): value is GalleryVideo {
+  if (!value || typeof value !== "object") return false;
+  const rec = value as Record<string, unknown>;
+  return (
+    Array.isArray(rec.parts) &&
+    rec.parts.length > 0 &&
+    rec.parts.every((p) => typeof p === "string" && BIN_NAME_RE.test(p)) &&
+    rec.mime === "video/mp4" &&
+    typeof rec.w === "number" &&
+    typeof rec.h === "number" &&
+    typeof rec.duration === "number" &&
+    typeof rec.bytes === "number"
+  );
+}
+
 function isGalleryPhoto(value: unknown): value is GalleryPhoto {
   if (!value || typeof value !== "object") return false;
   const rec = value as Record<string, unknown>;
@@ -144,7 +183,8 @@ function isGalleryPhoto(value: unknown): value is GalleryPhoto {
     rec.tw > 0 &&
     typeof rec.th === "number" &&
     rec.th > 0 &&
-    rec.mime === "image/webp"
+    rec.mime === "image/webp" &&
+    (rec.video === undefined || isGalleryVideo(rec.video))
   );
 }
 
