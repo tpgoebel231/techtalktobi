@@ -42,6 +42,8 @@ On the Vercel project, connect a Blob store if one is not connected yet (Storage
 
 The API runs only on the TanStack server (the Vercel project). A static GitHub Pages snapshot has no `/api/doodle`.
 
+A later switch-over can forward `/doodle` and `/api/doodle` to the Grok Build app. That change is prepared separately and is not live. See `docs/doodle-switch-over.md`.
+
 ## Media kit updates
 
 Old media kit URLs stay indexed by Google, so they must keep serving the latest kit.

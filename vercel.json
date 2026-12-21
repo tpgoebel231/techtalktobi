@@ -8,6 +8,21 @@
   },
   "redirects": [
     {
+      "source": "/doodle",
+      "destination": "https://techtalktobi-doodle.grok.me/doodle",
+      "permanent": false
+    },
+    {
+      "source": "/doodle/:id",
+      "destination": "https://techtalktobi-doodle.grok.me/doodle/:id",
+      "permanent": false
+    },
+    {
+      "source": "/api/doodle",
+      "destination": "https://techtalktobi-doodle.grok.me/api/doodle",
+      "permanent": false
+    },
+    {
       "source": "/",
       "destination": "/en",
       "permanent": true
