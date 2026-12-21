@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiDoodleRouteImport } from './routes/api/doodle'
 import { Route as DoodleIndexRouteImport } from './routes/doodle/index'
 import { Route as DoodlePollIdRouteImport } from './routes/doodle/$pollId'
+import { Route as ApiDoodleImportRouteImport } from './routes/api/doodle/import'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,37 +35,52 @@ const DoodlePollIdRoute = DoodlePollIdRouteImport.update({
   path: '/doodle/$pollId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDoodleImportRoute = ApiDoodleImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => ApiDoodleRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/api/doodle': typeof ApiDoodleRoute
+  '/api/doodle': typeof ApiDoodleRouteWithChildren
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/doodle/': typeof DoodleIndexRoute
+  '/api/doodle/import': typeof ApiDoodleImportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/api/doodle': typeof ApiDoodleRoute
+  '/api/doodle': typeof ApiDoodleRouteWithChildren
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/doodle': typeof DoodleIndexRoute
+  '/api/doodle/import': typeof ApiDoodleImportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/api/doodle': typeof ApiDoodleRoute
+  '/api/doodle': typeof ApiDoodleRouteWithChildren
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/doodle/': typeof DoodleIndexRoute
+  '/api/doodle/import': typeof ApiDoodleImportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/doodle' | '/doodle/$pollId' | '/doodle/'
+  fullPaths:
+    '/' | '/api/doodle' | '/doodle/$pollId' | '/doodle/' | '/api/doodle/import'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/doodle' | '/doodle/$pollId' | '/doodle'
-  id: '__root__' | '/' | '/api/doodle' | '/doodle/$pollId' | '/doodle/'
+  to: '/' | '/api/doodle' | '/doodle/$pollId' | '/doodle' | '/api/doodle/import'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/doodle'
+    | '/doodle/$pollId'
+    | '/doodle/'
+    | '/api/doodle/import'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ApiDoodleRoute: typeof ApiDoodleRoute
+  ApiDoodleRoute: typeof ApiDoodleRouteWithChildren
   DoodlePollIdRoute: typeof DoodlePollIdRoute
   DoodleIndexRoute: typeof DoodleIndexRoute
 }
@@ -99,12 +115,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DoodlePollIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/doodle/import': {
+      id: '/api/doodle/import'
+      path: '/import'
+      fullPath: '/api/doodle/import'
+      preLoaderRoute: typeof ApiDoodleImportRouteImport
+      parentRoute: typeof ApiDoodleRoute
+    }
   }
 }
 
+interface ApiDoodleRouteChildren {
+  ApiDoodleImportRoute: typeof ApiDoodleImportRoute
+}
+
+const ApiDoodleRouteChildren: ApiDoodleRouteChildren = {
+  ApiDoodleImportRoute: ApiDoodleImportRoute,
+}
+
+const ApiDoodleRouteWithChildren = ApiDoodleRoute._addFileChildren(
+  ApiDoodleRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ApiDoodleRoute: ApiDoodleRoute,
+  ApiDoodleRoute: ApiDoodleRouteWithChildren,
   DoodlePollIdRoute: DoodlePollIdRoute,
   DoodleIndexRoute: DoodleIndexRoute,
 }

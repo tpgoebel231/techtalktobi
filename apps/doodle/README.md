@@ -26,16 +26,23 @@ BLOB_READ_WRITE_TOKEN=... npm run export:blobs -- --out doodle-export.json
 
 ## Import into Postgres
 
+Local preview:
+
 ```bash
 cd apps/doodle
-# local preview database
 npm run import:polls -- scripts/fixtures/realistic-export.json
-
-# published database, once DATABASE_URL is available
-DATABASE_URL=... npm run import:polls -- doodle-export.json
 ```
 
-Import is idempotent and keeps each poll id, so old `/doodle/<id>` paths still resolve.
+Published app: do not commit the export. Copy `DOODLE_IMPORT_TOKEN` from the Secrets card, then:
+
+```bash
+curl -sS -X POST "https://techtalktobi-doodle.grok.me/api/doodle/import" \
+  -H "content-type: application/json" \
+  -H "authorization: Bearer $DOODLE_IMPORT_TOKEN" \
+  --data-binary @doodle-export.json
+```
+
+The route stays closed until that secret is set. Import is idempotent and keeps each poll id. After the counts match, remove the secret so the route closes again.
 
 ## Publish
 
