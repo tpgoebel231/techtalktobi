@@ -4,6 +4,7 @@
  *
  * Usage:
  *   STAMMTISCH_FOTOS_PASSWORD="..." node scripts/stammtisch-fotos-add.mjs <batch-dir> [--reset]
+ *   STAMMTISCH_FOTOS_PASSWORD="..." node scripts/stammtisch-fotos-add.mjs <batch-dir> --prepend
  *   STAMMTISCH_FOTOS_PASSWORD="..." node scripts/stammtisch-fotos-add.mjs --init-empty
  *
  * Password MUST come from the STAMMTISCH_FOTOS_PASSWORD environment variable
@@ -83,6 +84,7 @@ function parseArgs(argv) {
     batchDir: null,
     reset: false,
     initEmpty: false,
+    prepend: false,
     manifestPath: DEFAULT_MANIFEST,
     outDir: DEFAULT_OUT_DIR,
   };
@@ -93,6 +95,8 @@ function parseArgs(argv) {
     }
     if (a === "--reset") {
       opts.reset = true;
+    } else if (a === "--prepend") {
+      opts.prepend = true;
     } else if (a === "--init-empty") {
       opts.initEmpty = true;
     } else if (a === "--manifest") {
@@ -216,6 +220,7 @@ async function main() {
   );
 
   let added = 0;
+  const newPhotos = [];
   if (!opts.initEmpty && opts.batchDir) {
     const tmpDir = join(opts.outDir, `.tmp-${randomBytes(6).toString("hex")}`);
     mkdirSync(tmpDir, { recursive: true });
@@ -248,7 +253,7 @@ async function main() {
           const thumbEnc = await encryptBin(key, readFileSync(thumbTmp));
           writeFileSync(join(opts.outDir, fullName), fullEnc);
           writeFileSync(join(opts.outDir, thumbName), thumbEnc);
-          manifest.photos.push({
+          newPhotos.push({
             id: randomBytes(8).toString("hex"),
             section: sec.id,
             thumb: thumbName,
@@ -266,6 +271,9 @@ async function main() {
       rmSync(tmpDir, { recursive: true, force: true });
     }
   }
+
+  // --prepend puts the new photos ahead of the existing ones (section order follows array order).
+  manifest.photos = opts.prepend ? [...newPhotos, ...manifest.photos] : [...manifest.photos, ...newPhotos];
 
   const encrypted = await encryptManifest(key, salt, iter, manifest);
   writeFileSync(opts.manifestPath, `${JSON.stringify(encrypted, null, 2)}\n`);

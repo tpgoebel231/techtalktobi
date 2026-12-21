@@ -32,6 +32,10 @@ node scripts/stammtisch-fotos-add.mjs /path/to/batch1 --reset
 unset STAMMTISCH_FOTOS_PASSWORD
 ```
 
+### Put new photos first
+
+Add --prepend to insert the batch ahead of the existing photos in each section it touches (files keep their order within the batch). Existing .bin files are not touched. To prepend in one section and append in another, run the script twice with two batch folders.
+
 ## Output
 
 - Encrypted manifest: `src/data/live-in-bonn-fotos.enc.json`
