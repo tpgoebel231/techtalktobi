@@ -1,0 +1,75 @@
+{
+  "v": 1,
+  "exportedAt": "2026-12-21T09:00:00.000Z",
+  "items": [
+    {
+      "poll": {
+        "v": 1,
+        "id": "oldBlobPollIdAAAAAAA01",
+        "title": "Fan call January",
+        "hostTimezone": "Europe/Berlin",
+        "slotMinutes": 60,
+        "options": [
+          {
+            "id": "2027-01-14T18:00:00.000Z",
+            "startUtc": "2027-01-14T18:00:00.000Z",
+            "endUtc": "2027-01-14T19:00:00.000Z"
+          },
+          {
+            "id": "2027-01-15T18:00:00.000Z",
+            "startUtc": "2027-01-15T18:00:00.000Z",
+            "endUtc": "2027-01-15T19:00:00.000Z"
+          }
+        ],
+        "adminTokenHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "createdAt": "2026-12-10T12:00:00.000Z",
+        "updatedAt": "2026-12-11T09:30:00.000Z"
+      },
+      "votes": [
+        {
+          "v": 1,
+          "id": "oldBlobVoteIdAAAAAAA01",
+          "name": "Ada",
+          "votes": {
+            "2027-01-14T18:00:00.000Z": "yes",
+            "2027-01-15T18:00:00.000Z": "maybe"
+          },
+          "editTokenHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "createdAt": "2026-12-10T13:00:00.000Z",
+          "updatedAt": "2026-12-10T13:00:00.000Z"
+        },
+        {
+          "v": 1,
+          "id": "oldBlobVoteIdAAAAAAA02",
+          "name": "Bea",
+          "votes": {
+            "2027-01-14T18:00:00.000Z": "yes"
+          },
+          "editTokenHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "createdAt": "2026-12-10T14:00:00.000Z",
+          "updatedAt": "2026-12-10T14:05:00.000Z"
+        }
+      ]
+    },
+    {
+      "poll": {
+        "v": 1,
+        "id": "oldBlobPollIdAAAAAAA02",
+        "title": "Studio evening",
+        "hostTimezone": "Europe/Berlin",
+        "slotMinutes": 90,
+        "options": [
+          {
+            "id": "2027-01-20T17:00:00.000Z",
+            "startUtc": "2027-01-20T17:00:00.000Z",
+            "endUtc": "2027-01-20T18:30:00.000Z"
+          }
+        ],
+        "adminTokenHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "createdAt": "2026-12-12T08:00:00.000Z",
+        "updatedAt": "2026-12-12T08:00:00.000Z"
+      },
+      "votes": []
+    }
+  ]
+}

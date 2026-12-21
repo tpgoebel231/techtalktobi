@@ -16,5 +16,9 @@ artifacts
 .env.*
 !.env.example
 .data/
+.pglite/
+apps/doodle/node_modules
+apps/doodle/.output
+apps/doodle/.pglite
 .grok/**
 !.grok/app-env.json
