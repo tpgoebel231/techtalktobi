@@ -64,6 +64,7 @@ test("migrated tool HTML files have no imagehero.app URLs, no ads, no em/en dash
       html.includes('rel="canonical" href="https://techtalktobi.com/tools/'),
       `missing techtalktobi canonical in ${rel}`,
     );
+    assert.ok(/<meta name="description" content="[^"]{40,}">/.test(html), `missing meta description in ${rel}`);
   }
 });
 
