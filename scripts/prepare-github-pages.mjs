@@ -89,6 +89,15 @@ export const DE_ONLY_PAGES = {
     imageHeight: 630,
     robots: "noindex, nofollow",
   },
+  "live-in-bonn/fotos": {
+    title: "Fotos vom Stammtisch · Live in Bonn",
+    description:
+      "Fotogalerie zum TeslaTobi Stammtisch am 19.12.2026 in Bonn. Passwort erforderlich.",
+    image: `${SITE_ORIGIN}/live-in-bonn/og-live-in-bonn-v2.jpg`,
+    imageWidth: 1200,
+    imageHeight: 630,
+    robots: "noindex, nofollow",
+  },
   datenschutz: {
     title: "Datenschutzerklärung · TechTalkTobi",
     description:
@@ -116,6 +125,8 @@ export const LEGACY_PAGE_REDIRECTS = {
   "/live-in-bonn": "/de/live-in-bonn",
   "/en/live-in-bonn/details": "/de/live-in-bonn/details",
   "/live-in-bonn/details": "/de/live-in-bonn/details",
+  "/en/live-in-bonn/fotos": "/de/live-in-bonn/fotos",
+  "/live-in-bonn/fotos": "/de/live-in-bonn/fotos",
   "/media": "/en/media",
   "/media-kit": "/en/media-kit",
   "/muskonomy": "/en/research/muskonomy",

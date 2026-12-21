@@ -78,6 +78,16 @@
       "permanent": true
     },
     {
+      "source": "/en/live-in-bonn/fotos",
+      "destination": "/de/live-in-bonn/fotos",
+      "permanent": true
+    },
+    {
+      "source": "/live-in-bonn/fotos",
+      "destination": "/de/live-in-bonn/fotos",
+      "permanent": true
+    },
+    {
       "source": "/muskonomy",
       "destination": "/en/research/muskonomy",
       "permanent": true

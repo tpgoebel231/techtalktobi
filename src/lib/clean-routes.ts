@@ -7,6 +7,7 @@
 export const CLEAN_ROUTE_PATHS = [
   "/de/live-in-bonn",
   "/de/live-in-bonn/details",
+  "/de/live-in-bonn/fotos",
   "/de/datenschutz",
 ] as const;
 
