@@ -73,11 +73,11 @@ test("gallery manifest and encrypted .bin files decrypt with the details passwor
   assert.equal(manifest.v, 1);
   assert.deepEqual(
     manifest.sections.map((s) => s.id),
-    ["draussen", "drinnen", "danach", "trivia"],
+    ["draussen", "drinnen", "trivia", "danach"],
   );
   assert.deepEqual(
     manifest.sections.map((s) => s.label),
-    ["Draußen", "Drinnen", "Danach", "Denksport"],
+    ["Draußen", "Drinnen", "Denksport", "Danach"],
   );
   assert.ok(Array.isArray(manifest.photos));
   assert.ok(manifest.photos.length >= 1);

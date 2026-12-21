@@ -34,8 +34,8 @@ const HASH = "SHA-256";
 const SECTIONS = [
   { id: "draussen", label: "Draußen", fullMax: 1600, thumbMax: 600, fullQuality: 82, thumbQuality: 80 },
   { id: "drinnen", label: "Drinnen", fullMax: 1600, thumbMax: 600, fullQuality: 82, thumbQuality: 80 },
-  { id: "danach", label: "Danach", fullMax: 1600, thumbMax: 600, fullQuality: 82, thumbQuality: 80 },
   { id: "trivia", label: "Denksport", fullMax: 2400, thumbMax: 600, fullQuality: 86, thumbQuality: 80 },
+  { id: "danach", label: "Danach", fullMax: 1600, thumbMax: 600, fullQuality: 82, thumbQuality: 80 },
 ];
 
 const IMAGE_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"]);

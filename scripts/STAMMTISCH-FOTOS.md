@@ -8,8 +8,8 @@
 <batch-dir>/
   draussen/   # resized to max 1600px long edge (thumb 600px)
   drinnen/    # resized to max 1600px long edge (thumb 600px)
+  trivia/     # tab "Denksport", resized to max 2400px long edge (thumb 600px)
   danach/     # resized to max 1600px long edge (thumb 600px)
-  trivia/     # resized to max 2400px long edge (thumb 600px)
 ```
 
 Subfolders are optional (any missing subfolder is skipped). Files inside each subfolder are added in natural filename order (e.g. `01.jpg`, `02.jpg`, ...).
