@@ -5,7 +5,6 @@ export const RESEARCH_SLUGS = [
   "speed-vs-safety",
   "tesla-ecosystem",
   "ai-robotics",
-  "fsd-matrix",
   "waymo",
   "muskonomy",
   "tesla-gruenheide",
@@ -20,7 +19,7 @@ export const RESEARCH_SLUGS = [
 ] as const;
 
 export type ResearchSlug = (typeof RESEARCH_SLUGS)[number];
-export type ResearchKind = "essay" | "tool" | "matrix" | "tracker" | "map";
+export type ResearchKind = "essay" | "tool" | "tracker" | "map";
 
 export type LocalizedText = Record<Locale, string>;
 
@@ -196,31 +195,6 @@ export const research: ResearchPiece[] = [
       {
         en: "The interesting split in 2026 is not 'who has a demo'. It is who is collecting real hours in a real workplace, who still depends on a puppeteer, and who has a path from supervised factory tasks to unsupervised ones without rewriting the safety case every quarter.",
         de: "Die interessante Trennung 2026 ist nicht, wer eine Demo hat. Sondern: wer sammelt echte Stunden am echten Arbeitsplatz, wer hängt noch am Puppenspieler, und wer hat einen Weg von überwachten Fabrikaufgaben zu unüberwachten, ohne jedes Quartal den Sicherheitsnachweis neu zu schreiben.",
-      },
-    ],
-  },
-  {
-    slug: "fsd-matrix",
-    kind: "matrix",
-    category: "autonomous-driving",
-    date: "2026-08",
-    image: "/images/research-fsd-matrix.jpg",
-    title: {
-      en: "Tesla FSD Assessment Matrix",
-      de: "Tesla-FSD-Bewertungsmatrix",
-    },
-    dek: {
-      en: "Public assessment matrix of the state of FSD: a subjective take by the author, from daily supervised driving in the US.",
-      de: "Öffentliche Bewertungsmatrix zum Stand von FSD: subjektive Einordnung des Autors, aus dem beaufsichtigten Alltag in den USA.",
-    },
-    tags: [
-      { en: "FSD Supervised", de: "FSD Supervised" },
-      { en: "Author's take", de: "Einschätzung" },
-    ],
-    paragraphs: [
-      {
-        en: "This is not Tesla's scorecard and not a regulator's. It is mine, updated from daily supervised driving around Boston and on US highways. Scores are 1–5. Five does not mean unsupervised; it means 'I rarely intervene in this class of scene'. One means 'I treat it as a demo, not a driver'.",
-        de: "Das ist nicht Teslas Bewertung und nicht die einer Aufsichtsbehörde. Es ist meine, fortgeschrieben aus beaufsichtigtem Alltag um Boston und auf US-Highways. Skala 1–5. Fünf heißt nicht Unsupervised; es heißt: in dieser Szenenklasse greife ich selten ein. Eins heißt: Demo, kein Fahrer.",
       },
     ],
   },
@@ -562,106 +536,6 @@ export const fsdPriceHistory = [
   { date: "2024", price: 12000 },
   { date: "2025", price: 8000 },
   { date: "2026", price: 8000 },
-];
-
-export type MatrixRow = {
-  id: string;
-  label: LocalizedText;
-  score: number;
-  note: LocalizedText;
-};
-
-export const fsdMatrix: MatrixRow[] = [
-  {
-    id: "highway",
-    label: { en: "Highway cruising", de: "Autobahn / Highway" },
-    score: 5,
-    note: {
-      en: "The most mature class. Still requires supervision at merges, emergency vehicles, and sudden slowdowns.",
-      de: "Die reifste Klasse. Aufsicht bleibt Pflicht beim Einfädeln, bei Einsatzfahrzeugen und bei plötzlichem Verzögern.",
-    },
-  },
-  {
-    id: "urban",
-    label: { en: "Urban streets", de: "Stadtstraßen" },
-    score: 4,
-    note: {
-      en: "Boston suburbs and tight neighborhoods are largely usable. Construction and dual-parked streets still draw interventions.",
-      de: "Bostoner Vororte und enge Viertel sind weitgehend nutzbar. Baustellen und doppeltes Parken erzwingen weiter Eingriffe.",
-    },
-  },
-  {
-    id: "unprotected",
-    label: { en: "Unprotected turns", de: "Ungeschützte Abbieger" },
-    score: 3,
-    note: {
-      en: "Better than two years ago, still the scene class I watch with a foot hovering.",
-      de: "Besser als vor zwei Jahren, weiterhin die Szenenklasse mit schwebendem Fuß.",
-    },
-  },
-  {
-    id: "vru",
-    label: { en: "Pedestrians & cyclists", de: "Fußgänger & Radfahrer" },
-    score: 4,
-    note: {
-      en: "Generally cautious. Rare over-creep at crosswalks is the failure mode I still document.",
-      de: "Grundsätzlich vorsichtig. Gelegentliches Nachrollen am Fußgängerüberweg dokumentiere ich weiter.",
-    },
-  },
-  {
-    id: "night",
-    label: { en: "Night", de: "Nacht" },
-    score: 4,
-    note: {
-      en: "Vision stack holds up. Poorly lit rural edges and glare remain the watch items.",
-      de: "Der Vision-Stack hält stand. Schlecht ausgeleuchtete Ortsränder und Blendung bleiben Beobachtungspunkte.",
-    },
-  },
-  {
-    id: "precip",
-    label: { en: "Rain & fog", de: "Regen & Nebel" },
-    score: 3,
-    note: {
-      en: "Wet Boston winters are a real test. Heavy spray and fog still degrade confidence.",
-      de: "Nasse Boston-Winter sind ein echter Test. Gischt und Nebel senken die Konfidenz des Systems.",
-    },
-  },
-  {
-    id: "works",
-    label: { en: "Construction", de: "Baustellen" },
-    score: 3,
-    note: {
-      en: "Temporary lanes and human traffic controllers are still a common reason to take over.",
-      de: "Behelfsfahrstreifen und Einweiser sind weiterhin ein häufiger Übernahmegrund.",
-    },
-  },
-  {
-    id: "emergency",
-    label: { en: "Emergency vehicles", de: "Einsatzfahrzeuge" },
-    score: 3,
-    note: {
-      en: "Improved recognition, inconsistent yield choreography. I still take these.",
-      de: "Bessere Erkennung, uneinheitliches Verhalten beim Freimachen der Spur. Die nehme ich weiter selbst.",
-    },
-  },
-  {
-    id: "parking",
-    label: { en: "Parking & summon", de: "Parken & Summon" },
-    score: 3,
-    note: {
-      en: "Useful in marked lots. Tight urban curb hunts are not a replacement for the driver.",
-      de: "Nützlich auf markierten Parkplätzen. Enge städtische Lücken ersetzen den Fahrer nicht.",
-    },
-  },
-  {
-    id: "unsup",
-    label: { en: "Unsupervised-ready", de: "Unsupervised-tauglich" },
-    score: 2,
-    note: {
-      en: "Not my call to make as a product claim. As a daily supervisor: not yet, not here, not in this weather mix.",
-      de: "Keine Produktbehauptung von mir. Als täglicher Nutzer mit Aufsicht: noch nicht, nicht hier, nicht in diesem Wetter-Mix.",
-    },
-  },
 ];
 
 export type RobotFirm = {

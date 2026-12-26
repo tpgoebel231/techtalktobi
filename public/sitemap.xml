@@ -71,13 +71,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/ai-robotics"/>
   </url>
   <url>
-    <loc>https://techtalktobi.com/en/research/fsd-matrix</loc>
-    <lastmod>2026-11-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/fsd-matrix"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/research/fsd-matrix"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/fsd-matrix"/>
-  </url>
-  <url>
     <loc>https://techtalktobi.com/en/research/waymo</loc>
     <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/waymo"/>
@@ -246,13 +239,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/ai-robotics"/>
   </url>
   <url>
-    <loc>https://techtalktobi.com/de/research/fsd-matrix</loc>
-    <lastmod>2026-11-07</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/fsd-matrix"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/research/fsd-matrix"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/fsd-matrix"/>
-  </url>
-  <url>
     <loc>https://techtalktobi.com/de/research/waymo</loc>
     <lastmod>2026-11-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/waymo"/>
@@ -349,6 +335,11 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://techtalktobi.com/en/research/topics/muskonomy"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/research/topics/muskonomy"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://techtalktobi.com/en/research/topics/muskonomy"/>
+  </url>
+  <url>
+    <loc>https://techtalktobi.com/de/tad-bewertung</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/tad-bewertung"/>
   </url>
   <url>
     <loc>https://techtalktobi.com/en/imprint</loc>
