@@ -22,7 +22,13 @@ export default defineConfig(({ command, isPreview }) => ({
     ...(command === "build" || isPreview
       ? [
           nitro({
-            preset: process.env.NITRO_PRESET || "node-server",
+            // On Vercel, leave the preset unset so Nitro writes .vercel/output.
+            // Forcing node-server makes the host look for a missing dist folder.
+            ...(process.env.NITRO_PRESET
+              ? { preset: process.env.NITRO_PRESET }
+              : process.env.VERCEL
+                ? {}
+                : { preset: "node-server" }),
           }),
         ]
       : []),
