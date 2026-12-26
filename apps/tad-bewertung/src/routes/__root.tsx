@@ -9,6 +9,12 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "TAD-Bewertung · TechTalkTobi" },
       { name: "theme-color", content: "#0B0D11" },
+      { property: "og:title", content: "tad-bewertung" },
+      { property: "og:image", content: "/og.jpg" },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
       {
