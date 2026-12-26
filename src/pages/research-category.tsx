@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
 import { Container } from "@/components/container";
 import { ResearchCard } from "@/components/research-card";
+import { Button } from "@/components/ui/button";
 import {
   RESEARCH_CATEGORIES,
   getResearchCategory,
@@ -69,6 +70,26 @@ export function ResearchCategoryPage({ slug }: { slug: ResearchCategorySlug }) {
           })}
         </ul>
       </nav>
+      {slug === "autonomous-driving" ? (
+        <div className="mt-8 rounded-xl bg-surface p-5 shadow-[var(--shadow-border)] sm:p-6">
+          <p className="font-mono text-[11px] tracking-widest text-accent uppercase">
+            Tesla Assisted Driving
+          </p>
+          <h2 className="mt-2 font-display text-2xl text-fg">
+            {locale === "de" ? "TAD-Bewertung" : "TAD rating"}
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted">
+            {locale === "de"
+              ? "Öffentliche Bewertung von Tesla Assisted Driving durch Fahrerinnen und Fahrer in Deutschland und der Schweiz. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2."
+              : "Public rating of Tesla Assisted Driving by drivers in Germany and Switzerland. The page is in German. TAD is a supervised Level 2 driver-assistance system."}
+          </p>
+          <Button asChild className="mt-4">
+            <Link to="/$locale/tad-bewertung" params={{ locale: "de" }}>
+              {locale === "de" ? "Zur TAD-Bewertung" : "Open the German TAD rating"}
+            </Link>
+          </Button>
+        </div>
+      ) : null}
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {pieces.map((piece) => (
           <ResearchCard key={piece.slug} piece={piece} />

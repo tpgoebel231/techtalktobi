@@ -21,6 +21,7 @@ import { Route as LocaleImpressumRouteImport } from './routes/$locale/impressum'
 import { Route as LocaleImprintRouteImport } from './routes/$locale/imprint'
 import { Route as LocaleMediaKitRouteImport } from './routes/$locale/media-kit'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale/privacy'
+import { Route as LocaleTadBewertungRouteImport } from './routes/$locale/tad-bewertung'
 import { Route as ApiDoodleRouteImport } from './routes/api/doodle'
 import { Route as DoodleIndexRouteImport } from './routes/doodle/index'
 import { Route as DoodlePollIdRouteImport } from './routes/doodle/$pollId'
@@ -31,6 +32,7 @@ import { Route as LocaleMediaIndexRouteImport } from './routes/$locale/media/ind
 import { Route as LocaleMediaSlugRouteImport } from './routes/$locale/media/$slug'
 import { Route as LocaleResearchIndexRouteImport } from './routes/$locale/research/index'
 import { Route as LocaleResearchSlugRouteImport } from './routes/$locale/research/$slug'
+import { Route as LocaleResearchFsdMatrixRouteImport } from './routes/$locale/research/fsd-matrix'
 import { Route as LocaleResearchTopicsTopicRouteImport } from './routes/$locale/research/topics/$topic'
 
 const IndexRoute = IndexRouteImport.update({
@@ -93,6 +95,11 @@ const LocalePrivacyRoute = LocalePrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleTadBewertungRoute = LocaleTadBewertungRouteImport.update({
+  id: '/tad-bewertung',
+  path: '/tad-bewertung',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
 const ApiDoodleRoute = ApiDoodleRouteImport.update({
   id: '/api/doodle',
   path: '/api/doodle',
@@ -143,6 +150,11 @@ const LocaleResearchSlugRoute = LocaleResearchSlugRouteImport.update({
   path: '/research/$slug',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleResearchFsdMatrixRoute = LocaleResearchFsdMatrixRouteImport.update({
+  id: '/research/fsd-matrix',
+  path: '/research/fsd-matrix',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
 const LocaleResearchTopicsTopicRoute =
   LocaleResearchTopicsTopicRouteImport.update({
     id: '/research/topics/$topic',
@@ -162,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale/': typeof LocaleIndexRoute
@@ -170,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
+  '/$locale/research/fsd-matrix': typeof LocaleResearchFsdMatrixRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media/': typeof LocaleMediaIndexRoute
   '/$locale/research/': typeof LocaleResearchIndexRoute
@@ -186,6 +200,7 @@ export interface FileRoutesByTo {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale': typeof LocaleIndexRoute
@@ -194,6 +209,7 @@ export interface FileRoutesByTo {
   '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
+  '/$locale/research/fsd-matrix': typeof LocaleResearchFsdMatrixRoute
   '/$locale/live-in-bonn': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media': typeof LocaleMediaIndexRoute
   '/$locale/research': typeof LocaleResearchIndexRoute
@@ -212,6 +228,7 @@ export interface FileRoutesById {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale/': typeof LocaleIndexRoute
@@ -220,6 +237,7 @@ export interface FileRoutesById {
   '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
+  '/$locale/research/fsd-matrix': typeof LocaleResearchFsdMatrixRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media/': typeof LocaleMediaIndexRoute
   '/$locale/research/': typeof LocaleResearchIndexRoute
@@ -239,6 +257,7 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/$locale/tad-bewertung'
     | '/api/doodle'
     | '/doodle/$pollId'
     | '/$locale/'
@@ -247,6 +266,7 @@ export interface FileRouteTypes {
     | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
+    | '/$locale/research/fsd-matrix'
     | '/$locale/live-in-bonn/'
     | '/$locale/media/'
     | '/$locale/research/'
@@ -263,6 +283,7 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/$locale/tad-bewertung'
     | '/api/doodle'
     | '/doodle/$pollId'
     | '/$locale'
@@ -271,6 +292,7 @@ export interface FileRouteTypes {
     | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
+    | '/$locale/research/fsd-matrix'
     | '/$locale/live-in-bonn'
     | '/$locale/media'
     | '/$locale/research'
@@ -288,6 +310,7 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/$locale/tad-bewertung'
     | '/api/doodle'
     | '/doodle/$pollId'
     | '/$locale/'
@@ -296,6 +319,7 @@ export interface FileRouteTypes {
     | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
+    | '/$locale/research/fsd-matrix'
     | '/$locale/live-in-bonn/'
     | '/$locale/media/'
     | '/$locale/research/'
@@ -398,6 +422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocalePrivacyRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/tad-bewertung': {
+      id: '/$locale/tad-bewertung'
+      path: '/tad-bewertung'
+      fullPath: '/$locale/tad-bewertung'
+      preLoaderRoute: typeof LocaleTadBewertungRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/api/doodle': {
       id: '/api/doodle'
       path: '/api/doodle'
@@ -468,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleResearchSlugRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/research/fsd-matrix': {
+      id: '/$locale/research/fsd-matrix'
+      path: '/research/fsd-matrix'
+      fullPath: '/$locale/research/fsd-matrix'
+      preLoaderRoute: typeof LocaleResearchFsdMatrixRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/$locale/research/topics/$topic': {
       id: '/$locale/research/topics/$topic'
       path: '/research/topics/$topic'
@@ -486,11 +524,13 @@ interface LocaleRouteRouteChildren {
   LocaleImprintRoute: typeof LocaleImprintRoute
   LocaleMediaKitRoute: typeof LocaleMediaKitRoute
   LocalePrivacyRoute: typeof LocalePrivacyRoute
+  LocaleTadBewertungRoute: typeof LocaleTadBewertungRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleLiveInBonnDetailsRoute: typeof LocaleLiveInBonnDetailsRoute
   LocaleLiveInBonnFotosRoute: typeof LocaleLiveInBonnFotosRoute
   LocaleMediaSlugRoute: typeof LocaleMediaSlugRoute
   LocaleResearchSlugRoute: typeof LocaleResearchSlugRoute
+  LocaleResearchFsdMatrixRoute: typeof LocaleResearchFsdMatrixRoute
   LocaleLiveInBonnIndexRoute: typeof LocaleLiveInBonnIndexRoute
   LocaleMediaIndexRoute: typeof LocaleMediaIndexRoute
   LocaleResearchIndexRoute: typeof LocaleResearchIndexRoute
@@ -505,11 +545,13 @@ const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleImprintRoute: LocaleImprintRoute,
   LocaleMediaKitRoute: LocaleMediaKitRoute,
   LocalePrivacyRoute: LocalePrivacyRoute,
+  LocaleTadBewertungRoute: LocaleTadBewertungRoute,
   LocaleIndexRoute: LocaleIndexRoute,
   LocaleLiveInBonnDetailsRoute: LocaleLiveInBonnDetailsRoute,
   LocaleLiveInBonnFotosRoute: LocaleLiveInBonnFotosRoute,
   LocaleMediaSlugRoute: LocaleMediaSlugRoute,
   LocaleResearchSlugRoute: LocaleResearchSlugRoute,
+  LocaleResearchFsdMatrixRoute: LocaleResearchFsdMatrixRoute,
   LocaleLiveInBonnIndexRoute: LocaleLiveInBonnIndexRoute,
   LocaleMediaIndexRoute: LocaleMediaIndexRoute,
   LocaleResearchIndexRoute: LocaleResearchIndexRoute,

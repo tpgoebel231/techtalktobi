@@ -20,5 +20,10 @@ artifacts
 apps/doodle/node_modules
 apps/doodle/.output
 apps/doodle/.pglite
+apps/tad-bewertung/node_modules
+apps/tad-bewertung/.output
+apps/tad-bewertung/.pglite
+apps/tad-bewertung/.nitro
+apps/tad-bewertung/.tanstack
 .grok/**
 !.grok/app-env.json
