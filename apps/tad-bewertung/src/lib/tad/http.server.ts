@@ -8,7 +8,8 @@
  *   POST /api/tad?op=report   report a public comment
  *
  * CORS: techtalktobi.com and www.techtalktobi.com, plus local dev origins.
- * Raw IPs stay in memory for rate limits. Reports store only a hash of the network address.
+ * Raw IPs stay in memory for rate limits and for the per-comment report network set.
+ * They are never written to the database or logs.
  */
 
 import {

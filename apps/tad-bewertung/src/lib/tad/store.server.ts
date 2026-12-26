@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { sql } from "../db.ts";
 import { CRITERION_IDS, LIMITS, VERSION_LABELS, type CountryId } from "./catalog.ts";
 import type { RatingValue, ResultFilters, VoteInput } from "./model.ts";
@@ -95,10 +95,6 @@ function newId(): string {
 
 export function commentIdFor(voteId: string, criterionId: string): string {
   return `${voteId}:${criterionId}`;
-}
-
-function hashIp(ip: string): string {
-  return createHash("sha256").update(`tad-report:${ip}`).digest("hex");
 }
 
 function parseCommentId(commentId: string): { voteId: string; criterionId: string } | null {
@@ -199,13 +195,23 @@ function commentsFromVotes(
 
 const AUTO_HIDE_REPORTS = 3;
 
+/** Per-comment reporter networks. Process memory only; never written to the database or logs. */
+const reportNetworks = new Map<string, Set<string>>();
+
+function rememberReportNetwork(commentId: string, ip: string): number {
+  if (reportNetworks.size > 5000 && !reportNetworks.has(commentId)) reportNetworks.clear();
+  const networks = reportNetworks.get(commentId) ?? new Set<string>();
+  networks.add(ip);
+  reportNetworks.set(commentId, networks);
+  return networks.size;
+}
+
 export function createMemoryTadStore(
   versions: TadVersion[] = [{ id: "tad-14.3.13", labels: labelsFor("tad-14.3.13") }],
 ): TadStore {
   const votes = new Map<string, StoredVote>();
   const states = new Map<string, CommentState>();
   const reports = new Map<string, Set<string>>();
-  const reportIps = new Map<string, Set<string>>();
   const keyOf = (deviceId: string, versionId: string) => `${deviceId}::${versionId}`;
   const matching = (filters: ResultFilters) =>
     [...votes.values()].filter((vote) => {
@@ -267,12 +273,10 @@ export function createMemoryTadStore(
       const bucket = reports.get(commentId) ?? new Set<string>();
       bucket.add(deviceId);
       reports.set(commentId, bucket);
-      const ips = reportIps.get(commentId) ?? new Set<string>();
-      ips.add(hashIp(ip));
-      reportIps.set(commentId, ips);
+      const networkCount = rememberReportNetwork(commentId, ip);
       const reportCount = bucket.size;
       const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && ips.size >= AUTO_HIDE_REPORTS);
+      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && networkCount >= AUTO_HIDE_REPORTS);
       states.set(commentId, { ...prev, hidden, reportCount });
       return { reportCount, hidden };
     },
@@ -467,21 +471,20 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       const found = (await collect(true)).find((item) => item.id === commentId && !item.deleted);
       if (!found) throw Object.assign(new Error("missing"), { status: 404 });
       await query(
-        `insert into tad_comment_reports (comment_id, device_id, ip_hash, created_at)
-         values ($1, $2, $3, $4::timestamptz)
+        `insert into tad_comment_reports (comment_id, device_id, created_at)
+         values ($1, $2, $3::timestamptz)
          on conflict (comment_id, device_id) do nothing`,
-        [commentId, deviceId, hashIp(ip), new Date().toISOString()],
+        [commentId, deviceId, new Date().toISOString()],
       );
-      const countRows = await query<{ n: number; ips: number }>(
-        `select count(*)::int as n, count(distinct ip_hash)::int as ips
-         from tad_comment_reports where comment_id = $1`,
+      const countRows = await query<{ n: number }>(
+        `select count(*)::int as n from tad_comment_reports where comment_id = $1`,
         [commentId],
       );
       const reportCount = Number(countRows[0]?.n ?? 0);
-      const ipCount = Number(countRows[0]?.ips ?? 0);
+      const networkCount = rememberReportNetwork(commentId, ip);
       const states = await loadStates();
       const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && ipCount >= AUTO_HIDE_REPORTS);
+      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && networkCount >= AUTO_HIDE_REPORTS);
       await writeState(commentId, { hidden, deleted: prev.deleted, reportCount });
       return { reportCount, hidden };
     },
