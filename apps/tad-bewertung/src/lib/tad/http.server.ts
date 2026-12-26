@@ -8,7 +8,8 @@
  *   POST /api/tad?op=report   report a public comment
  *
  * CORS: techtalktobi.com and www.techtalktobi.com, plus local dev origins.
- * Raw IPs stay in memory for rate limits and are never written to the database.
+ * Raw IPs stay in memory for rate limits and for the per-comment report network set.
+ * They are never written to the database or logs.
  */
 
 import {
@@ -26,6 +27,7 @@ import {
   UNSUPERVISED_LABEL,
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
+import { clientIp } from "./client-ip.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
 type Hit = { at: number };
@@ -48,12 +50,6 @@ function allow(key: string, max: number, windowMs: number, now = Date.now()): bo
   return true;
 }
 
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  const raw = forwarded ? forwarded.split(",")[0] : request.headers.get("x-real-ip");
-  const ip = (raw ?? "unknown").trim().slice(0, 64);
-  return ip || "unknown";
-}
 
 function allowedOrigin(request: Request): string | null {
   const origin = request.headers.get("origin");
@@ -176,7 +172,7 @@ export async function handleTadRequest(
     if (method === "POST") {
       const op = url.searchParams.get("op") ?? "vote";
       if (op === "report") {
-        if (!allow(`report:${ip}`, 20, 10 * 60 * 1000)) {
+        if (!allow(`report:${ip}`, 5, 60 * 60 * 1000)) {
           return fail(request, 429, "Zu viele Meldungen. Bitte kurz warten.");
         }
         const body = await readJson(request);
@@ -191,10 +187,10 @@ export async function handleTadRequest(
         }
         const found = await store.findPublicComment(commentId);
         if (!found) return fail(request, 404, "Dieser Kommentar ist nicht mehr sichtbar.");
-        const result = await store.reportComment(commentId, deviceId);
+        const result = await store.reportComment(commentId, deviceId, ip);
         return json(request, 200, { ok: true, hidden: result.hidden });
       }
-      if (!allow(`vote:${ip}`, 12, 10 * 60 * 1000)) {
+      if (!allow(`vote:${ip}`, 6, 60 * 60 * 1000)) {
         return fail(request, 429, "Zu viele Stimmen von diesem Netz. Bitte kurz warten.");
       }
       const parsed = parseVoteBody(await readJson(request), versionIds);

@@ -1,5 +1,6 @@
 import { getIdentity } from "../../../cursor/identity.ts";
 import { COMMENT_ID_RE, LIMITS } from "./catalog.ts";
+import { ownerMayModerate } from "./owner.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
 const JSON_HEADERS = {
@@ -14,8 +15,13 @@ function json(status: number, body: unknown): Response {
 
 async function requireOwner(request: Request): Promise<Response | null> {
   const identity = await getIdentity(request);
-  if (!identity.verified || identity.kind !== "person") {
-    return json(401, { error: "unauthorized", message: "Nur der angemeldete Inhaber darf moderieren." });
+  const published = Boolean(process.env.CURSOR_APP_ID?.trim() || process.env.VERCEL?.trim());
+  if (!ownerMayModerate(identity, published)) {
+    const status = identity.verified && identity.kind === "person" ? 403 : 401;
+    return json(status, {
+      error: status === 403 ? "forbidden" : "unauthorized",
+      message: "Nur der angemeldete Inhaber darf moderieren.",
+    });
   }
   return null;
 }

@@ -65,7 +65,11 @@ export interface TadStore {
     offset: number,
   ): Promise<{ items: CommentItem[]; nextOffset: number | null }>;
   findPublicComment(commentId: string): Promise<CommentItem | null>;
-  reportComment(commentId: string, deviceId: string): Promise<{ reportCount: number; hidden: boolean }>;
+  reportComment(
+    commentId: string,
+    deviceId: string,
+    ip: string,
+  ): Promise<{ reportCount: number; hidden: boolean }>;
   listAdminComments(): Promise<AdminComment[]>;
   setCommentHidden(commentId: string, hidden: boolean): Promise<boolean>;
   deleteComment(commentId: string): Promise<boolean>;
@@ -191,6 +195,17 @@ function commentsFromVotes(
 
 const AUTO_HIDE_REPORTS = 3;
 
+/** Per-comment reporter networks. Process memory only; never written to the database or logs. */
+const reportNetworks = new Map<string, Set<string>>();
+
+function rememberReportNetwork(commentId: string, ip: string): number {
+  if (reportNetworks.size > 5000 && !reportNetworks.has(commentId)) reportNetworks.clear();
+  const networks = reportNetworks.get(commentId) ?? new Set<string>();
+  networks.add(ip);
+  reportNetworks.set(commentId, networks);
+  return networks.size;
+}
+
 export function createMemoryTadStore(
   versions: TadVersion[] = [{ id: "tad-14.3.13", labels: labelsFor("tad-14.3.13") }],
 ): TadStore {
@@ -252,15 +267,16 @@ export function createMemoryTadStore(
     async findPublicComment(commentId) {
       return allComments(false).find((item) => item.id === commentId) ?? null;
     },
-    async reportComment(commentId, deviceId) {
+    async reportComment(commentId, deviceId, ip) {
       const found = allComments(true).find((item) => item.id === commentId && !item.deleted);
       if (!found) throw Object.assign(new Error("missing"), { status: 404 });
       const bucket = reports.get(commentId) ?? new Set<string>();
       bucket.add(deviceId);
       reports.set(commentId, bucket);
+      const networkCount = rememberReportNetwork(commentId, ip);
       const reportCount = bucket.size;
       const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      const hidden = prev.hidden || reportCount >= AUTO_HIDE_REPORTS;
+      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && networkCount >= AUTO_HIDE_REPORTS);
       states.set(commentId, { ...prev, hidden, reportCount });
       return { reportCount, hidden };
     },
@@ -451,7 +467,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
     async findPublicComment(commentId) {
       return (await collect(false)).find((item) => item.id === commentId) ?? null;
     },
-    async reportComment(commentId, deviceId) {
+    async reportComment(commentId, deviceId, ip) {
       const found = (await collect(true)).find((item) => item.id === commentId && !item.deleted);
       if (!found) throw Object.assign(new Error("missing"), { status: 404 });
       await query(
@@ -465,9 +481,10 @@ export function createSqlTadStore(query: QueryFn): TadStore {
         [commentId],
       );
       const reportCount = Number(countRows[0]?.n ?? 0);
+      const networkCount = rememberReportNetwork(commentId, ip);
       const states = await loadStates();
       const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      const hidden = prev.hidden || reportCount >= AUTO_HIDE_REPORTS;
+      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && networkCount >= AUTO_HIDE_REPORTS);
       await writeState(commentId, { hidden, deleted: prev.deleted, reportCount });
       return { reportCount, hidden };
     },

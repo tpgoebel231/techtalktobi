@@ -158,7 +158,7 @@ describe("TAD API", () => {
   });
 
   it("rate limits votes per IP", async () => {
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 6; i++) {
       const response = await handleTadRequest(
         request("POST", "http://localhost/api/tad", voteBody({ deviceId: `device_${String(i).padStart(12, "x")}` })),
         store,
@@ -236,5 +236,40 @@ describe("TAD API", () => {
       store,
     );
     assert.equal(((await hidden.json()) as { items: unknown[] }).items.length, 0);
+  });
+
+  it("does not auto-hide a comment from three device ids on one network", async () => {
+    await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ ratings: ratings(8, "Ein Kommentar.") })),
+      store,
+    );
+    const page = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
+      store,
+    );
+    const commentId = ((await page.json()) as { items: { id: string }[] }).items[0]!.id;
+    for (const device of ["reporter_dddddddd", "reporter_eeeeeeee", "reporter_ffffffff"]) {
+      const reported = await handleTadRequest(
+        request("POST", "http://localhost/api/tad?op=report", { deviceId: device, commentId }),
+        store,
+      );
+      assert.equal(reported.status, 200);
+    }
+    const still = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
+      store,
+    );
+    assert.equal(((await still.json()) as { items: unknown[] }).items.length, 1);
+  });
+
+  it("ignores a caller-supplied forwarded address when the host set the client address", async () => {
+    const { clientIp } = await import("./client-ip.ts");
+    const requestWithSpoof = new Request("http://localhost/api/tad", {
+      headers: {
+        "x-forwarded-for": "198.51.100.9, 203.0.113.77",
+        "x-vercel-forwarded-for": "203.0.113.77",
+      },
+    });
+    assert.equal(clientIp(requestWithSpoof), "203.0.113.77");
   });
 });
