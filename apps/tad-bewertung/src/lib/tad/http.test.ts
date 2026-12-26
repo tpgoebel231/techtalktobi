@@ -16,6 +16,7 @@ function voteBody(overrides: Record<string, unknown> = {}) {
     region: "Bayern",
     road: "autobahn",
     unsupervised: "nein",
+    drivesSelf: true,
     ratings: ratings(),
     ...overrides,
   };
@@ -52,10 +53,12 @@ describe("TAD API", () => {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("access-control-allow-origin"), "https://techtalktobi.com");
     const body = (await response.json()) as {
-      versions: { id: string; label: string }[];
+      versions: { id: string; labels: { DE: string; CH: string } }[];
       criteria: { text: string }[];
     };
-    assert.deepEqual(body.versions, [{ id: "tad-14.3.13", label: "TAD 14.3.13" }]);
+    assert.deepEqual(body.versions, [
+      { id: "tad-14.3.13", labels: { DE: "TAD 14.3.13", CH: "TAD 14.3.13" } },
+    ]);
     assert.equal(body.criteria.length, 37);
     const dumped = JSON.stringify(body);
     assert.equal(dumped.includes("2026.45.100"), false);
@@ -180,5 +183,58 @@ describe("TAD API", () => {
       store,
     );
     assert.equal(region.status, 400);
+  });
+
+  it("rejects a vote without the self-drive confirmation", async () => {
+    const response = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ drivesSelf: false })),
+      store,
+    );
+    assert.equal(response.status, 400);
+  });
+
+  it("keeps a reported comment visible until three devices report it", async () => {
+    await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ ratings: ratings(8, "Bitte prüfen.") })),
+      store,
+    );
+    const page = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
+      store,
+    );
+    const listed = (await page.json()) as { items: { id: string }[] };
+    const commentId = listed.items[0]!.id;
+    for (const [i, device] of ["reporter_aaaaaaaa", "reporter_bbbbbbbb"].entries()) {
+      const reported = await handleTadRequest(
+        request(
+          "POST",
+          "http://localhost/api/tad?op=report",
+          { deviceId: device, commentId },
+          { "x-forwarded-for": `203.0.113.${50 + i}` },
+        ),
+        store,
+      );
+      assert.equal(reported.status, 200);
+    }
+    const still = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
+      store,
+    );
+    assert.equal(((await still.json()) as { items: unknown[] }).items.length, 1);
+    const third = await handleTadRequest(
+      request(
+        "POST",
+        "http://localhost/api/tad?op=report",
+        { deviceId: "reporter_cccccccc", commentId },
+        { "x-forwarded-for": "203.0.113.60" },
+      ),
+      store,
+    );
+    assert.equal(third.status, 200);
+    const hidden = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
+      store,
+    );
+    assert.equal(((await hidden.json()) as { items: unknown[] }).items.length, 0);
   });
 });

@@ -18,7 +18,11 @@ import {
 } from "@/lib/tad";
 import { cn } from "@/lib/utils";
 
-type Version = { id: string; label: string };
+type Version = { id: string; labels: { DE: string; CH: string } };
+
+function versionLabel(version: Version, country: TadCountry | ""): string {
+  return country === "CH" ? version.labels.CH : version.labels.DE;
+}
 
 type Results = {
   voteCount: number;
@@ -33,7 +37,7 @@ type Results = {
 };
 
 type CommentPage = {
-  items: { comment: string; country: string; region: string; road: string; updatedAt: string }[];
+  items: { id: string; comment: string; country: string; region: string; road: string; updatedAt: string }[];
   nextOffset: number | null;
 };
 
@@ -49,13 +53,16 @@ async function apiGet<T>(path: string): Promise<T> {
 
 export function TadBewertung() {
   const [step, setStep] = useState(1);
-  const [versions, setVersions] = useState<Version[]>([{ id: "tad-14.3.13", label: "TAD 14.3.13" }]);
+  const [versions, setVersions] = useState<Version[]>([
+    { id: "tad-14.3.13", labels: { DE: "TAD 14.3.13", CH: "TAD 14.3.13" } },
+  ]);
   const [versionId, setVersionId] = useState("tad-14.3.13");
   const [country, setCountry] = useState<TadCountry | "">("");
   const [region, setRegion] = useState("");
   const [road, setRoad] = useState<TadRoad | "">("");
   const [ratings, setRatings] = useState<Record<string, TadRating>>(emptyRatings);
   const [unsupervised, setUnsupervised] = useState<"ja" | "nein" | "">("");
+  const [drivesSelf, setDrivesSelf] = useState(false);
   const [status, setStatus] = useState<string>("");
   const [error, setError] = useState<string>("");
   const [busy, setBusy] = useState(false);
@@ -115,7 +122,7 @@ export function TadBewertung() {
   const filterRegions = filterCountry ? TAD_REGIONS[filterCountry] : [];
   const canStep2 = Boolean(versionId);
   const canStep3 = Boolean(country && region && road);
-  const canSubmit = canStep3 && (unsupervised === "ja" || unsupervised === "nein");
+  const canSubmit = canStep3 && (unsupervised === "ja" || unsupervised === "nein") && drivesSelf;
 
   function setScore(id: string, score: number | null) {
     setRatings((current) => ({ ...current, [id]: { ...current[id]!, score } }));
@@ -147,6 +154,7 @@ export function TadBewertung() {
           region,
           road,
           unsupervised,
+          drivesSelf: true,
           ratings,
         }),
       });
@@ -199,7 +207,7 @@ export function TadBewertung() {
           >
             {versions.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.label}
+                {versionLabel(item, country)}
               </option>
             ))}
           </select>
@@ -363,6 +371,15 @@ export function TadBewertung() {
               ))}
             </div>
           </div>
+          <label className="flex items-start gap-3 rounded-xl bg-surface p-4 text-sm text-fg shadow-[var(--shadow-border)]">
+            <input
+              type="checkbox"
+              className="mt-1 size-4 accent-accent"
+              checked={drivesSelf}
+              onChange={(event) => setDrivesSelf(event.target.checked)}
+            />
+            <span>Ich fahre diese Version selbst.</span>
+          </label>
           {error ? <p className="text-sm text-danger">{error}</p> : null}
           {status ? <p className="text-sm text-ok">{status}</p> : null}
           <div className="flex flex-wrap gap-3">
@@ -391,7 +408,7 @@ export function TadBewertung() {
             >
               {versions.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.label}
+                  {versionLabel(item, filterCountry)}
                 </option>
               ))}
             </select>
@@ -455,7 +472,9 @@ export function TadBewertung() {
             <div className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
               <h3 className="font-medium text-fg">{TAD_UNSUPERVISED_LABEL}</h3>
               {results.unsupervised.hidden ? (
-                <p className="mt-2 text-sm text-muted">Noch zu wenige Stimmen für eine Quote.</p>
+                <p className="mt-2 text-sm text-muted">
+                  n = {results.unsupervised.total}, zu wenig Stimmen
+                </p>
               ) : (
                 <p className="mt-2 text-sm text-fg">
                   Ja: {results.unsupervised.jaPercent} Prozent ({results.unsupervised.ja} von{" "}
@@ -474,8 +493,8 @@ export function TadBewertung() {
                         <p className="font-medium text-fg">{item.text}</p>
                         <p className="mt-2 font-mono text-sm text-muted tabular-nums">
                           {stat?.average == null
-                            ? `Noch zu wenige Stimmen (${stat?.count ?? 0})`
-                            : `${stat.average.toFixed(1)} / 10 · ${stat.count} Stimmen`}
+                            ? `n = ${stat?.count ?? 0}, zu wenig Stimmen`
+                            : `${stat.average.toFixed(1)} / 10 · n = ${stat.count}`}
                         </p>
                         <CriterionComments
                           criterionId={item.id}
@@ -495,6 +514,29 @@ export function TadBewertung() {
         ) : null}
       </section>
     </div>
+  );
+}
+
+function ReportButton({ commentId }: { commentId: string }) {
+  const [state, setState] = useState<"idle" | "done" | "error">("idle");
+  async function report() {
+    try {
+      const response = await fetch(`${tadApiOrigin()}/api/tad?op=report`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ deviceId: getOrCreateDeviceId(), commentId }),
+      });
+      if (!response.ok) throw new Error("report failed");
+      setState("done");
+    } catch {
+      setState("error");
+    }
+  }
+  if (state === "done") return <span>Gemeldet</span>;
+  return (
+    <button type="button" className="text-accent" onClick={() => void report()}>
+      {state === "error" ? "Melden fehlgeschlagen" : "Melden"}
+    </button>
   );
 }
 
@@ -557,11 +599,14 @@ function CriterionComments({
           {page.items.length === 0 ? (
             <li className="text-sm text-muted">Noch keine Kommentare.</li>
           ) : (
-            page.items.map((item, index) => (
-              <li key={`${item.updatedAt}-${index}`} className="rounded-md bg-surface-2 px-3 py-2">
+            page.items.map((item) => (
+              <li key={item.id} className="rounded-md bg-surface-2 px-3 py-2">
                 <p className="whitespace-pre-wrap text-sm text-fg">{item.comment}</p>
-                <p className="mt-1 font-mono text-[11px] text-faint">
-                  {item.region} · {item.road}
+                <p className="mt-1 flex flex-wrap items-center gap-3 font-mono text-[11px] text-faint">
+                  <span>
+                    {item.region} · {item.road}
+                  </span>
+                  <ReportButton commentId={item.id} />
                 </p>
               </li>
             ))

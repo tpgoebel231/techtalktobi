@@ -39,7 +39,7 @@ export const CRITERIA: Criterion[] = [
     "id": "c9",
     "row": 9,
     "group": "Standardsituationen",
-    "text": "Geschmeidiges und sicheres Fahren von mehrspurigen Linksabbiegungen (a la Chuck Cook)",
+    "text": "Geschmeidiges und sicheres Linksabbiegen über mehrere Fahrstreifen bei Gegenverkehr",
     "rare": false
   },
   {
@@ -116,7 +116,7 @@ export const CRITERIA: Criterion[] = [
     "id": "c20",
     "row": 20,
     "group": "Standardsituationen",
-    "text": "Korrektes Verhalten bei blinkenden gelben oder roten Ampeln",
+    "text": "Korrektes Verhalten bei gelb blinkenden oder ausgefallenen Ampeln",
     "rare": false
   },
   {

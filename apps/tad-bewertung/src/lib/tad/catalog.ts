@@ -85,6 +85,18 @@ export const LIMITS = {
 } as const;
 
 export const DEVICE_ID_RE = /^[A-Za-z0-9_-]{16,80}$/;
+export const COMMENT_ID_RE = /^[A-Za-z0-9_-]{8,64}:c[0-9]{1,4}$/;
+
+/** Per-country display labels. Change a label here; the internal id stays put. */
+export const VERSION_LABELS: Record<string, Record<CountryId, string>> = {
+  "tad-14.3.13": { DE: "TAD 14.3.13", CH: "TAD 14.3.13" },
+};
+
+export function versionLabel(versionId: string, country: CountryId | null | undefined): string {
+  const labels = VERSION_LABELS[versionId];
+  if (!labels) return versionId;
+  return country === "CH" ? labels.CH : labels.DE;
+}
 
 export const ALLOWED_ORIGINS = [
   "https://techtalktobi.com",

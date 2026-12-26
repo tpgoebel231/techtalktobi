@@ -19,7 +19,9 @@ describe("postgres TAD store", () => {
       return result.rows as never;
     });
     const versions = await store.listVersions();
-    assert.deepEqual(versions, [{ id: "tad-14.3.13", label: "TAD 14.3.13" }]);
+    assert.deepEqual(versions, [
+      { id: "tad-14.3.13", labels: { DE: "TAD 14.3.13", CH: "TAD 14.3.13" } },
+    ]);
     const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
     const first = await store.upsertVote({
       deviceId: "device_aaaaaaaaaaaa",
@@ -28,6 +30,7 @@ describe("postgres TAD store", () => {
       region: "Zürich",
       road: "stadt",
       unsupervised: "nein",
+      drivesSelf: true,
       ratings,
     });
     assert.equal(first.updated, false);
@@ -38,6 +41,7 @@ describe("postgres TAD store", () => {
       region: "Bern",
       road: "land",
       unsupervised: "ja",
+      drivesSelf: true,
       ratings,
     });
     assert.equal(second.updated, true);

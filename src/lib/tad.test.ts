@@ -14,5 +14,13 @@ describe("TAD catalog", () => {
       TAD_CRITERIA.find((item) => item.id === "c7")?.text,
       "Geschmeidige und sichere Spurwechsel im dichten Verkehr (Stoßstange an Stoßstange)",
     );
+    assert.equal(
+      TAD_CRITERIA.find((item) => item.id === "c9")?.text,
+      "Geschmeidiges und sicheres Linksabbiegen über mehrere Fahrstreifen bei Gegenverkehr",
+    );
+    assert.equal(
+      TAD_CRITERIA.find((item) => item.id === "c20")?.text,
+      "Korrektes Verhalten bei gelb blinkenden oder ausgefallenen Ampeln",
+    );
   });
 });

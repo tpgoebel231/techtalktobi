@@ -8,7 +8,7 @@ export const TAD_UNSUPERVISED_LABEL = "READY FOR UNSUPERVISED?";
 export const TAD_COMMENT_MAX = 500;
 export const TAD_DEVICE_KEY = "tad.deviceId";
 export const TAD_PAGE_PATH = "/de/tad-bewertung";
-export const TAD_DEFAULT_API = "https://tad-bewertung.grok.me";
+export const TAD_DEFAULT_API = "https://tad-bewertung.apps.grok.bot";
 
 export const TAD_COUNTRIES = [
   { id: "DE", label: "Deutschland" },

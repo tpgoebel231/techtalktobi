@@ -21,6 +21,7 @@ export type VoteInput = {
   region: string;
   road: RoadId;
   unsupervised: "ja" | "nein";
+  drivesSelf: true;
   ratings: Record<string, RatingValue>;
 };
 
@@ -67,6 +68,10 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
   const unsupervised = body.unsupervised === "ja" || body.unsupervised === "nein" ? body.unsupervised : null;
   if (!unsupervised) return { ok: false, message: "Bitte die Frage READY FOR UNSUPERVISED? mit Ja oder Nein beantworten." };
 
+  if (body.drivesSelf !== true) {
+    return { ok: false, message: "Bitte bestätigen: Ich fahre diese Version selbst." };
+  }
+
   const ratingsRaw = asRecord(body.ratings);
   if (!ratingsRaw) return { ok: false, message: "Bewertungen fehlen." };
 
@@ -93,7 +98,7 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
 
   return {
     ok: true,
-    value: { deviceId, versionId, country, region, road, unsupervised, ratings },
+    value: { deviceId, versionId, country, region, road, unsupervised, drivesSelf: true, ratings },
   };
 }
 
