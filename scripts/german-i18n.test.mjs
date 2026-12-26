@@ -109,3 +109,23 @@ test("language switcher maps /privacy to /de/privacy", async () => {
 test("DE media document title is Medien", () => {
   assert.match(source("src/routes/$locale/media/index.tsx"), /Medien · TechTalkTobi/);
 });
+
+test("German privacy page has the approved TAD-Bewertung section, English does not", async () => {
+  const deSrc = source("src/data/privacy-de.ts").replace(
+    /import type \{ PrivacyPage \} from "@\/data\/privacy-en";\n/,
+    "",
+  );
+  const { outputText } = ts.transpileModule(deSrc, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    fileName: "privacy-de.ts",
+  });
+  const { privacyDe } = await import(
+    `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
+  );
+  const i = privacyDe.blocks.findIndex((b) => "h2" in b && b.h2 === "TAD-Bewertung");
+  assert.ok(i >= 0, "TAD-Bewertung heading missing");
+  assert.equal(privacyDe.blocks[i + 1].p, "Die TAD-Bewertung speichert eine zufällige Gerätekennung im lokalen Speicher des Browsers sowie die abgegebene Stimme: Version, Land, Bundesland oder Kanton, Straßentyp, Noten, optionale Kommentare und die Ja/Nein-Antwort. Durchschnittswerte und Kommentare werden auf der Seite öffentlich angezeigt. Die IP-Adresse wird nur kurz im Arbeitsspeicher für die Begrenzung von Anfragen genutzt und nicht dauerhaft gespeichert. Die Stimmen bleiben gespeichert, bis sie gelöscht oder durch eine neue Stimme desselben Geräts für dieselbe Version ersetzt werden. Meldungen zu Kommentaren speichern die Anzahl der Meldungen und die zufällige Gerätekennung, ohne weitere personenbezogene Daten.");
+  assert.doesNotMatch(privacyDe.blocks[i + 1].p, /\u2014|\u2013/);
+  const { privacyEn } = await loadTs("src/data/privacy-en.ts", "privacy-en.ts");
+  assert.ok(!privacyEn.blocks.some((b) => "h2" in b && b.h2 === "TAD-Bewertung"));
+});

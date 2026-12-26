@@ -56,6 +56,11 @@ export const privacyDe: PrivacyPage = {
       p: "Für die deutschen Seiten zu Live in Bonn gilt die eigene Datenschutzerklärung unter https://techtalktobi.com/de/datenschutz.",
     },
 
+    { h2: "TAD-Bewertung" },
+    {
+      p: "Die TAD-Bewertung speichert eine zufällige Gerätekennung im lokalen Speicher des Browsers sowie die abgegebene Stimme: Version, Land, Bundesland oder Kanton, Straßentyp, Noten, optionale Kommentare und die Ja/Nein-Antwort. Durchschnittswerte und Kommentare werden auf der Seite öffentlich angezeigt. Die IP-Adresse wird nur kurz im Arbeitsspeicher für die Begrenzung von Anfragen genutzt und nicht dauerhaft gespeichert. Die Stimmen bleiben gespeichert, bis sie gelöscht oder durch eine neue Stimme desselben Geräts für dieselbe Version ersetzt werden. Meldungen zu Kommentaren speichern die Anzahl der Meldungen und die zufällige Gerätekennung, ohne weitere personenbezogene Daten.",
+    },
+
     { h2: "Kontakt" },
     {
       p: "Fragen zu diesen Hinweisen: info@techtalktobi.com.",
