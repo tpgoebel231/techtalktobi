@@ -517,29 +517,6 @@ export function TadBewertung() {
   );
 }
 
-function ReportButton({ commentId }: { commentId: string }) {
-  const [state, setState] = useState<"idle" | "done" | "error">("idle");
-  async function report() {
-    try {
-      const response = await fetch(`${tadApiOrigin()}/api/tad?op=report`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ deviceId: getOrCreateDeviceId(), commentId }),
-      });
-      if (!response.ok) throw new Error("report failed");
-      setState("done");
-    } catch {
-      setState("error");
-    }
-  }
-  if (state === "done") return <span>Gemeldet</span>;
-  return (
-    <button type="button" className="text-accent" onClick={() => void report()}>
-      {state === "error" ? "Melden fehlgeschlagen" : "Melden"}
-    </button>
-  );
-}
-
 function CriterionComments({
   criterionId,
   version,
@@ -602,11 +579,8 @@ function CriterionComments({
             page.items.map((item) => (
               <li key={item.id} className="rounded-md bg-surface-2 px-3 py-2">
                 <p className="whitespace-pre-wrap text-sm text-fg">{item.comment}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-3 font-mono text-[11px] text-faint">
-                  <span>
-                    {item.region} · {item.road}
-                  </span>
-                  <ReportButton commentId={item.id} />
+                <p className="mt-1 font-mono text-[11px] text-faint">
+                  {item.region} · {item.road}
                 </p>
               </li>
             ))

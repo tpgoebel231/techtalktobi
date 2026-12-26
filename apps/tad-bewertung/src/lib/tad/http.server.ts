@@ -5,18 +5,15 @@
  *   GET  /api/tad?op=results&version=&country=&region=&road=
  *   GET  /api/tad?op=comments&criterion=&version=&country=&region=&road=&offset=
  *   POST /api/tad   vote or update
- *   POST /api/tad?op=report   report a public comment
  *
  * CORS: techtalktobi.com and www.techtalktobi.com, plus local dev origins.
- * Raw IPs stay in memory for rate limits and for the per-comment report network set.
- * They are never written to the database or logs.
+ * Raw IPs stay in memory for rate limits and are never written to the database.
  */
 
 import {
   ALLOWED_ORIGINS,
   COUNTRIES,
   CRITERIA,
-  COMMENT_ID_RE,
   CRITERION_ID_SET,
   DEVICE_ID_RE,
   GROUPS,
@@ -170,26 +167,6 @@ export async function handleTadRequest(
     }
 
     if (method === "POST") {
-      const op = url.searchParams.get("op") ?? "vote";
-      if (op === "report") {
-        if (!allow(`report:${ip}`, 5, 60 * 60 * 1000)) {
-          return fail(request, 429, "Zu viele Meldungen. Bitte kurz warten.");
-        }
-        const body = await readJson(request);
-        const record = body && typeof body === "object" ? (body as Record<string, unknown>) : null;
-        const deviceId = typeof record?.deviceId === "string" ? record.deviceId.trim() : "";
-        const commentId = typeof record?.commentId === "string" ? record.commentId.trim() : "";
-        if (!DEVICE_ID_RE.test(deviceId) || !COMMENT_ID_RE.test(commentId)) {
-          return fail(request, 400, "Die Meldung ist unvollständig.");
-        }
-        if (!allow(`report-device:${deviceId}`, 20, 10 * 60 * 1000)) {
-          return fail(request, 429, "Zu viele Meldungen. Bitte kurz warten.");
-        }
-        const found = await store.findPublicComment(commentId);
-        if (!found) return fail(request, 404, "Dieser Kommentar ist nicht mehr sichtbar.");
-        const result = await store.reportComment(commentId, deviceId, ip);
-        return json(request, 200, { ok: true, hidden: result.hidden });
-      }
       if (!allow(`vote:${ip}`, 6, 60 * 60 * 1000)) {
         return fail(request, 429, "Zu viele Stimmen von diesem Netz. Bitte kurz warten.");
       }

@@ -193,73 +193,15 @@ describe("TAD API", () => {
     assert.equal(response.status, 400);
   });
 
-  it("keeps a reported comment visible until three devices report it", async () => {
-    await handleTadRequest(
-      request("POST", "http://localhost/api/tad", voteBody({ ratings: ratings(8, "Bitte prüfen.") })),
+  it("rejects the removed report operation", async () => {
+    const response = await handleTadRequest(
+      request("POST", "http://localhost/api/tad?op=report", {
+        deviceId: "reporter_aaaaaaaa",
+        commentId: "missing:c5",
+      }),
       store,
     );
-    const page = await handleTadRequest(
-      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
-      store,
-    );
-    const listed = (await page.json()) as { items: { id: string }[] };
-    const commentId = listed.items[0]!.id;
-    for (const [i, device] of ["reporter_aaaaaaaa", "reporter_bbbbbbbb"].entries()) {
-      const reported = await handleTadRequest(
-        request(
-          "POST",
-          "http://localhost/api/tad?op=report",
-          { deviceId: device, commentId },
-          { "x-forwarded-for": `203.0.113.${50 + i}` },
-        ),
-        store,
-      );
-      assert.equal(reported.status, 200);
-    }
-    const still = await handleTadRequest(
-      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
-      store,
-    );
-    assert.equal(((await still.json()) as { items: unknown[] }).items.length, 1);
-    const third = await handleTadRequest(
-      request(
-        "POST",
-        "http://localhost/api/tad?op=report",
-        { deviceId: "reporter_cccccccc", commentId },
-        { "x-forwarded-for": "203.0.113.60" },
-      ),
-      store,
-    );
-    assert.equal(third.status, 200);
-    const hidden = await handleTadRequest(
-      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
-      store,
-    );
-    assert.equal(((await hidden.json()) as { items: unknown[] }).items.length, 0);
-  });
-
-  it("does not auto-hide a comment from three device ids on one network", async () => {
-    await handleTadRequest(
-      request("POST", "http://localhost/api/tad", voteBody({ ratings: ratings(8, "Ein Kommentar.") })),
-      store,
-    );
-    const page = await handleTadRequest(
-      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
-      store,
-    );
-    const commentId = ((await page.json()) as { items: { id: string }[] }).items[0]!.id;
-    for (const device of ["reporter_dddddddd", "reporter_eeeeeeee", "reporter_ffffffff"]) {
-      const reported = await handleTadRequest(
-        request("POST", "http://localhost/api/tad?op=report", { deviceId: device, commentId }),
-        store,
-      );
-      assert.equal(reported.status, 200);
-    }
-    const still = await handleTadRequest(
-      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5"),
-      store,
-    );
-    assert.equal(((await still.json()) as { items: unknown[] }).items.length, 1);
+    assert.equal(response.status, 400);
   });
 
   it("ignores a caller-supplied forwarded address when the host set the client address", async () => {
