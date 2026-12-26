@@ -5,6 +5,7 @@ https://techtalktobi.com/de/tad-bewertung.
 
 Anyone can vote. There is no sign-in and no password. Votes live in Postgres.
 CORS allows https://techtalktobi.com and https://www.techtalktobi.com.
+Moderation at `/admin` is limited to the app owner.
 
 TAD is a supervised Level 2 driver-assistance system. The driver remains
 responsible.
