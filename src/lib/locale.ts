@@ -28,6 +28,8 @@ const LOCALE_PATH_ALIASES: Record<string, Record<Locale, string>> = {
   "/de/imprint": { en: "/en/imprint", de: "/de/impressum" },
   "/imprint": { en: "/en/imprint", de: "/de/impressum" },
   "/impressum": { en: "/en/imprint", de: "/de/impressum" },
+  "/de/tad-bewertung": { en: "/de/tad-bewertung", de: "/de/tad-bewertung" },
+  "/en/tad-bewertung": { en: "/de/tad-bewertung", de: "/de/tad-bewertung" },
 };
 
 /** Swap the locale prefix of a path (and optional search/hash). */

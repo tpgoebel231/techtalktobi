@@ -50,3 +50,22 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run typecheck
+
+  tad:
+    name: TAD Bewertung app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/tad-bewertung
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/tad-bewertung/package-lock.json
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck

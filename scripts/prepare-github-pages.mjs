@@ -103,6 +103,11 @@ export const DE_ONLY_PAGES = {
     description:
       "Datenschutzerklärung für die Seite Live in Bonn und die Interessenbekundung für den TeslaTobi-Stammtisch in Bonn über Google Forms.",
   },
+  "tad-bewertung": {
+    title: "TAD-Bewertung · TechTalkTobi",
+    description:
+      "Öffentliche Bewertung von Tesla Assisted Driving durch Fahrerinnen und Fahrer in Deutschland und der Schweiz. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+  },
 };
 
 /**
@@ -140,6 +145,11 @@ export const LEGACY_PAGE_REDIRECTS = {
   "/research/reality-view-gesetzeslage": "/de/research/reality-view-gesetzeslage",
   "/research/eu-abstimmung-15-dezember": "/de/research/eu-abstimmung-15-dezember",
   "/research/tesla-hw3-europa": "/de/research/tesla-hw3-europa",
+  "/research/fsd-matrix": "/de/tad-bewertung",
+  "/en/research/fsd-matrix": "/de/tad-bewertung",
+  "/de/research/fsd-matrix": "/de/tad-bewertung",
+  "/en/tad-bewertung": "/de/tad-bewertung",
+  "/tad-bewertung": "/de/tad-bewertung",
   // Bare category URLs follow /research (English index).
   "/research/topics": "/en/research",
   "/research/topics/autonomous-driving": "/en/research/topics/autonomous-driving",

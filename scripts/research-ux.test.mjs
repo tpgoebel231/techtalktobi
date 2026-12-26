@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { loadResearchModule } from "./prepare-github-pages.mjs";
 
@@ -14,6 +14,7 @@ test("home Research teaser uses the research intro in both languages", () => {
   const copy = source("src/data/copy.ts");
   assert.ok(!copy.includes("Published graphics, a public FSD scorecard"));
   assert.ok(!copy.includes("Veröffentlichte Grafiken, eine öffentliche FSD-Bewertungsmatrix"));
+  assert.equal(existsSync(new URL("../src/components/fsd-matrix.tsx", import.meta.url)), false);
   const teasers = [...copy.matchAll(/featuredDek:\s*"([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(teasers, [EN_INTRO, DE_INTRO]);
 });
