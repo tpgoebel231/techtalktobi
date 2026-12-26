@@ -21,6 +21,7 @@ import { Route as LocaleImpressumRouteImport } from './routes/$locale/impressum'
 import { Route as LocaleImprintRouteImport } from './routes/$locale/imprint'
 import { Route as LocaleMediaKitRouteImport } from './routes/$locale/media-kit'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale/privacy'
+import { Route as LocaleTadBewertungRouteImport } from './routes/$locale/tad-bewertung'
 import { Route as ApiDoodleRouteImport } from './routes/api/doodle'
 import { Route as DoodleIndexRouteImport } from './routes/doodle/index'
 import { Route as DoodlePollIdRouteImport } from './routes/doodle/$pollId'
@@ -93,6 +94,11 @@ const LocalePrivacyRoute = LocalePrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
+const LocaleTadBewertungRoute = LocaleTadBewertungRouteImport.update({
+  id: '/tad-bewertung',
+  path: '/tad-bewertung',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
 const ApiDoodleRoute = ApiDoodleRouteImport.update({
   id: '/api/doodle',
   path: '/api/doodle',
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale/': typeof LocaleIndexRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale': typeof LocaleIndexRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/$locale/imprint': typeof LocaleImprintRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
+  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
   '/$locale/': typeof LocaleIndexRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/$locale/tad-bewertung'
     | '/api/doodle'
     | '/doodle/$pollId'
     | '/$locale/'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/$locale/tad-bewertung'
     | '/api/doodle'
     | '/doodle/$pollId'
     | '/$locale'
@@ -288,6 +299,7 @@ export interface FileRouteTypes {
     | '/$locale/imprint'
     | '/$locale/media-kit'
     | '/$locale/privacy'
+    | '/$locale/tad-bewertung'
     | '/api/doodle'
     | '/doodle/$pollId'
     | '/$locale/'
@@ -398,6 +410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocalePrivacyRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
+    '/$locale/tad-bewertung': {
+      id: '/$locale/tad-bewertung'
+      path: '/tad-bewertung'
+      fullPath: '/$locale/tad-bewertung'
+      preLoaderRoute: typeof LocaleTadBewertungRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
     '/api/doodle': {
       id: '/api/doodle'
       path: '/api/doodle'
@@ -486,6 +505,7 @@ interface LocaleRouteRouteChildren {
   LocaleImprintRoute: typeof LocaleImprintRoute
   LocaleMediaKitRoute: typeof LocaleMediaKitRoute
   LocalePrivacyRoute: typeof LocalePrivacyRoute
+  LocaleTadBewertungRoute: typeof LocaleTadBewertungRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleLiveInBonnDetailsRoute: typeof LocaleLiveInBonnDetailsRoute
   LocaleLiveInBonnFotosRoute: typeof LocaleLiveInBonnFotosRoute
@@ -505,6 +525,7 @@ const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleImprintRoute: LocaleImprintRoute,
   LocaleMediaKitRoute: LocaleMediaKitRoute,
   LocalePrivacyRoute: LocalePrivacyRoute,
+  LocaleTadBewertungRoute: LocaleTadBewertungRoute,
   LocaleIndexRoute: LocaleIndexRoute,
   LocaleLiveInBonnDetailsRoute: LocaleLiveInBonnDetailsRoute,
   LocaleLiveInBonnFotosRoute: LocaleLiveInBonnFotosRoute,

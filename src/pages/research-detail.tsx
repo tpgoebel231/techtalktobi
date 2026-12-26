@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { NEW_TAB, NewTabHint } from "@/components/new-tab-hint";
 import { Container } from "@/components/container";
-import { FsdMatrix } from "@/components/fsd-matrix";
 import { FsdPriceChart } from "@/components/fsd-price-chart";
 import { GruenheideDashboard } from "@/components/gruenheide-dashboard";
 import { MbDriveAssistProDashboard } from "@/components/mb-drive-assist-pro-dashboard";
@@ -131,8 +130,6 @@ function widgetFor(slug: ResearchSlug) {
   switch (slug) {
     case "speed-vs-safety":
       return <SpeedSafetyTool />;
-    case "fsd-matrix":
-      return <FsdMatrix />;
     case "tesla-ecosystem":
       return <FsdPriceChart />;
     case "ai-robotics":

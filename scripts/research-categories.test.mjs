@@ -25,7 +25,6 @@ const TOPICS = ["autonomous-driving", "robotics", "muskonomy"];
 const EXPECTED = {
   "self-driving": "autonomous-driving",
   "speed-vs-safety": "autonomous-driving",
-  "fsd-matrix": "autonomous-driving",
   waymo: "autonomous-driving",
   "mercedes-mb-drive-assist-pro": "autonomous-driving",
   "vw-automatisiertes-fahren": "autonomous-driving",
