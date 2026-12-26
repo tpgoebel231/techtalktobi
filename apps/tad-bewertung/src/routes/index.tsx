@@ -16,15 +16,12 @@ function HomePage() {
       <p className="mt-4 text-muted">
         TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2. Du bleibst Fahrer.
       </p>
-      <p className="mt-8 flex flex-wrap gap-3">
+      <p className="mt-8">
         <a
           className="inline-flex h-11 items-center rounded-md bg-fg px-4 text-sm font-medium text-bg no-underline"
           href="https://techtalktobi.com/de/tad-bewertung"
         >
           Zur TAD-Bewertung
-        </a>
-        <a className="inline-flex h-11 items-center text-sm text-accent no-underline" href="/admin">
-          Moderation
         </a>
       </p>
     </main>

@@ -41,20 +41,6 @@ export type CommentItem = {
   updatedAt: string;
 };
 
-export type AdminComment = CommentItem & {
-  criterionId: string;
-  versionId: string;
-  hidden: boolean;
-  deleted: boolean;
-  reportCount: number;
-};
-
-export type CommentState = {
-  hidden: boolean;
-  deleted: boolean;
-  reportCount: number;
-};
-
 export interface TadStore {
   listVersions(): Promise<TadVersion[]>;
   upsertVote(vote: VoteInput): Promise<{ updated: boolean }>;
@@ -64,15 +50,6 @@ export interface TadStore {
     criterionId: string,
     offset: number,
   ): Promise<{ items: CommentItem[]; nextOffset: number | null }>;
-  findPublicComment(commentId: string): Promise<CommentItem | null>;
-  reportComment(
-    commentId: string,
-    deviceId: string,
-    ip: string,
-  ): Promise<{ reportCount: number; hidden: boolean }>;
-  listAdminComments(): Promise<AdminComment[]>;
-  setCommentHidden(commentId: string, hidden: boolean): Promise<boolean>;
-  deleteComment(commentId: string): Promise<boolean>;
 }
 
 export type QueryFn = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
@@ -95,12 +72,6 @@ function newId(): string {
 
 export function commentIdFor(voteId: string, criterionId: string): string {
   return `${voteId}:${criterionId}`;
-}
-
-function parseCommentId(commentId: string): { voteId: string; criterionId: string } | null {
-  const split = commentId.lastIndexOf(":");
-  if (split < 1) return null;
-  return { voteId: commentId.slice(0, split), criterionId: commentId.slice(split + 1) };
 }
 
 function labelsFor(id: string, fallbackDe?: string, fallbackCh?: string): Record<CountryId, string> {
@@ -162,56 +133,27 @@ function summarize(votes: StoredVote[]): ResultsPayload {
   };
 }
 
-function commentsFromVotes(
-  votes: StoredVote[],
-  criterionId: string,
-  states: Map<string, CommentState>,
-  includeHidden: boolean,
-): AdminComment[] {
-  const items: AdminComment[] = [];
+function commentsFromVotes(votes: StoredVote[], criterionId: string): CommentItem[] {
+  const items: CommentItem[] = [];
   for (const vote of votes) {
     const comment = vote.ratings[criterionId]?.comment ?? "";
     if (!comment) continue;
-    const id = commentIdFor(vote.id, criterionId);
-    const state = states.get(id) ?? { hidden: false, deleted: false, reportCount: 0 };
-    if (state.deleted) continue;
-    if (!includeHidden && state.hidden) continue;
     items.push({
-      id,
+      id: commentIdFor(vote.id, criterionId),
       comment,
       country: vote.country,
       region: vote.region,
       road: vote.road,
       updatedAt: vote.updatedAt,
-      criterionId,
-      versionId: vote.versionId,
-      hidden: state.hidden,
-      deleted: state.deleted,
-      reportCount: state.reportCount,
     });
   }
   return items.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
-}
-
-const AUTO_HIDE_REPORTS = 3;
-
-/** Per-comment reporter networks. Process memory only; never written to the database or logs. */
-const reportNetworks = new Map<string, Set<string>>();
-
-function rememberReportNetwork(commentId: string, ip: string): number {
-  if (reportNetworks.size > 5000 && !reportNetworks.has(commentId)) reportNetworks.clear();
-  const networks = reportNetworks.get(commentId) ?? new Set<string>();
-  networks.add(ip);
-  reportNetworks.set(commentId, networks);
-  return networks.size;
 }
 
 export function createMemoryTadStore(
   versions: TadVersion[] = [{ id: "tad-14.3.13", labels: labelsFor("tad-14.3.13") }],
 ): TadStore {
   const votes = new Map<string, StoredVote>();
-  const states = new Map<string, CommentState>();
-  const reports = new Map<string, Set<string>>();
   const keyOf = (deviceId: string, versionId: string) => `${deviceId}::${versionId}`;
   const matching = (filters: ResultFilters) =>
     [...votes.values()].filter((vote) => {
@@ -221,14 +163,6 @@ export function createMemoryTadStore(
       if (filters.road && vote.road !== filters.road) return false;
       return true;
     });
-
-  const allComments = (includeHidden: boolean) => {
-    const items: AdminComment[] = [];
-    for (const criterionId of CRITERION_IDS) {
-      items.push(...commentsFromVotes([...votes.values()], criterionId, states, includeHidden));
-    }
-    return items.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
-  };
 
   return {
     async listVersions() {
@@ -250,57 +184,10 @@ export function createMemoryTadStore(
       return summarize(matching(filters));
     },
     async comments(filters, criterionId, offset) {
-      const items = commentsFromVotes(matching(filters), criterionId, states, false).map(
-        ({ id, comment, country, region, road, updatedAt }) => ({
-          id,
-          comment,
-          country,
-          region,
-          road,
-          updatedAt,
-        }),
-      );
+      const items = commentsFromVotes(matching(filters), criterionId);
       const slice = items.slice(offset, offset + LIMITS.commentsPage);
       const next = offset + slice.length < items.length ? offset + slice.length : null;
       return { items: slice, nextOffset: next };
-    },
-    async findPublicComment(commentId) {
-      return allComments(false).find((item) => item.id === commentId) ?? null;
-    },
-    async reportComment(commentId, deviceId, ip) {
-      const found = allComments(true).find((item) => item.id === commentId && !item.deleted);
-      if (!found) throw Object.assign(new Error("missing"), { status: 404 });
-      const bucket = reports.get(commentId) ?? new Set<string>();
-      bucket.add(deviceId);
-      reports.set(commentId, bucket);
-      const networkCount = rememberReportNetwork(commentId, ip);
-      const reportCount = bucket.size;
-      const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && networkCount >= AUTO_HIDE_REPORTS);
-      states.set(commentId, { ...prev, hidden, reportCount });
-      return { reportCount, hidden };
-    },
-    async listAdminComments() {
-      return allComments(true).filter((item) => item.reportCount > 0 || item.hidden).concat(
-        allComments(true).filter((item) => item.reportCount === 0 && !item.hidden).slice(0, 40),
-      );
-    },
-    async setCommentHidden(commentId, hidden) {
-      const found = allComments(true).find((item) => item.id === commentId);
-      if (!found) return false;
-      const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      states.set(commentId, { ...prev, hidden });
-      return true;
-    },
-    async deleteComment(commentId) {
-      const parsed = parseCommentId(commentId);
-      if (!parsed) return false;
-      const vote = [...votes.values()].find((item) => item.id === parsed.voteId);
-      if (!vote?.ratings[parsed.criterionId]?.comment) return false;
-      vote.ratings[parsed.criterionId] = { ...vote.ratings[parsed.criterionId]!, comment: "" };
-      const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      states.set(commentId, { ...prev, deleted: true, hidden: true });
-      return true;
     },
   };
 }
@@ -343,52 +230,6 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       params,
     );
     return rows.map(rowToVote);
-  }
-
-  async function loadAllVotes(): Promise<StoredVote[]> {
-    const rows = await query<VoteRow>(
-      `select id, device_id, version_id, country, region, road, unsupervised, ratings, created_at, updated_at
-       from tad_votes`,
-    );
-    return rows.map(rowToVote);
-  }
-
-  async function loadStates(): Promise<Map<string, CommentState>> {
-    const rows = await query<{
-      comment_id: string;
-      hidden: boolean;
-      deleted: boolean;
-      report_count: number;
-    }>(`select comment_id, hidden, deleted, report_count from tad_comment_state`);
-    return new Map(
-      rows.map((row) => [
-        row.comment_id,
-        { hidden: Boolean(row.hidden), deleted: Boolean(row.deleted), reportCount: Number(row.report_count) },
-      ]),
-    );
-  }
-
-  async function writeState(commentId: string, state: CommentState): Promise<void> {
-    await query(
-      `insert into tad_comment_state (comment_id, hidden, deleted, report_count, updated_at)
-       values ($1, $2, $3, $4, $5::timestamptz)
-       on conflict (comment_id) do update set
-         hidden = excluded.hidden,
-         deleted = excluded.deleted,
-         report_count = excluded.report_count,
-         updated_at = excluded.updated_at`,
-      [commentId, state.hidden, state.deleted, state.reportCount, new Date().toISOString()],
-    );
-  }
-
-  async function collect(includeHidden: boolean): Promise<AdminComment[]> {
-    const votes = await loadAllVotes();
-    const states = await loadStates();
-    const items: AdminComment[] = [];
-    for (const criterionId of CRITERION_IDS) {
-      items.push(...commentsFromVotes(votes, criterionId, states, includeHidden));
-    }
-    return items.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
   }
 
   return {
@@ -448,80 +289,10 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       return summarize(await loadVotes(filters));
     },
     async comments(filters, criterionId, offset) {
-      const votes = await loadVotes(filters);
-      const states = await loadStates();
-      const items = commentsFromVotes(votes, criterionId, states, false).map(
-        ({ id, comment, country, region, road, updatedAt }) => ({
-          id,
-          comment,
-          country,
-          region,
-          road,
-          updatedAt,
-        }),
-      );
+      const items = commentsFromVotes(await loadVotes(filters), criterionId);
       const slice = items.slice(offset, offset + LIMITS.commentsPage);
       const next = offset + slice.length < items.length ? offset + slice.length : null;
       return { items: slice, nextOffset: next };
-    },
-    async findPublicComment(commentId) {
-      return (await collect(false)).find((item) => item.id === commentId) ?? null;
-    },
-    async reportComment(commentId, deviceId, ip) {
-      const found = (await collect(true)).find((item) => item.id === commentId && !item.deleted);
-      if (!found) throw Object.assign(new Error("missing"), { status: 404 });
-      await query(
-        `insert into tad_comment_reports (comment_id, device_id, created_at)
-         values ($1, $2, $3::timestamptz)
-         on conflict (comment_id, device_id) do nothing`,
-        [commentId, deviceId, new Date().toISOString()],
-      );
-      const countRows = await query<{ n: number }>(
-        `select count(*)::int as n from tad_comment_reports where comment_id = $1`,
-        [commentId],
-      );
-      const reportCount = Number(countRows[0]?.n ?? 0);
-      const networkCount = rememberReportNetwork(commentId, ip);
-      const states = await loadStates();
-      const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      const hidden = prev.hidden || (reportCount >= AUTO_HIDE_REPORTS && networkCount >= AUTO_HIDE_REPORTS);
-      await writeState(commentId, { hidden, deleted: prev.deleted, reportCount });
-      return { reportCount, hidden };
-    },
-    async listAdminComments() {
-      const all = await collect(true);
-      const flagged = all.filter((item) => item.reportCount > 0 || item.hidden);
-      const recent = all.filter((item) => item.reportCount === 0 && !item.hidden).slice(0, 40);
-      return [...flagged, ...recent];
-    },
-    async setCommentHidden(commentId, hidden) {
-      const found = (await collect(true)).find((item) => item.id === commentId);
-      if (!found) return false;
-      const states = await loadStates();
-      const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      await writeState(commentId, { ...prev, hidden });
-      return true;
-    },
-    async deleteComment(commentId) {
-      const parsed = parseCommentId(commentId);
-      if (!parsed) return false;
-      const rows = await query<VoteRow>(
-        `select id, device_id, version_id, country, region, road, unsupervised, ratings, created_at, updated_at
-         from tad_votes where id = $1`,
-        [parsed.voteId],
-      );
-      const vote = rows[0] ? rowToVote(rows[0]) : null;
-      if (!vote?.ratings[parsed.criterionId]?.comment) return false;
-      vote.ratings[parsed.criterionId] = { ...vote.ratings[parsed.criterionId]!, comment: "" };
-      await query(`update tad_votes set ratings = $2::jsonb, updated_at = $3::timestamptz where id = $1`, [
-        vote.id,
-        JSON.stringify(vote.ratings),
-        new Date().toISOString(),
-      ]);
-      const states = await loadStates();
-      const prev = states.get(commentId) ?? { hidden: false, deleted: false, reportCount: 0 };
-      await writeState(commentId, { ...prev, deleted: true, hidden: true });
-      return true;
     },
   };
 }

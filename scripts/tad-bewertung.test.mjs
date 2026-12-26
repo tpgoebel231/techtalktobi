@@ -56,7 +56,7 @@ test("old simplified FSD matrix is gone and the topic page links to TAD", async 
   const ui = source("src/components/tad-bewertung.tsx");
   assert.match(ui, /nicht getestet/);
   assert.match(ui, /Ich fahre diese Version selbst\./);
-  assert.match(ui, /Melden/);
+  assert.doesNotMatch(ui, /Melden/);
   assert.match(ui, /zu wenig Stimmen/);
   assert.match(source("src/lib/tad.ts"), /https:\/\/tad-bewertung\.apps\.grok\.bot/);
   assert.doesNotMatch(source("src/lib/tad.ts"), /tad-bewertung\.grok\.me/);
