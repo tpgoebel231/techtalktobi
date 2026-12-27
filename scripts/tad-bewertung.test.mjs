@@ -101,4 +101,9 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   assert.doesNotMatch(criteriaSrc, /Einsatzfahrzeugen\*/);
   assert.doesNotMatch(criteriaSrc, /Handzeichen\*/);
   assert.equal([...criteriaSrc.matchAll(/"id": "c/g)].length, 37);
+  assert.match(criteriaSrc, /Fahrten ohne Betätigung des Fahrpedals/);
+  assert.doesNotMatch(criteriaSrc, /Gaspedal/);
+  const bewertungen = source("src/routes/tad-wiki/bewertungen.tsx");
+  assert.doesNotMatch(bewertungen, /drei Stimmen/);
+  assert.match(bewertungen, /TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2\./);
 });

@@ -22,7 +22,7 @@ function BewertungenPage() {
       <p className="font-mono text-[11px] tracking-widest text-accent uppercase">TAD WIKI</p>
       <h1 className="mt-3 font-display text-4xl text-fg">Bewertungen einsehen</h1>
       <p className="mt-3 max-w-2xl text-muted">
-        Mittelwert und Streuung erscheinen ab drei Stimmen. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.
+        TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.
       </p>
       <div className="mt-8">
         <TadWikiResults />
