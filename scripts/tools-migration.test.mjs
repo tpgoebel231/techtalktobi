@@ -46,7 +46,7 @@ test("all migrated ImageHero static files exist and dropped legal/ad files do no
   }
 });
 
-test("migrated tool HTML files have no imagehero.app URLs, no ads, no em/en dashes, and link to privacy + imprint", () => {
+test("migrated tool HTML files have no imagehero.app URLs, no ads, no em/en dashes, and link to privacy, with no imprint link", () => {
   for (const rel of EXPECTED_HTML) {
     const html = readFileSync(join(TOOLS_DIR, rel), "utf8");
     assert.ok(!/imagehero\.app/i.test(html), `imagehero.app URL left in ${rel}`);
@@ -57,8 +57,8 @@ test("migrated tool HTML files have no imagehero.app URLs, no ads, no em/en dash
       `missing privacy link in ${rel}`,
     );
     assert.ok(
-      html.includes('href="/en/imprint"') || html.includes('href="/de/impressum"'),
-      `missing imprint link in ${rel}`,
+      !/impressum|imprint/i.test(html),
+      `imprint link left in ${rel}`,
     );
     assert.ok(
       html.includes('rel="canonical" href="https://techtalktobi.com/tools/'),
