@@ -55,7 +55,7 @@ export function TadWikiForm() {
   }, []);
 
   const regionOptions = country ? TAD_REGIONS[country] : [];
-  const highlight = "rounded-md outline-2 outline-offset-4 outline-danger";
+  const highlight = "rounded-md !outline-2 !outline-solid outline-offset-4 outline-danger";
 
   function scrollToField(id: string) {
     const target = document.getElementById(id);
