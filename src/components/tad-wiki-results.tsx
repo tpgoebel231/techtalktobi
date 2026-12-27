@@ -203,8 +203,9 @@ export function TadWikiResults() {
             )}
           </div>
           {TAD_GROUPS.map((group) => (
-            <div key={group} className="overflow-hidden rounded-xl bg-surface shadow-[var(--shadow-border)]">
-              <h2 className="border-b border-border px-4 py-4 font-display text-xl text-fg sm:px-5">{group}</h2>
+            <div key={group} className="border-t border-border pt-8">
+              <div className="overflow-hidden rounded-xl bg-surface shadow-[var(--shadow-border)]">
+              <h2 className="border-b border-border px-4 py-4 font-display text-2xl font-bold text-fg sm:px-5">{group}</h2>
               <ul className="divide-y divide-border">
                 {TAD_CRITERIA.filter((item) => item.group === group).map((item) => {
                   const stat = results.criteria.find((row) => row.id === item.id);
@@ -230,6 +231,7 @@ export function TadWikiResults() {
                   );
                 })}
               </ul>
+            </div>
             </div>
           ))}
         </div>
