@@ -63,6 +63,9 @@ export const privacyDe: PrivacyPage = {
     {
       p: "Nach dem Speichern einer Stimme übermittelt der Server die Gerätekennung, Version, Land, Region, Straßentyp, die Ja/Nein-Antwort sowie Noten und Kommentare an eine Tabelle in Google Drive (Anbieter: Google) und per E-Mail an den Betreiber. Die IP-Adresse wird dabei nicht übermittelt.",
     },
+    {
+      p: "Auf tadtracker.org wird außerdem Google Analytics 4 eingesetzt, ein Webanalysedienst der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google Analytics ist dort mit dem Google Consent Mode v2 eingebunden: Standardmäßig sind alle Speicher abgelehnt. Erst wenn Sie im Cookie-Banner auf Akzeptieren klicken, wird analytics_storage erlaubt und Google Analytics setzt Cookies, um die Nutzung der Seite zu messen, etwa Seitenaufrufe und abgegebene Bewertungen. Inhalte von Kommentaren und andere persönliche Angaben werden dabei nicht an Google Analytics übermittelt. Google Analytics 4 speichert und protokolliert keine IP-Adressen. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie im Seitenfuß auf Cookie-Einstellungen klicken und dort Ablehnen wählen. Ihre Auswahl wird nur in Ihrem Browser (localStorage) gespeichert. Wie Google mit diesen Daten umgeht, steht in der Datenschutzerklärung von Google (https://policies.google.com/privacy).",
+    },
 
     { h2: "Kontakt" },
     {
