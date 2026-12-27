@@ -43,7 +43,6 @@ export function BonnShell({
             TeslaTobi Stammtisch · Live in Bonn · Ohne Tracking. Die Interessenbekundung ist abgeschlossen.
           </p>
           <p>
-            {/* No Impressum link: the main site footer has none to point to. */}
             <a href="/de/datenschutz">Datenschutz</a> · <a href="/de">techtalktobi.com</a>
           </p>
         </div>

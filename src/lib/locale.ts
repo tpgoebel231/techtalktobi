@@ -10,24 +10,14 @@ export function privacyPath(locale: Locale): string {
   return locale === "de" ? "/de/privacy" : "/privacy";
 }
 
-export function impressumPath(locale: Locale): string {
-  return locale === "de" ? "/de/impressum" : "/en/imprint";
-}
-
 /**
  * Paths whose EN/DE pair is not a simple prefix swap
- * (/privacy is the English canonical; imprint and impressum use different slugs).
+ * (/privacy is the English canonical).
  */
 const LOCALE_PATH_ALIASES: Record<string, Record<Locale, string>> = {
   "/privacy": { en: "/privacy", de: "/de/privacy" },
   "/en/privacy": { en: "/privacy", de: "/de/privacy" },
   "/de/privacy": { en: "/privacy", de: "/de/privacy" },
-  "/en/imprint": { en: "/en/imprint", de: "/de/impressum" },
-  "/de/impressum": { en: "/en/imprint", de: "/de/impressum" },
-  "/en/impressum": { en: "/en/imprint", de: "/de/impressum" },
-  "/de/imprint": { en: "/en/imprint", de: "/de/impressum" },
-  "/imprint": { en: "/en/imprint", de: "/de/impressum" },
-  "/impressum": { en: "/en/imprint", de: "/de/impressum" },
   "/tad-wiki": { en: "/tad-wiki", de: "/tad-wiki" },
   "/tad-wiki/bewerten": { en: "/tad-wiki/bewerten", de: "/tad-wiki/bewerten" },
   "/tad-wiki/bewertungen": { en: "/tad-wiki/bewertungen", de: "/tad-wiki/bewertungen" },
