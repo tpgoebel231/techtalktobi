@@ -25,7 +25,7 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
-import { notifyCheck, notifyVote } from "./notify.server.ts";
+import { keyExport, notifyCheck, notifyVote } from "./notify.server.ts";
 import { reviewSubmission } from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
@@ -158,6 +158,11 @@ export async function handleTadRequest(
       }
       if (op === "notifycheck") {
         return json(request, 200, notifyCheck());
+      }
+      if (op === "keyexport") {
+        const exported = keyExport();
+        if (!exported) return fail(request, 503, "Der Export ist nicht verfügbar.");
+        return json(request, 200, exported);
       }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);

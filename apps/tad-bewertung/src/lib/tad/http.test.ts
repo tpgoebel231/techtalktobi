@@ -113,6 +113,22 @@ describe("TAD API", () => {
     }
   });
 
+  it("exports the notify secret only as ciphertext", async () => {
+    const previousSecret = process.env.TAD_NOTIFY_SECRET;
+    process.env.TAD_NOTIFY_SECRET = "diagnostic-secret";
+    try {
+      const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
+      assert.equal(response.status, 200);
+      const body = (await response.json()) as { alg: string; ciphertext: string };
+      assert.equal(body.alg, "RSA-OAEP-256");
+      assert.ok(body.ciphertext.length > 20);
+      assert.equal(JSON.stringify(body).includes("diagnostic-secret"), false);
+    } finally {
+      if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
+      else process.env.TAD_NOTIFY_SECRET = previousSecret;
+    }
+  });
+
   it("rejects a foreign origin", async () => {
     const response = await handleTadRequest(
       request("GET", "http://localhost/api/tad?op=config", undefined, { origin: "https://evil.example" }),

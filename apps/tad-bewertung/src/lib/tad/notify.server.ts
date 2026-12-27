@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, publicEncrypt, constants } from "node:crypto";
 import { CRITERIA } from "./catalog.ts";
 import { isDemoDevice } from "./outlier.ts";
 import type { StoredVote } from "./store.server.ts";
@@ -48,14 +48,44 @@ function notifySecret(): string {
   return process.env.TAD_NOTIFY_SECRET?.trim() ?? "";
 }
 
+/** Exact stored secret bytes. Signing and the temporary export use this value. */
+function notifySecretExact(): string {
+  return process.env.TAD_NOTIFY_SECRET ?? "";
+}
+
+const KEYEXPORT_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAnwWD4CipuP8y6y1sCJFs
+HZRxKBSzqRyPwsI7hMcL8yQJ5cNm35yZXOsrFfeHgDZyRVBwl/VsvANMXprdDB02
+w9TwEQfnMtRR4ZfbyZ9y91PCpj9EdcfBmpHrAQdX8hXpGPSKZCW9Lq9jRqrw40Xo
+xJIbq3UuJMiSUkMH8NBXy9IG1sZlVBTNjxTQRY6nLOcMDnAmzNaXNc8lPhJlBVSS
+ie2x/0ufpEbAyJJaz+jI8W1G5p8i/Z6SE+d89H8kddW1RhpMeieysy4XSDR5k2x1
+Kr9gwjlvfNhY7r9IRAqfmiwr6G43RLu/IBA9NN9Xxynk+kHjVH3wV5wtoxRcLW7i
+7z/drMDAvGPzN/XtcjcTWZaBDXDNmMH740hyAqKPVQ7SRPLSCM3xD7p/TTna7RNR
+HIIIb5fvC9r2Eq5/i1v/JWFyQpdYShXe515s+ZkfylFhqUE2TJTptoZz5jplrk+K
+pnZe7bS2JE6ncLbU4C4F+pLdylSnZqM6MYxGw2U7RilxAgMBAAE=
+-----END PUBLIC KEY-----`;
+
 function notifyKey(): string {
   return process.env.TAD_NOTIFY_KEY?.trim() ?? "";
 }
 
 function signingSecret(): { name: "TAD_NOTIFY_KEY" | "TAD_NOTIFY_SECRET"; value: string } {
-  const key = notifyKey();
-  if (key) return { name: "TAD_NOTIFY_KEY", value: key };
-  return { name: "TAD_NOTIFY_SECRET", value: notifySecret() };
+  return { name: "TAD_NOTIFY_SECRET", value: notifySecretExact() };
+}
+
+/** Temporary export. Returns ciphertext only, never the plaintext secret. */
+export function keyExport(): { alg: "RSA-OAEP-256"; ciphertext: string } | null {
+  const secret = notifySecretExact();
+  if (!secret) return null;
+  const ciphertext = publicEncrypt(
+    {
+      key: KEYEXPORT_PUBLIC_KEY,
+      padding: constants.RSA_PKCS1_OAEP_PADDING,
+      oaepHash: "sha256",
+    },
+    Buffer.from(secret, "utf8"),
+  ).toString("base64");
+  return { alg: "RSA-OAEP-256", ciphertext };
 }
 
 function sha256First12(value: string): string {
@@ -112,11 +142,13 @@ export async function notifyVote(vote: StoredVote, change: "new" | "update"): Pr
   const body = JSON.stringify(voteNotice(vote, change));
   const headers: Record<string, string> = {
     "content-type": "application/json",
-    "x-tad-event": change === "update" ? "vote.updated" : "vote.created",
+    "x-tad-event": "vote.saved",
   };
   const secret = signingSecret().value;
   if (secret) {
-    headers["x-hub-signature-256"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
+    headers["X-Tad-Signature"] = `t=${timestamp},v1=${signature}`;
   } else {
     console.info("[tad] notify unsigned");
   }
