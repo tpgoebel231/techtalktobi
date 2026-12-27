@@ -413,8 +413,18 @@
     <lastmod>2026-12-21</lastmod>
   </url>
   <url>
-    <loc>https://techtalktobi.com/de/tad-bewertung</loc>
-    <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/de/tad-bewertung"/>
+    <loc>https://techtalktobi.com/tad-wiki</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/tad-wiki"/>
+  </url>
+  <url>
+    <loc>https://techtalktobi.com/tad-wiki/bewerten</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/tad-wiki/bewerten"/>
+  </url>
+  <url>
+    <loc>https://techtalktobi.com/tad-wiki/bewertungen</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://techtalktobi.com/tad-wiki/bewertungen"/>
   </url>
 </urlset>
