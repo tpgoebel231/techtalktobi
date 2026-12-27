@@ -12,7 +12,7 @@ describe("TAD catalog", () => {
     );
     assert.equal(
       TAD_CRITERIA.find((item) => item.id === "c7")?.text,
-      "Geschmeidige und sichere Spurwechsel im dichten Verkehr (Stoßstange an Stoßstange)",
+      "Geschmeidiges und sicheres Wechseln der Spur im dichten Verkehr (Stoßstange an Stoßstange)",
     );
     assert.equal(
       TAD_CRITERIA.find((item) => item.id === "c9")?.text,

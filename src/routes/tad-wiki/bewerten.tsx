@@ -11,7 +11,7 @@ export const Route = createFileRoute("/tad-wiki/bewerten")({
       {
         name: "description",
         content:
-          "Subjektive Bewertung von Tesla Assisted Driving. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+          "Subjektive Bewertung von Tesla Assisted Driving.",
       },
     ],
   }),
@@ -25,9 +25,6 @@ function BewertenPage() {
       </div>
       <p className="mt-4 font-mono text-[11px] tracking-widest text-accent uppercase">TAD WIKI</p>
       <h1 className="mt-3 font-display text-4xl text-fg">Subjektive Bewertung abgeben</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.
-      </p>
       <div className="mt-8">
         <TadWikiForm />
       </div>

@@ -10,9 +10,6 @@ export function TadWikiLandingPage() {
       <p className="font-mono text-[11px] tracking-widest text-accent uppercase">Tesla Assisted Driving</p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl leading-tight text-fg sm:text-6xl">TAD WIKI</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">{INTRO}</p>
-      <p className="mt-4 max-w-2xl text-sm text-muted">
-        TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.
-      </p>
       <div className="mt-10 flex flex-col gap-4 sm:flex-row">
         <Link
           to="/tad-wiki/bewerten"

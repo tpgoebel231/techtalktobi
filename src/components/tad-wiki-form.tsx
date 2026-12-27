@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   TAD_COMMENT_MAX,
@@ -27,7 +27,6 @@ const selectClass =
   "mt-2 h-11 w-full rounded-md bg-surface px-3 text-fg shadow-[var(--shadow-border)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 export function TadWikiForm() {
-  const [step, setStep] = useState(1);
   const [versions, setVersions] = useState<Version[]>([
     { id: "tad-14.3.13", labels: { DE: "TAD 14.3.13", CH: "TAD 14.3.13" } },
   ]);
@@ -39,26 +38,8 @@ export function TadWikiForm() {
   const [unsupervised, setUnsupervised] = useState<"ja" | "nein" | "">("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [missing, setMissing] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const ratingRef = useRef<HTMLElement>(null);
-  const prevStep = useRef(step);
-
-  useEffect(() => {
-    const previous = prevStep.current;
-    prevStep.current = step;
-    if (step !== 3 || previous === 3) return;
-    const frame = requestAnimationFrame(() => {
-      const target = ratingRef.current;
-      if (!target) return;
-      const header = document.querySelector("header");
-      const headerHeight = header ? header.getBoundingClientRect().height : 0;
-      const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [step]);
-
   useEffect(() => {
     void fetch(`${tadApiOrigin()}/api/tad?op=config`)
       .then((response) => response.json())
@@ -74,8 +55,21 @@ export function TadWikiForm() {
   }, []);
 
   const regionOptions = country ? TAD_REGIONS[country] : [];
-  const canStep3 = Boolean(country && region && road);
-  const canSubmit = canStep3 && (unsupervised === "ja" || unsupervised === "nein");
+  const highlight = "rounded-md outline-2 outline-offset-4 outline-danger";
+
+  function scrollToField(id: string) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const header = document.querySelector("header");
+    const headerHeight = header ? header.getBoundingClientRect().height : 0;
+    const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - 24;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    const focusable = target.matches("select, input, textarea, button")
+      ? target
+      : target.querySelector<HTMLElement>("select, button, input");
+    focusable?.focus({ preventScroll: true });
+  }
 
   function setScore(id: string, score: number | null) {
     setRatings((current) => ({ ...current, [id]: { ...current[id]!, score } }));
@@ -91,8 +85,17 @@ export function TadWikiForm() {
   async function submit() {
     setError("");
     setStatus("");
-    if (!canSubmit || !country || !road) {
-      setError("Bitte Version, Ort und die Ja/Nein-Frage ausfüllen.");
+    const gaps: [string, boolean][] = [
+      ["tad-country", !country],
+      ["tad-region", !region],
+      ["tad-road", !road],
+      ["tad-unsupervised", unsupervised !== "ja" && unsupervised !== "nein"],
+    ];
+    const open = gaps.filter(([, gap]) => gap).map(([id]) => id);
+    setMissing(open);
+    if (open.length || !country || !road) {
+      setError("Bitte Land, Region, überwiegend gefahrene Straßen und die Ja/Nein-Frage ausfüllen.");
+      if (open[0]) scrollToField(open[0]);
       return;
     }
     setBusy(true);
@@ -122,29 +125,7 @@ export function TadWikiForm() {
 
   return (
     <div className="flex flex-col gap-8">
-      <ol className="flex flex-wrap gap-2 text-sm">
-        {[
-          [1, "Version"],
-          [2, "Wo du fährst"],
-          [3, "Bewertung"],
-        ].map(([n, label]) => (
-          <li key={n}>
-            <button
-              type="button"
-              onClick={() => setStep(Number(n))}
-              className={cn(
-                "inline-flex h-9 items-center rounded-full px-4 shadow-[var(--shadow-border)]",
-                step === n ? "bg-fg text-bg" : "bg-surface text-muted",
-              )}
-            >
-              {n}. {label}
-            </button>
-          </li>
-        ))}
-      </ol>
-
-      {step === 1 ? (
-        <section className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
+      <section className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
           <h2 className="font-display text-2xl text-fg">Version wählen</h2>
           <label className="mt-4 block text-sm text-muted" htmlFor="tad-version">
             TAD-Version
@@ -161,27 +142,22 @@ export function TadWikiForm() {
               </option>
             ))}
           </select>
-          <div className="mt-6">
-            <Button type="button" onClick={() => setStep(2)}>
-              Weiter
-            </Button>
-          </div>
-        </section>
-      ) : null}
+      </section>
 
-      {step === 2 ? (
-        <section className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
+      <section className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
           <h2 className="font-display text-2xl text-fg">Wo fährst du?</h2>
           <label className="mt-4 block text-sm text-muted" htmlFor="tad-country">
             Land
           </label>
           <select
             id="tad-country"
-            className={selectClass}
+            aria-invalid={missing.includes("tad-country") || undefined}
+            className={cn(selectClass, missing.includes("tad-country") && highlight)}
             value={country}
             onChange={(event) => {
               setCountry(event.target.value as TadCountry | "");
               setRegion("");
+              setMissing((current) => current.filter((id) => id !== "tad-country" && id !== "tad-region"));
             }}
           >
             <option value="">Bitte wählen</option>
@@ -196,10 +172,14 @@ export function TadWikiForm() {
           </label>
           <select
             id="tad-region"
-            className={selectClass}
+            aria-invalid={missing.includes("tad-region") || undefined}
+            className={cn(selectClass, missing.includes("tad-region") && highlight)}
             value={region}
             disabled={!country}
-            onChange={(event) => setRegion(event.target.value)}
+            onChange={(event) => {
+              setRegion(event.target.value);
+              setMissing((current) => current.filter((id) => id !== "tad-region"));
+            }}
           >
             <option value="">Bitte wählen</option>
             {regionOptions.map((item) => (
@@ -208,14 +188,22 @@ export function TadWikiForm() {
               </option>
             ))}
           </select>
-          <fieldset className="mt-4">
+          <fieldset
+            id="tad-road"
+            tabIndex={-1}
+            aria-invalid={missing.includes("tad-road") || undefined}
+            className={cn("mt-4 outline-none", missing.includes("tad-road") && highlight)}
+          >
             <legend className="text-sm text-muted">Überwiegend fahre ich</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {TAD_ROADS.map((item) => (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setRoad(item.id)}
+                  onClick={() => {
+                    setRoad(item.id);
+                    setMissing((current) => current.filter((id) => id !== "tad-road"));
+                  }}
                   className={cn(
                     "inline-flex h-11 items-center rounded-md px-4 text-sm shadow-[var(--shadow-border)]",
                     road === item.id ? "bg-fg text-bg" : "bg-surface-2 text-fg",
@@ -226,24 +214,14 @@ export function TadWikiForm() {
               ))}
             </div>
           </fieldset>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button type="button" variant="outline" onClick={() => setStep(1)}>
-              Zurück
-            </Button>
-            <Button type="button" disabled={!canStep3} onClick={() => setStep(3)}>
-              Weiter
-            </Button>
-          </div>
-        </section>
-      ) : null}
+      </section>
 
-      {step === 3 ? (
-        <section ref={ratingRef} className="flex scroll-mt-24 flex-col gap-8">
+      <section className="flex scroll-mt-24 flex-col gap-8">
           <div>
             <h2 className="font-display text-2xl text-fg">Kriterien bewerten</h2>
             <p className="mt-2 text-sm text-muted">
-              Skala 0 bis 10. 0 = vollständig unfähig, 8 = so gut wie ein Mensch, 9 = etwas besser als ein Mensch, 10 =
-              deutlich besser als ein Mensch.
+              So sind die Bewertungen gedacht: 0 = vollständig unfähig, 8 = so gut wie ein Mensch, 9 = etwas
+              besser als ein Mensch, 10 = deutlich besser als ein Mensch.
             </p>
             <p className="mt-2 text-sm text-muted">
               Was du zu selten erlebt hast, markierst du als "zu selten getestet".
@@ -303,7 +281,15 @@ export function TadWikiForm() {
             </div>
             </div>
           ))}
-          <div className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
+          <div
+            id="tad-unsupervised"
+            tabIndex={-1}
+            aria-invalid={missing.includes("tad-unsupervised") || undefined}
+            className={cn(
+              "rounded-xl bg-surface p-5 shadow-[var(--shadow-border)] outline-none",
+              missing.includes("tad-unsupervised") && highlight,
+            )}
+          >
             <h3 className="font-display text-xl text-fg">{TAD_UNSUPERVISED_LABEL}</h3>
             <p className="mt-2 text-sm text-muted">
               Hältst du diese Version für bereit, ohne Aufsicht zu fahren? Das ist eine Ja/Nein-Frage,
@@ -314,7 +300,10 @@ export function TadWikiForm() {
                 <button
                   key={choice}
                   type="button"
-                  onClick={() => setUnsupervised(choice)}
+                  onClick={() => {
+                    setUnsupervised(choice);
+                    setMissing((current) => current.filter((id) => id !== "tad-unsupervised"));
+                  }}
                   className={cn(
                     "inline-flex h-11 min-w-20 items-center justify-center rounded-md px-4 text-sm shadow-[var(--shadow-border)]",
                     unsupervised === choice ? "bg-fg text-bg" : "bg-surface-2 text-fg",
@@ -325,18 +314,18 @@ export function TadWikiForm() {
               ))}
             </div>
           </div>
-          {error ? <p className="text-sm text-danger">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
           {status ? <p className="text-sm text-ok">{status}</p> : null}
           <div className="flex flex-wrap gap-3">
-            <Button type="button" variant="outline" onClick={() => setStep(2)}>
-              Zurück
-            </Button>
-            <Button type="button" variant="accent" disabled={!canSubmit || busy} onClick={() => void submit()}>
+            <Button type="button" variant="accent" disabled={busy} onClick={() => void submit()}>
               Stimme speichern
             </Button>
           </div>
-        </section>
-      ) : null}
+      </section>
     </div>
   );
 }
