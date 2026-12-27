@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createHash, createHmac } from "node:crypto";
+import { createHmac, generateKeyPairSync, sign, constants } from "node:crypto";
 import { describe, it } from "node:test";
-import { keyExport, notifyCheck, notifyVote } from "./notify.server.ts";
+import { keyExport, notifyVote, verifyKeyExportSignature } from "./notify.server.ts";
 import type { StoredVote } from "./store.server.ts";
 
 const vote: StoredVote = {
@@ -42,10 +42,6 @@ describe("TAD notify hook", () => {
       assert.ok(match);
       const expected = createHmac("sha256", "test-secret").update(`${match[1]}.${calls[0]!.body}`).digest("hex");
       assert.equal(match[2], expected);
-      const check = notifyCheck();
-      assert.equal(check.signingWith, "TAD_NOTIFY_SECRET");
-      assert.equal(check.secretSha256First12, createHash("sha256").update("test-secret").digest("hex").slice(0, 12));
-      assert.equal(JSON.stringify(check).includes("test-secret"), false);
     } finally {
       globalThis.fetch = original;
       if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
@@ -71,5 +67,19 @@ describe("TAD notify hook", () => {
       if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
       else process.env.TAD_NOTIFY_SECRET = previousSecret;
     }
+  });
+
+  it("accepts a fresh RSA-PSS signature and rejects a stale one", () => {
+    const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
+    const ts = Math.floor(Date.now() / 1000);
+    const sig = sign("sha256", Buffer.from(`keyexport:${ts}`, "utf8"), {
+      key: privateKey,
+      padding: constants.RSA_PKCS1_PSS_PADDING,
+      saltLength: 32,
+    }).toString("base64");
+    assert.equal(verifyKeyExportSignature(ts, sig, ts, pem), true);
+    assert.equal(verifyKeyExportSignature(ts - 121, sig, ts, pem), false);
+    assert.equal(verifyKeyExportSignature(ts, "AAAA", ts, pem), false);
   });
 });

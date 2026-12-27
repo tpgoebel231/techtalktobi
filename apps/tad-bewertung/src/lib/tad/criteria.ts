@@ -242,7 +242,7 @@ export const CRITERIA: Criterion[] = [
     "id": "c39",
     "row": 39,
     "group": "Gesamtwertungen",
-    "text": "Fahrten ohne Betätigung des Gaspedals",
+    "text": "Fahrten ohne Betätigung des Fahrpedals",
     "rare": false
   },
   {

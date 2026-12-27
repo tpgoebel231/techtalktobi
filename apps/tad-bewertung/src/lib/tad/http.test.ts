@@ -75,58 +75,17 @@ describe("TAD API", () => {
     assert.equal(CRITERIA.length, 37);
   });
 
-  it("returns notify diagnostics without the secret", async () => {
-    const previousUrl = process.env.TAD_NOTIFY_URL;
-    const previousSecret = process.env.TAD_NOTIFY_SECRET;
-    const previousKey = process.env.TAD_NOTIFY_KEY;
-    process.env.TAD_NOTIFY_URL = "https://hooks.example.test/path";
-    process.env.TAD_NOTIFY_SECRET = "diagnostic-secret";
-    delete process.env.TAD_NOTIFY_KEY;
-    try {
-      const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
-      assert.equal(response.status, 200);
-      const body = (await response.json()) as {
-        urlSet: boolean;
-        secretSet: boolean;
-        keySet: boolean;
-        urlHost: string;
-        secretSha256First12: string;
-        keySha256First12: string;
-        signingWith: string;
-      };
-      assert.equal(body.urlSet, true);
-      assert.equal(body.secretSet, true);
-      assert.equal(body.keySet, false);
-      assert.equal(body.urlHost, "hooks.example.test");
-      assert.equal(body.secretSha256First12.length, 12);
-      assert.equal(body.keySha256First12, "");
-      assert.equal(body.signingWith, "TAD_NOTIFY_SECRET");
-      assert.equal(JSON.stringify(body).includes("diagnostic-secret"), false);
-      assert.equal(JSON.stringify(body).includes("/path"), false);
-    } finally {
-      if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
-      else process.env.TAD_NOTIFY_URL = previousUrl;
-      if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
-      else process.env.TAD_NOTIFY_SECRET = previousSecret;
-      if (previousKey === undefined) delete process.env.TAD_NOTIFY_KEY;
-      else process.env.TAD_NOTIFY_KEY = previousKey;
-    }
-  });
-
-  it("exports the notify secret only as ciphertext", async () => {
-    const previousSecret = process.env.TAD_NOTIFY_SECRET;
-    process.env.TAD_NOTIFY_SECRET = "diagnostic-secret";
-    try {
-      const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
-      assert.equal(response.status, 200);
-      const body = (await response.json()) as { alg: string; ciphertext: string };
-      assert.equal(body.alg, "RSA-OAEP-256");
-      assert.ok(body.ciphertext.length > 20);
-      assert.equal(JSON.stringify(body).includes("diagnostic-secret"), false);
-    } finally {
-      if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
-      else process.env.TAD_NOTIFY_SECRET = previousSecret;
-    }
+  it("rejects an unsigned key export and no longer serves notifycheck", async () => {
+    const gone = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
+    assert.equal(gone.status, 404);
+    const getExport = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
+    assert.equal(getExport.status, 404);
+    const unsigned = await handleTadRequest(
+      request("POST", "http://localhost/api/tad?op=keyexport", { ts: Math.floor(Date.now() / 1000), sig: "AAAA" }),
+      store,
+    );
+    assert.equal(unsigned.status, 401);
+    assert.equal(await unsigned.text(), "");
   });
 
   it("rejects a foreign origin", async () => {

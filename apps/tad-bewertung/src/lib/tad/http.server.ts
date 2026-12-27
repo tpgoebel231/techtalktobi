@@ -25,7 +25,7 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
-import { keyExport, notifyCheck, notifyVote } from "./notify.server.ts";
+import { claimKeyExport, keyExport, keyExportUsed, notifyVote, verifyKeyExportSignature } from "./notify.server.ts";
 import { reviewSubmission } from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
@@ -79,6 +79,33 @@ function json(request: Request, status: number, body: unknown): Response {
       ...corsHeaders(request),
     },
   });
+}
+
+function empty(request: Request, status: number): Response {
+  return new Response(null, {
+    status,
+    headers: {
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      ...corsHeaders(request),
+    },
+  });
+}
+
+async function handleKeyExport(request: Request): Promise<Response> {
+  let body: unknown;
+  try {
+    body = await readJson(request);
+  } catch {
+    return empty(request, 401);
+  }
+  const record = body && typeof body === "object" ? (body as { ts?: unknown; sig?: unknown }) : {};
+  if (!verifyKeyExportSignature(record.ts, record.sig)) return empty(request, 401);
+  if (await keyExportUsed()) return empty(request, 410);
+  const exported = keyExport();
+  if (!exported) return empty(request, 503);
+  if (!(await claimKeyExport())) return empty(request, 410);
+  return json(request, 200, exported);
 }
 
 function fail(request: Request, status: number, message: string): Response {
@@ -156,14 +183,6 @@ export async function handleTadRequest(
         if (!parsed.ok) return fail(request, 400, parsed.message);
         return json(request, 200, await store.results(parsed.value));
       }
-      if (op === "notifycheck") {
-        return json(request, 200, notifyCheck());
-      }
-      if (op === "keyexport") {
-        const exported = keyExport();
-        if (!exported) return fail(request, 503, "Der Export ist nicht verfügbar.");
-        return json(request, 200, exported);
-      }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
         if (!parsed.ok) return fail(request, 400, parsed.message);
@@ -177,6 +196,9 @@ export async function handleTadRequest(
     }
 
     if (method === "POST") {
+      if (url.searchParams.get("op") === "keyexport") {
+        return handleKeyExport(request);
+      }
       if (!allow(`vote:${ip}`, 6, 60 * 60 * 1000)) {
         return fail(request, 429, "Zu viele Stimmen von diesem Netz. Bitte kurz warten.");
       }
