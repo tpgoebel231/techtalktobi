@@ -106,4 +106,11 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   const bewertungen = source("src/routes/tad-wiki/bewertungen.tsx");
   assert.doesNotMatch(bewertungen, /drei Stimmen/);
   assert.match(bewertungen, /Wie gut meistert TAD bereits diverse Fahr- und Verkehrssituationen\?/);
+  const backLink = source("src/components/tad-wiki-back-link.tsx");
+  assert.match(backLink, /to="\/tad-wiki"/);
+  assert.match(backLink, /Zurück zum TAD WIKI/);
+  for (const page of [source("src/routes/tad-wiki/bewerten.tsx"), bewertungen]) {
+    assert.equal([...page.matchAll(/<TadWikiBackLink \/>/g)].length, 2);
+  }
+  assert.doesNotMatch(backLink, /\u2014|\u2013/);
 });
