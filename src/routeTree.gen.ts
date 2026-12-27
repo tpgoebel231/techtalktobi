@@ -12,8 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as TadBewertungRouteImport } from './routes/tad-bewertung'
-import { Route as TadWikiRouteImport } from './routes/tad-wiki'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as LocaleAboutRouteImport } from './routes/$locale/about'
@@ -21,13 +19,9 @@ import { Route as LocaleConsultingRouteImport } from './routes/$locale/consultin
 import { Route as LocaleDatenschutzRouteImport } from './routes/$locale/datenschutz'
 import { Route as LocaleMediaKitRouteImport } from './routes/$locale/media-kit'
 import { Route as LocalePrivacyRouteImport } from './routes/$locale/privacy'
-import { Route as LocaleTadBewertungRouteImport } from './routes/$locale/tad-bewertung'
-import { Route as LocaleTadWikiRouteImport } from './routes/$locale/tad-wiki'
 import { Route as ApiDoodleRouteImport } from './routes/api/doodle'
 import { Route as DoodleIndexRouteImport } from './routes/doodle/index'
 import { Route as DoodlePollIdRouteImport } from './routes/doodle/$pollId'
-import { Route as TadWikiBewertenRouteImport } from './routes/tad-wiki/bewerten'
-import { Route as TadWikiBewertungenRouteImport } from './routes/tad-wiki/bewertungen'
 import { Route as LocaleLiveInBonnIndexRouteImport } from './routes/$locale/live-in-bonn/index'
 import { Route as LocaleLiveInBonnDetailsRouteImport } from './routes/$locale/live-in-bonn/details'
 import { Route as LocaleLiveInBonnFotosRouteImport } from './routes/$locale/live-in-bonn/fotos'
@@ -35,8 +29,6 @@ import { Route as LocaleMediaIndexRouteImport } from './routes/$locale/media/ind
 import { Route as LocaleMediaSlugRouteImport } from './routes/$locale/media/$slug'
 import { Route as LocaleResearchIndexRouteImport } from './routes/$locale/research/index'
 import { Route as LocaleResearchSlugRouteImport } from './routes/$locale/research/$slug'
-import { Route as LocaleTadWikiBewertenRouteImport } from './routes/$locale/tad-wiki/bewerten'
-import { Route as LocaleTadWikiBewertungenRouteImport } from './routes/$locale/tad-wiki/bewertungen'
 import { Route as LocaleResearchTopicsTopicRouteImport } from './routes/$locale/research/topics/$topic'
 
 const IndexRoute = IndexRouteImport.update({
@@ -52,16 +44,6 @@ const LocaleRouteRoute = LocaleRouteRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TadBewertungRoute = TadBewertungRouteImport.update({
-  id: '/tad-bewertung',
-  path: '/tad-bewertung',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TadWikiRoute = TadWikiRouteImport.update({
-  id: '/tad-wiki',
-  path: '/tad-wiki',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToolsRoute = ToolsRouteImport.update({
@@ -99,16 +81,6 @@ const LocalePrivacyRoute = LocalePrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
-const LocaleTadBewertungRoute = LocaleTadBewertungRouteImport.update({
-  id: '/tad-bewertung',
-  path: '/tad-bewertung',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
-const LocaleTadWikiRoute = LocaleTadWikiRouteImport.update({
-  id: '/tad-wiki',
-  path: '/tad-wiki',
-  getParentRoute: () => LocaleRouteRoute,
-} as any)
 const ApiDoodleRoute = ApiDoodleRouteImport.update({
   id: '/api/doodle',
   path: '/api/doodle',
@@ -123,16 +95,6 @@ const DoodlePollIdRoute = DoodlePollIdRouteImport.update({
   id: '/doodle/$pollId',
   path: '/doodle/$pollId',
   getParentRoute: () => rootRouteImport,
-} as any)
-const TadWikiBewertenRoute = TadWikiBewertenRouteImport.update({
-  id: '/bewerten',
-  path: '/bewerten',
-  getParentRoute: () => TadWikiRoute,
-} as any)
-const TadWikiBewertungenRoute = TadWikiBewertungenRouteImport.update({
-  id: '/bewertungen',
-  path: '/bewertungen',
-  getParentRoute: () => TadWikiRoute,
 } as any)
 const LocaleLiveInBonnIndexRoute = LocaleLiveInBonnIndexRouteImport.update({
   id: '/live-in-bonn/',
@@ -169,17 +131,6 @@ const LocaleResearchSlugRoute = LocaleResearchSlugRouteImport.update({
   path: '/research/$slug',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
-const LocaleTadWikiBewertenRoute = LocaleTadWikiBewertenRouteImport.update({
-  id: '/bewerten',
-  path: '/bewerten',
-  getParentRoute: () => LocaleTadWikiRoute,
-} as any)
-const LocaleTadWikiBewertungenRoute =
-  LocaleTadWikiBewertungenRouteImport.update({
-    id: '/bewertungen',
-    path: '/bewertungen',
-    getParentRoute: () => LocaleTadWikiRoute,
-  } as any)
 const LocaleResearchTopicsTopicRoute =
   LocaleResearchTopicsTopicRouteImport.update({
     id: '/research/topics/$topic',
@@ -191,28 +142,20 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/privacy': typeof PrivacyRoute
-  '/tad-bewertung': typeof TadBewertungRoute
-  '/tad-wiki': typeof TadWikiRouteWithChildren
   '/tools': typeof ToolsRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/consulting': typeof LocaleConsultingRoute
   '/$locale/datenschutz': typeof LocaleDatenschutzRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
-  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
-  '/$locale/tad-wiki': typeof LocaleTadWikiRouteWithChildren
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
-  '/tad-wiki/bewerten': typeof TadWikiBewertenRoute
-  '/tad-wiki/bewertungen': typeof TadWikiBewertungenRoute
   '/$locale/': typeof LocaleIndexRoute
   '/doodle/': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
-  '/$locale/tad-wiki/bewerten': typeof LocaleTadWikiBewertenRoute
-  '/$locale/tad-wiki/bewertungen': typeof LocaleTadWikiBewertungenRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media/': typeof LocaleMediaIndexRoute
   '/$locale/research/': typeof LocaleResearchIndexRoute
@@ -221,28 +164,20 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
-  '/tad-bewertung': typeof TadBewertungRoute
-  '/tad-wiki': typeof TadWikiRouteWithChildren
   '/tools': typeof ToolsRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/consulting': typeof LocaleConsultingRoute
   '/$locale/datenschutz': typeof LocaleDatenschutzRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
-  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
-  '/$locale/tad-wiki': typeof LocaleTadWikiRouteWithChildren
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
-  '/tad-wiki/bewerten': typeof TadWikiBewertenRoute
-  '/tad-wiki/bewertungen': typeof TadWikiBewertungenRoute
   '/$locale': typeof LocaleIndexRoute
   '/doodle': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
-  '/$locale/tad-wiki/bewerten': typeof LocaleTadWikiBewertenRoute
-  '/$locale/tad-wiki/bewertungen': typeof LocaleTadWikiBewertungenRoute
   '/$locale/live-in-bonn': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media': typeof LocaleMediaIndexRoute
   '/$locale/research': typeof LocaleResearchIndexRoute
@@ -253,28 +188,20 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
   '/privacy': typeof PrivacyRoute
-  '/tad-bewertung': typeof TadBewertungRoute
-  '/tad-wiki': typeof TadWikiRouteWithChildren
   '/tools': typeof ToolsRoute
   '/$locale/about': typeof LocaleAboutRoute
   '/$locale/consulting': typeof LocaleConsultingRoute
   '/$locale/datenschutz': typeof LocaleDatenschutzRoute
   '/$locale/media-kit': typeof LocaleMediaKitRoute
   '/$locale/privacy': typeof LocalePrivacyRoute
-  '/$locale/tad-bewertung': typeof LocaleTadBewertungRoute
-  '/$locale/tad-wiki': typeof LocaleTadWikiRouteWithChildren
   '/api/doodle': typeof ApiDoodleRoute
   '/doodle/$pollId': typeof DoodlePollIdRoute
-  '/tad-wiki/bewerten': typeof TadWikiBewertenRoute
-  '/tad-wiki/bewertungen': typeof TadWikiBewertungenRoute
   '/$locale/': typeof LocaleIndexRoute
   '/doodle/': typeof DoodleIndexRoute
   '/$locale/live-in-bonn/details': typeof LocaleLiveInBonnDetailsRoute
   '/$locale/live-in-bonn/fotos': typeof LocaleLiveInBonnFotosRoute
   '/$locale/media/$slug': typeof LocaleMediaSlugRoute
   '/$locale/research/$slug': typeof LocaleResearchSlugRoute
-  '/$locale/tad-wiki/bewerten': typeof LocaleTadWikiBewertenRoute
-  '/$locale/tad-wiki/bewertungen': typeof LocaleTadWikiBewertungenRoute
   '/$locale/live-in-bonn/': typeof LocaleLiveInBonnIndexRoute
   '/$locale/media/': typeof LocaleMediaIndexRoute
   '/$locale/research/': typeof LocaleResearchIndexRoute
@@ -286,28 +213,20 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/privacy'
-    | '/tad-bewertung'
-    | '/tad-wiki'
     | '/tools'
     | '/$locale/about'
     | '/$locale/consulting'
     | '/$locale/datenschutz'
     | '/$locale/media-kit'
     | '/$locale/privacy'
-    | '/$locale/tad-bewertung'
-    | '/$locale/tad-wiki'
     | '/api/doodle'
     | '/doodle/$pollId'
-    | '/tad-wiki/bewerten'
-    | '/tad-wiki/bewertungen'
     | '/$locale/'
     | '/doodle/'
     | '/$locale/live-in-bonn/details'
     | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
-    | '/$locale/tad-wiki/bewerten'
-    | '/$locale/tad-wiki/bewertungen'
     | '/$locale/live-in-bonn/'
     | '/$locale/media/'
     | '/$locale/research/'
@@ -316,28 +235,20 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/privacy'
-    | '/tad-bewertung'
-    | '/tad-wiki'
     | '/tools'
     | '/$locale/about'
     | '/$locale/consulting'
     | '/$locale/datenschutz'
     | '/$locale/media-kit'
     | '/$locale/privacy'
-    | '/$locale/tad-bewertung'
-    | '/$locale/tad-wiki'
     | '/api/doodle'
     | '/doodle/$pollId'
-    | '/tad-wiki/bewerten'
-    | '/tad-wiki/bewertungen'
     | '/$locale'
     | '/doodle'
     | '/$locale/live-in-bonn/details'
     | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
-    | '/$locale/tad-wiki/bewerten'
-    | '/$locale/tad-wiki/bewertungen'
     | '/$locale/live-in-bonn'
     | '/$locale/media'
     | '/$locale/research'
@@ -347,28 +258,20 @@ export interface FileRouteTypes {
     | '/'
     | '/$locale'
     | '/privacy'
-    | '/tad-bewertung'
-    | '/tad-wiki'
     | '/tools'
     | '/$locale/about'
     | '/$locale/consulting'
     | '/$locale/datenschutz'
     | '/$locale/media-kit'
     | '/$locale/privacy'
-    | '/$locale/tad-bewertung'
-    | '/$locale/tad-wiki'
     | '/api/doodle'
     | '/doodle/$pollId'
-    | '/tad-wiki/bewerten'
-    | '/tad-wiki/bewertungen'
     | '/$locale/'
     | '/doodle/'
     | '/$locale/live-in-bonn/details'
     | '/$locale/live-in-bonn/fotos'
     | '/$locale/media/$slug'
     | '/$locale/research/$slug'
-    | '/$locale/tad-wiki/bewerten'
-    | '/$locale/tad-wiki/bewertungen'
     | '/$locale/live-in-bonn/'
     | '/$locale/media/'
     | '/$locale/research/'
@@ -379,8 +282,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
   PrivacyRoute: typeof PrivacyRoute
-  TadBewertungRoute: typeof TadBewertungRoute
-  TadWikiRoute: typeof TadWikiRouteWithChildren
   ToolsRoute: typeof ToolsRoute
   ApiDoodleRoute: typeof ApiDoodleRoute
   DoodlePollIdRoute: typeof DoodlePollIdRoute
@@ -408,20 +309,6 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tad-bewertung': {
-      id: '/tad-bewertung'
-      path: '/tad-bewertung'
-      fullPath: '/tad-bewertung'
-      preLoaderRoute: typeof TadBewertungRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tad-wiki': {
-      id: '/tad-wiki'
-      path: '/tad-wiki'
-      fullPath: '/tad-wiki'
-      preLoaderRoute: typeof TadWikiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tools': {
@@ -473,20 +360,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocalePrivacyRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
-    '/$locale/tad-bewertung': {
-      id: '/$locale/tad-bewertung'
-      path: '/tad-bewertung'
-      fullPath: '/$locale/tad-bewertung'
-      preLoaderRoute: typeof LocaleTadBewertungRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
-    '/$locale/tad-wiki': {
-      id: '/$locale/tad-wiki'
-      path: '/tad-wiki'
-      fullPath: '/$locale/tad-wiki'
-      preLoaderRoute: typeof LocaleTadWikiRouteImport
-      parentRoute: typeof LocaleRouteRoute
-    }
     '/api/doodle': {
       id: '/api/doodle'
       path: '/api/doodle'
@@ -507,20 +380,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/doodle/$pollId'
       preLoaderRoute: typeof DoodlePollIdRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/tad-wiki/bewerten': {
-      id: '/tad-wiki/bewerten'
-      path: '/bewerten'
-      fullPath: '/tad-wiki/bewerten'
-      preLoaderRoute: typeof TadWikiBewertenRouteImport
-      parentRoute: typeof TadWikiRoute
-    }
-    '/tad-wiki/bewertungen': {
-      id: '/tad-wiki/bewertungen'
-      path: '/bewertungen'
-      fullPath: '/tad-wiki/bewertungen'
-      preLoaderRoute: typeof TadWikiBewertungenRouteImport
-      parentRoute: typeof TadWikiRoute
     }
     '/$locale/live-in-bonn/': {
       id: '/$locale/live-in-bonn/'
@@ -571,20 +430,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleResearchSlugRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
-    '/$locale/tad-wiki/bewerten': {
-      id: '/$locale/tad-wiki/bewerten'
-      path: '/bewerten'
-      fullPath: '/$locale/tad-wiki/bewerten'
-      preLoaderRoute: typeof LocaleTadWikiBewertenRouteImport
-      parentRoute: typeof LocaleTadWikiRoute
-    }
-    '/$locale/tad-wiki/bewertungen': {
-      id: '/$locale/tad-wiki/bewertungen'
-      path: '/bewertungen'
-      fullPath: '/$locale/tad-wiki/bewertungen'
-      preLoaderRoute: typeof LocaleTadWikiBewertungenRouteImport
-      parentRoute: typeof LocaleTadWikiRoute
-    }
     '/$locale/research/topics/$topic': {
       id: '/$locale/research/topics/$topic'
       path: '/research/topics/$topic'
@@ -595,28 +440,12 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface LocaleTadWikiRouteChildren {
-  LocaleTadWikiBewertenRoute: typeof LocaleTadWikiBewertenRoute
-  LocaleTadWikiBewertungenRoute: typeof LocaleTadWikiBewertungenRoute
-}
-
-const LocaleTadWikiRouteChildren: LocaleTadWikiRouteChildren = {
-  LocaleTadWikiBewertenRoute: LocaleTadWikiBewertenRoute,
-  LocaleTadWikiBewertungenRoute: LocaleTadWikiBewertungenRoute,
-}
-
-const LocaleTadWikiRouteWithChildren = LocaleTadWikiRoute._addFileChildren(
-  LocaleTadWikiRouteChildren,
-)
-
 interface LocaleRouteRouteChildren {
   LocaleAboutRoute: typeof LocaleAboutRoute
   LocaleConsultingRoute: typeof LocaleConsultingRoute
   LocaleDatenschutzRoute: typeof LocaleDatenschutzRoute
   LocaleMediaKitRoute: typeof LocaleMediaKitRoute
   LocalePrivacyRoute: typeof LocalePrivacyRoute
-  LocaleTadBewertungRoute: typeof LocaleTadBewertungRoute
-  LocaleTadWikiRoute: typeof LocaleTadWikiRouteWithChildren
   LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleLiveInBonnDetailsRoute: typeof LocaleLiveInBonnDetailsRoute
   LocaleLiveInBonnFotosRoute: typeof LocaleLiveInBonnFotosRoute
@@ -634,8 +463,6 @@ const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
   LocaleDatenschutzRoute: LocaleDatenschutzRoute,
   LocaleMediaKitRoute: LocaleMediaKitRoute,
   LocalePrivacyRoute: LocalePrivacyRoute,
-  LocaleTadBewertungRoute: LocaleTadBewertungRoute,
-  LocaleTadWikiRoute: LocaleTadWikiRouteWithChildren,
   LocaleIndexRoute: LocaleIndexRoute,
   LocaleLiveInBonnDetailsRoute: LocaleLiveInBonnDetailsRoute,
   LocaleLiveInBonnFotosRoute: LocaleLiveInBonnFotosRoute,
@@ -651,25 +478,10 @@ const LocaleRouteRouteWithChildren = LocaleRouteRoute._addFileChildren(
   LocaleRouteRouteChildren,
 )
 
-interface TadWikiRouteChildren {
-  TadWikiBewertenRoute: typeof TadWikiBewertenRoute
-  TadWikiBewertungenRoute: typeof TadWikiBewertungenRoute
-}
-
-const TadWikiRouteChildren: TadWikiRouteChildren = {
-  TadWikiBewertenRoute: TadWikiBewertenRoute,
-  TadWikiBewertungenRoute: TadWikiBewertungenRoute,
-}
-
-const TadWikiRouteWithChildren =
-  TadWikiRoute._addFileChildren(TadWikiRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRouteRoute: LocaleRouteRouteWithChildren,
   PrivacyRoute: PrivacyRoute,
-  TadBewertungRoute: TadBewertungRoute,
-  TadWikiRoute: TadWikiRouteWithChildren,
   ToolsRoute: ToolsRoute,
   ApiDoodleRoute: ApiDoodleRoute,
   DoodlePollIdRoute: DoodlePollIdRoute,

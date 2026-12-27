@@ -18,11 +18,6 @@ const LOCALE_PATH_ALIASES: Record<string, Record<Locale, string>> = {
   "/privacy": { en: "/privacy", de: "/de/privacy" },
   "/en/privacy": { en: "/privacy", de: "/de/privacy" },
   "/de/privacy": { en: "/privacy", de: "/de/privacy" },
-  "/tad-wiki": { en: "/tad-wiki", de: "/tad-wiki" },
-  "/tad-wiki/bewerten": { en: "/tad-wiki/bewerten", de: "/tad-wiki/bewerten" },
-  "/tad-wiki/bewertungen": { en: "/tad-wiki/bewertungen", de: "/tad-wiki/bewertungen" },
-  "/de/tad-bewertung": { en: "/tad-wiki", de: "/tad-wiki" },
-  "/en/tad-bewertung": { en: "/tad-wiki", de: "/tad-wiki" },
 };
 
 /** Swap the locale prefix of a path (and optional search/hash). */

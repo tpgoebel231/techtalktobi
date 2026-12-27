@@ -71,14 +71,12 @@ export function ResearchCategoryPage({ slug }: { slug: ResearchCategorySlug }) {
       </nav>
       {slug === "autonomous-driving" ? (
         <p className="mt-8">
-          <Link
-            to="/tad-wiki"
+          <a
+            href="https://tadtracker.org"
             className="inline-flex min-h-11 items-center text-accent no-underline hover:underline"
           >
-            {locale === "de"
-              ? "TAD WIKI: Fahrerinnen und Fahrer bewerten Tesla Assisted Driving"
-              : "TAD WIKI in German: drivers rate Tesla Assisted Driving"}
-          </Link>
+            TAD Tracker
+          </a>
         </p>
       ) : null}
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
