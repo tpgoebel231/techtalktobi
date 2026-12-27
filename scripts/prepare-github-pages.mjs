@@ -90,24 +90,6 @@ export const DE_ONLY_PAGES = {
   },
 };
 
-export const TAD_WIKI_PAGES = {
-  "/tad-wiki": {
-    title: "TAD WIKI · TechTalkTobi",
-    description:
-      "Nutzer und Nutzerinnen von Tesla TAD bewerten subjektiv die Reife des Systems in diversen Fahr- und Verkehrssituationen.",
-  },
-  "/tad-wiki/bewerten": {
-    title: "TAD WIKI bewerten · TechTalkTobi",
-    description:
-      "Subjektive Bewertung von Tesla Assisted Driving.",
-  },
-  "/tad-wiki/bewertungen": {
-    title: "TAD WIKI Bewertungen · TechTalkTobi",
-    description:
-      "Mittelwerte der eingereichten TAD Bewertungen pro Land und Version.",
-  },
-};
-
 /**
  * Root `/` on GitHub Pages is a tiny HTML bounce to `/en` (same pattern as
  * trailing-slash and bare-page aliases). Search Console was splitting
@@ -143,18 +125,9 @@ export const LEGACY_PAGE_REDIRECTS = {
   "/research/reality-view-gesetzeslage": "/de/research/reality-view-gesetzeslage",
   "/research/eu-abstimmung-15-dezember": "/de/research/eu-abstimmung-15-dezember",
   "/research/tesla-hw3-europa": "/de/research/tesla-hw3-europa",
-  "/research/fsd-matrix": "/tad-wiki",
-  "/en/research/fsd-matrix": "/tad-wiki",
-  "/de/research/fsd-matrix": "/tad-wiki",
-  "/en/tad-bewertung": "/tad-wiki",
-  "/tad-bewertung": "/tad-wiki",
-  "/de/tad-bewertung": "/tad-wiki",
-  "/de/tad-wiki": "/tad-wiki",
-  "/en/tad-wiki": "/tad-wiki",
-  "/de/tad-wiki/bewerten": "/tad-wiki/bewerten",
-  "/de/tad-wiki/bewertungen": "/tad-wiki/bewertungen",
-  "/en/tad-wiki/bewerten": "/tad-wiki/bewerten",
-  "/en/tad-wiki/bewertungen": "/tad-wiki/bewertungen",
+  // The TAD WIKI moved to https://tadtracker.org on 2026-12-27. Its old URLs
+  // (/tad-wiki*, /tad-bewertung, /de/tad-bewertung, /*/research/fsd-matrix) are
+  // gone on purpose and get the normal 404, with no forward.
   // Bare category URLs follow /research (English index).
   "/research/topics": "/en/research",
   "/research/topics/autonomous-driving": "/en/research/topics/autonomous-driving",
@@ -370,19 +343,6 @@ export function seoForRoute(route, pieces) {
   if (route === "/") {
     const en = seoForRoute("/en", pieces);
     return { ...en, canonical: `${SITE_ORIGIN}/en`, ogUrl: `${SITE_ORIGIN}/en` };
-  }
-
-  if (TAD_WIKI_PAGES[route]) {
-    return {
-      image: DEFAULT_OG_IMAGE,
-      ...TAD_WIKI_PAGES[route],
-      canonical: `${SITE_ORIGIN}${route}`,
-      ogUrl: `${SITE_ORIGIN}${route}`,
-      type: "website",
-      locale: "de_DE",
-      htmlLang: "de",
-      alternates: [{ hreflang: "de", href: `${SITE_ORIGIN}${route}` }],
-    };
   }
 
   const match = route.match(/^\/(en|de)(?:\/(.*))?$/);
@@ -683,7 +643,6 @@ export function canonicalRoutes(pieces) {
     }
   }
   for (const page of Object.keys(DE_ONLY_PAGES)) routes.push(`/de/${page}`);
-  routes.push(...Object.keys(TAD_WIKI_PAGES));
   return routes;
 }
 
