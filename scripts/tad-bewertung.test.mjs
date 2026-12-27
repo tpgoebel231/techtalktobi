@@ -81,6 +81,11 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   assert.match(results, /aria-modal="true"/);
   assert.match(results, /Escape/);
   assert.doesNotMatch(results, /Melden/);
+  assert.doesNotMatch(results, /disabled=\{!filterCountry\}/);
+  assert.match(results, /<optgroup label="Deutschland">/);
+  assert.match(results, /<optgroup label="Schweiz">/);
+  assert.match(results, /setFilterCountry\(country\)/);
+  assert.match(results, /filterCountry === "DE" \? "Bundesland"/);
   assert.match(source("src/lib/tad.ts"), /https:\/\/tad-bewertung\.apps\.grok\.bot/);
   assert.doesNotMatch(landing + form + results, /ASTRA|Zulassung|Freigabe in der Schweiz/);
   assert.doesNotMatch(landing + form + results, /\u2014|\u2013/);

@@ -97,8 +97,6 @@ export function TadWikiResults() {
     };
   }, [resultQuery]);
 
-  const filterRegions = filterCountry ? TAD_REGIONS[filterCountry] : [];
-
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -131,19 +129,45 @@ export function TadWikiResults() {
           </select>
         </label>
         <label className="text-sm text-muted">
-          {filterCountry === "CH" ? "Kanton" : "Bundesland / Kanton"}
+          {filterCountry === "DE" ? "Bundesland" : filterCountry === "CH" ? "Kanton" : "Bundesland / Kanton"}
           <select
             className={selectClass}
             value={filterRegion}
-            disabled={!filterCountry}
-            onChange={(event) => setFilterRegion(event.target.value)}
+            onChange={(event) => {
+              const region = event.target.value;
+              setFilterRegion(region);
+              if (!region) return;
+              const country = (Object.keys(TAD_REGIONS) as TadCountry[]).find((id) =>
+                TAD_REGIONS[id].includes(region),
+              );
+              if (country) setFilterCountry(country);
+            }}
           >
             <option value="">Alle</option>
-            {filterRegions.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
+            {filterCountry ? (
+              TAD_REGIONS[filterCountry].map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))
+            ) : (
+              <>
+                <optgroup label="Deutschland">
+                  {TAD_REGIONS.DE.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Schweiz">
+                  {TAD_REGIONS.CH.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </optgroup>
+              </>
+            )}
           </select>
         </label>
         <label className="text-sm text-muted">
