@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   TAD_COMMENT_MAX,
@@ -73,6 +73,25 @@ export function TadBewertung() {
   const [filterRoad, setFilterRoad] = useState<TadRoad | "">("");
   const [results, setResults] = useState<Results | null>(null);
   const [resultsError, setResultsError] = useState("");
+  const ratingRef = useRef<HTMLElement>(null);
+  const prevStep = useRef(step);
+
+  // When the rating (step 3) starts, bring the first criterion into view below the sticky header.
+  useEffect(() => {
+    const previous = prevStep.current;
+    prevStep.current = step;
+    if (step !== 3 || previous === 3) return;
+    const frame = requestAnimationFrame(() => {
+      const target = ratingRef.current;
+      if (!target) return;
+      const header = document.querySelector("header");
+      const headerHeight = header ? header.getBoundingClientRect().height : 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [step]);
 
   useEffect(() => {
     void apiGet<{ versions: Version[] }>("/api/tad?op=config")
@@ -259,7 +278,7 @@ export function TadBewertung() {
             ))}
           </select>
           <fieldset className="mt-4">
-            <legend className="text-sm text-muted">Wo fährst du hauptsächlich?</legend>
+            <legend className="text-sm text-muted">Überwiegend fahre ich</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {TAD_ROADS.map((item) => (
                 <button
@@ -288,7 +307,7 @@ export function TadBewertung() {
       ) : null}
 
       {step === 3 ? (
-        <section className="flex flex-col gap-8">
+        <section ref={ratingRef} className="flex scroll-mt-24 flex-col gap-8">
           <div>
             <h2 className="font-display text-2xl text-fg">Kriterien bewerten</h2>
             <p className="mt-2 text-sm text-muted">
@@ -448,7 +467,7 @@ export function TadBewertung() {
             </select>
           </label>
           <label className="text-sm text-muted">
-            Straße
+            Überwiegend fahre ich
             <select
               className={selectClass}
               value={filterRoad}
