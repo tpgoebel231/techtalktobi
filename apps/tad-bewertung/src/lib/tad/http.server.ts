@@ -6,7 +6,7 @@
  *   GET  /api/tad?op=comments&criterion=&version=&country=&region=&road=&offset=
  *   POST /api/tad   vote or update
  *
- * CORS: techtalktobi.com and www.techtalktobi.com, plus local dev origins.
+ * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
  * Raw IPs stay in memory for rate limits and are never written to the database.
  */
 

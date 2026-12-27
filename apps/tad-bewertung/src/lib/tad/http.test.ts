@@ -37,7 +37,7 @@ function request(
     headers: {
       "content-type": "application/json",
       "x-forwarded-for": "203.0.113.10",
-      origin: "https://techtalktobi.com",
+      origin: "https://tadtracker.org",
       ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -55,7 +55,7 @@ describe("TAD API", () => {
   it("exposes versions and criteria without software build or author scores", async () => {
     const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=config"), store);
     assert.equal(response.status, 200);
-    assert.equal(response.headers.get("access-control-allow-origin"), "https://techtalktobi.com");
+    assert.equal(response.headers.get("access-control-allow-origin"), "https://tadtracker.org");
     const body = (await response.json()) as {
       versions: { id: string; labels: { DE: string; CH: string } }[];
       criteria: { text: string }[];
@@ -148,6 +148,12 @@ describe("TAD API", () => {
       store,
     );
     assert.equal(response.status, 403);
+    const retired = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=config", undefined, { origin: "https://techtalktobi.com" }),
+      store,
+    );
+    assert.equal(retired.status, 403);
+    assert.equal(retired.headers.get("access-control-allow-origin"), null);
   });
 
   it("stores one vote per device and version, then updates it", async () => {
