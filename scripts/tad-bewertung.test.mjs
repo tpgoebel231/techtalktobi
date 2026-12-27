@@ -75,7 +75,12 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   assert.doesNotMatch(form, /nicht getestet/);
   assert.doesNotMatch(form, /Ich fahre diese Version selbst\./);
   assert.match(form, /Überwiegend fahre ich/);
-  assert.match(form, /Skala 0 bis 10\. 0 = vollständig unfähig, 8 = so gut wie ein Mensch, 9 = etwas besser als ein Mensch, 10 =/);
+  assert.doesNotMatch(form, /Skala 0 bis 10/);
+  assert.match(form, /So sind die Bewertungen gedacht: 0 = vollständig unfähig/);
+  assert.doesNotMatch(form, /setStep|Weiter|>\s*Zurück\s*</);
+  assert.match(form, /Version wählen/);
+  assert.match(form, /Wo fährst du\?/);
+  assert.match(form, /Kriterien bewerten/);
   assert.match(form, /deutlich besser als ein Mensch\./);
   assert.match(form, /Was du zu selten erlebt hast, markierst du als "zu selten getestet"\./);
   assert.doesNotMatch(form, /sehr schwach/);
@@ -83,7 +88,7 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   assert.match(form, /text-2xl font-bold text-fg">\{group\}/);
   assert.match(results, /border-t border-border pt-8/);
   assert.match(results, /text-2xl font-bold text-fg sm:px-5">\{group\}/);
-  assert.match(form, /ratingRef/);
+  assert.match(form, /scrollToField/);
   assert.match(results, /zu wenig Stimmen/);
   assert.match(results, /Kommentare/);
   assert.match(results, /aria-modal="true"/);
@@ -106,6 +111,7 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   const bewertungen = source("src/routes/tad-wiki/bewertungen.tsx");
   assert.doesNotMatch(bewertungen, /drei Stimmen/);
   assert.match(bewertungen, /Wie gut meistert TAD bereits diverse Fahr- und Verkehrssituationen\?/);
+  assert.match(bewertungen, /So sind die Bewertungen gedacht: 0 = vollständig unfähig/);
   const backLink = source("src/components/tad-wiki-back-link.tsx");
   assert.match(backLink, /to="\/tad-wiki"/);
   assert.match(backLink, /Zurück zum TAD WIKI/);
