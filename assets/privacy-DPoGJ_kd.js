@@ -1,0 +1,1 @@
+import{t as e}from"./privacy-BQmAz_Jy.js";var t=e;export{t as component};
