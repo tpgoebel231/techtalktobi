@@ -11,13 +11,8 @@ export function TadBewertungPage() {
         TAD-Bewertung
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
-        Für Fahrerinnen und Fahrer von Tesla Assisted Driving in Deutschland und der Schweiz.
-        TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2. Du bleibst Fahrer und musst
-        jederzeit eingreifen können.
-      </p>
-      <p className="mt-3 max-w-2xl text-sm text-muted">
-        Die Werte sind subjektive Einschätzungen aus dem Alltag, keine Messung und keine
-        Freigabe. Eine Stimme gilt pro Gerät und Version. Du kannst deine Stimme später ändern.
+        Hier bewerten Fahrerinnen und Fahrer Tesla Assisted Driving (TAD) in Deutschland und der
+        Schweiz. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.
       </p>
       <div className="mt-10">
         <TadBewertung />

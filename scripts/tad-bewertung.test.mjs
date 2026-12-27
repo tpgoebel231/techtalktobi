@@ -50,7 +50,7 @@ test("old simplified FSD matrix is gone and the topic page links to TAD", async 
   assert.match(topic, /\/de\/tad-bewertung|tad-bewertung/);
   assert.match(topic, /Tesla Assisted Driving/);
   const page = source("src/pages/tad-bewertung.tsx");
-  assert.match(page, /Deutschland und der Schweiz/);
+  assert.match(page, /Deutschland und der\s+Schweiz/);
   assert.match(page, /Stufe 2/);
   assert.doesNotMatch(page, /autonom|selbstfahr|self-driving|Autopilot/i);
   const ui = source("src/components/tad-bewertung.tsx");
@@ -74,4 +74,16 @@ test("old simplified FSD matrix is gone and the topic page links to TAD", async 
   const dumped = criteriaSrc + source("apps/tad-bewertung/src/lib/tad/criteria.ts");
   assert.doesNotMatch(dumped, /"scores"/);
   assert.doesNotMatch(page + ui, /\u2014|\u2013/);
+});
+
+test("TAD page uses the new road label, a short intro, and scrolls to step 3", () => {
+  const page = source("src/pages/tad-bewertung.tsx");
+  const ui = source("src/components/tad-bewertung.tsx");
+  assert.match(ui, /Überwiegend fahre ich/);
+  assert.doesNotMatch(ui, /Wo fährst du hauptsächlich\?/);
+  assert.doesNotMatch(page, /eingreifen|bleibst Fahrer|subjektive Einschätzungen/);
+  assert.match(page, /Deutschland und der\s+Schweiz/);
+  assert.match(ui, /Ich fahre diese Version selbst\./);
+  assert.match(ui, /ratingRef/);
+  assert.match(ui, /window\.scrollTo/);
 });
