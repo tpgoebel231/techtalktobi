@@ -72,13 +72,12 @@ export function ResearchCategoryPage({ slug }: { slug: ResearchCategorySlug }) {
       {slug === "autonomous-driving" ? (
         <p className="mt-8">
           <Link
-            to="/$locale/tad-bewertung"
-            params={{ locale: "de" }}
+            to="/tad-wiki"
             className="inline-flex min-h-11 items-center text-accent no-underline hover:underline"
           >
             {locale === "de"
-              ? "TAD-Bewertung: Fahrerinnen und Fahrer bewerten Tesla Assisted Driving"
-              : "TAD rating in German: drivers rate Tesla Assisted Driving"}
+              ? "TAD WIKI: Fahrerinnen und Fahrer bewerten Tesla Assisted Driving"
+              : "TAD WIKI in German: drivers rate Tesla Assisted Driving"}
           </Link>
         </p>
       ) : null}

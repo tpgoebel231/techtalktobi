@@ -3,11 +3,10 @@ import { TAD_CRITERIA, type TadCriterion } from "@/data/tad-criteria";
 export type { TadCriterion };
 export { TAD_CRITERIA };
 export const TAD_GROUPS = ["Standardsituationen", "Ausnahmesituationen", "Gesamtwertungen"] as const;
-export const TAD_RARE_FOOTNOTE = "*schwer zu testen, da sehr selten";
 export const TAD_UNSUPERVISED_LABEL = "READY FOR UNSUPERVISED?";
 export const TAD_COMMENT_MAX = 500;
 export const TAD_DEVICE_KEY = "tad.deviceId";
-export const TAD_PAGE_PATH = "/de/tad-bewertung";
+export const TAD_PAGE_PATH = "/tad-wiki";
 export const TAD_DEFAULT_API = "https://tad-bewertung.apps.grok.bot";
 
 export const TAD_COUNTRIES = [

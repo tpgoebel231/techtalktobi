@@ -5,7 +5,12 @@ import { handleTadRequest, resetTadRateLimit } from "./http.server.ts";
 import { createMemoryTadStore, type TadStore } from "./store.server.ts";
 
 function ratings(score: number | null = 8, comment = "") {
-  return Object.fromEntries(CRITERION_IDS.map((id) => [id, { score, comment }]));
+  return Object.fromEntries(
+    CRITERION_IDS.map((id, index) => [
+      id,
+      { score: score == null ? null : index === CRITERION_IDS.length - 1 ? Math.min(10, score + 1) : score, comment },
+    ]),
+  );
 }
 
 function voteBody(overrides: Record<string, unknown> = {}) {
@@ -16,7 +21,6 @@ function voteBody(overrides: Record<string, unknown> = {}) {
     region: "Bayern",
     road: "autobahn",
     unsupervised: "nein",
-    drivesSelf: true,
     ratings: ratings(),
     ...overrides,
   };
@@ -185,12 +189,12 @@ describe("TAD API", () => {
     assert.equal(region.status, 400);
   });
 
-  it("rejects a vote without the self-drive confirmation", async () => {
+  it("accepts a vote without the removed self-drive checkbox", async () => {
     const response = await handleTadRequest(
-      request("POST", "http://localhost/api/tad", voteBody({ drivesSelf: false })),
+      request("POST", "http://localhost/api/tad", voteBody()),
       store,
     );
-    assert.equal(response.status, 400);
+    assert.equal(response.status, 201);
   });
 
   it("rejects the removed report operation", async () => {

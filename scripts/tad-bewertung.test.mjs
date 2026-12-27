@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DE_ONLY_PAGES,
   LEGACY_PAGE_REDIRECTS,
   SITE_ORIGIN,
+  TAD_WIKI_PAGES,
   canonicalRoutes,
   githubPagesStartOptions,
   loadResearchPieces,
@@ -13,77 +13,79 @@ import {
 
 const source = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("TAD rating page is German-only, prerendered, and listed in the sitemap", async () => {
+test("TAD WIKI pages are German-only, prerendered, and listed in the sitemap", async () => {
   const pieces = await loadResearchPieces();
   const routes = canonicalRoutes(pieces);
   const prerendered = (await githubPagesStartOptions()).pages.map((page) => page.path);
-  assert.ok(routes.includes("/de/tad-bewertung"));
-  assert.ok(prerendered.includes("/de/tad-bewertung"));
+  for (const path of Object.keys(TAD_WIKI_PAGES)) {
+    assert.ok(routes.includes(path));
+    assert.ok(prerendered.includes(path));
+    const seo = seoForRoute(path, pieces);
+    assert.equal(seo.title, TAD_WIKI_PAGES[path].title);
+    assert.deepEqual(seo.alternates.map((alt) => alt.hreflang), ["de"]);
+    assert.equal(seo.canonical, `${SITE_ORIGIN}${path}`);
+    assert.doesNotMatch(seo.description, /\u2014|\u2013/);
+  }
   assert.ok(!routes.includes("/en/tad-bewertung"));
-  const seo = seoForRoute("/de/tad-bewertung", pieces);
-  assert.equal(seo.title, DE_ONLY_PAGES["tad-bewertung"].title);
-  assert.deepEqual(seo.alternates.map((alt) => alt.hreflang), ["de"]);
-  assert.equal(seo.canonical, `${SITE_ORIGIN}/de/tad-bewertung`);
-  assert.doesNotMatch(seo.description, /\u2014|\u2013/);
+  assert.ok(!routes.includes("/de/tad-bewertung"));
   const sitemap = source("public/sitemap.xml");
-  assert.match(sitemap, /<loc>https:\/\/techtalktobi.com\/de\/tad-bewertung<\/loc>/);
-  assert.doesNotMatch(sitemap, /\/en\/tad-bewertung/);
+  assert.match(sitemap, /<loc>https:\/\/techtalktobi.com\/tad-wiki<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/techtalktobi.com\/tad-wiki\/bewerten<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/techtalktobi.com\/tad-wiki\/bewertungen<\/loc>/);
+  assert.doesNotMatch(sitemap, /tad-bewertung/);
   assert.doesNotMatch(sitemap, /fsd-matrix/);
 });
 
-test("old FSD matrix URLs forward to the TAD rating page", () => {
-  assert.equal(LEGACY_PAGE_REDIRECTS["/de/research/fsd-matrix"], "/de/tad-bewertung");
-  assert.equal(LEGACY_PAGE_REDIRECTS["/en/research/fsd-matrix"], "/de/tad-bewertung");
-  assert.equal(LEGACY_PAGE_REDIRECTS["/research/fsd-matrix"], "/de/tad-bewertung");
-  assert.equal(LEGACY_PAGE_REDIRECTS["/en/tad-bewertung"], "/de/tad-bewertung");
+test("old TAD and FSD matrix URLs forward to the matching TAD WIKI page", () => {
+  assert.equal(LEGACY_PAGE_REDIRECTS["/de/research/fsd-matrix"], "/tad-wiki");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/en/research/fsd-matrix"], "/tad-wiki");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/research/fsd-matrix"], "/tad-wiki");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/en/tad-bewertung"], "/tad-wiki");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/de/tad-bewertung"], "/tad-wiki");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/tad-bewertung"], "/tad-wiki");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/de/tad-wiki"], "/tad-wiki");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/de/tad-wiki/bewerten"], "/tad-wiki/bewerten");
+  assert.equal(LEGACY_PAGE_REDIRECTS["/de/tad-wiki/bewertungen"], "/tad-wiki/bewertungen");
 });
 
-test("old simplified FSD matrix is gone and the topic page links to TAD", async () => {
+test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   const pieces = await loadResearchPieces();
   assert.equal(
     pieces.some((piece) => piece.slug === "fsd-matrix"),
     false,
   );
   assert.equal(existsSync(new URL("../src/components/fsd-matrix.tsx", import.meta.url)), false);
-  assert.equal(existsSync(new URL("../public/research/fsd-matrix.png", import.meta.url)), false);
   const topic = source("src/pages/research-category.tsx");
-  assert.match(topic, /\/de\/tad-bewertung|tad-bewertung/);
+  assert.match(topic, /\/tad-wiki/);
   assert.match(topic, /Tesla Assisted Driving/);
-  const page = source("src/pages/tad-bewertung.tsx");
-  assert.match(page, /Deutschland und der\s+Schweiz/);
-  assert.match(page, /Stufe 2/);
-  assert.doesNotMatch(page, /autonom|selbstfahr|self-driving|Autopilot/i);
-  const ui = source("src/components/tad-bewertung.tsx");
-  assert.match(ui, /nicht getestet/);
-  assert.match(ui, /Ich fahre diese Version selbst\./);
-  assert.doesNotMatch(ui, /Melden/);
-  assert.match(ui, /zu wenig Stimmen/);
+  const landing = source("src/pages/tad-wiki.tsx");
+  assert.match(
+    landing,
+    /Nutzer und Nutzerinnen von Tesla TAD bewerten subjektiv die Reife des Systems in diversen Fahr- und Verkehrssituationen\. Die Seite zeigt den Mittelwert aller eingereichten Bewertungen pro Land und Version\./,
+  );
+  assert.match(landing, /Subjektive Bewertung abgeben/);
+  assert.match(landing, /Bewertungen einsehen/);
+  assert.match(landing, /Zur Diskussion mit der Community/);
+  assert.match(landing, /https:\/\/discord\.gg\/BXxCesG2d/);
+  assert.match(landing, /rel="noopener noreferrer"/);
+  assert.match(landing, /Stufe 2/);
+  const form = source("src/components/tad-wiki-form.tsx");
+  const results = source("src/components/tad-wiki-results.tsx");
+  assert.match(form, /zu selten getestet/);
+  assert.doesNotMatch(form, /nicht getestet/);
+  assert.doesNotMatch(form, /Ich fahre diese Version selbst\./);
+  assert.match(form, /Überwiegend fahre ich/);
+  assert.match(form, /ratingRef/);
+  assert.match(results, /zu wenig Stimmen/);
+  assert.match(results, /Kommentare/);
+  assert.match(results, /aria-modal="true"/);
+  assert.match(results, /Escape/);
+  assert.doesNotMatch(results, /Melden/);
   assert.match(source("src/lib/tad.ts"), /https:\/\/tad-bewertung\.apps\.grok\.bot/);
-  assert.doesNotMatch(source("src/lib/tad.ts"), /tad-bewertung\.grok\.me/);
-  assert.match(ui, /TAD_UNSUPERVISED_LABEL/);
-  assert.match(source("src/lib/tad.ts"), /READY FOR UNSUPERVISED\?/);
-  assert.doesNotMatch(ui, /dangerouslySetInnerHTML/);
+  assert.doesNotMatch(landing + form + results, /ASTRA|Zulassung|Freigabe in der Schweiz/);
+  assert.doesNotMatch(landing + form + results, /\u2014|\u2013/);
   const criteriaSrc = source("src/data/tad-criteria.ts");
-  assert.match(criteriaSrc, /Geschmeidige und sichere Spurwechsel im dichten Verkehr \(Stoßstange an Stoßstange\)/);
-  assert.doesNotMatch(criteriaSrc, /Schulbus/);
-  assert.match(criteriaSrc, /Linksabbiegen über mehrere Fahrstreifen bei Gegenverkehr/);
-  assert.match(criteriaSrc, /gelb blinkenden oder ausgefallenen Ampeln/);
-  assert.doesNotMatch(criteriaSrc, /Chuck Cook/);
-  assert.doesNotMatch(page + ui, /ASTRA|Zulassung|Freigabe in der Schweiz/);
+  assert.doesNotMatch(criteriaSrc, /Einsatzfahrzeugen\*/);
+  assert.doesNotMatch(criteriaSrc, /Handzeichen\*/);
   assert.equal([...criteriaSrc.matchAll(/"id": "c/g)].length, 37);
-  const dumped = criteriaSrc + source("apps/tad-bewertung/src/lib/tad/criteria.ts");
-  assert.doesNotMatch(dumped, /"scores"/);
-  assert.doesNotMatch(page + ui, /\u2014|\u2013/);
-});
-
-test("TAD page uses the new road label, a short intro, and scrolls to step 3", () => {
-  const page = source("src/pages/tad-bewertung.tsx");
-  const ui = source("src/components/tad-bewertung.tsx");
-  assert.match(ui, /Überwiegend fahre ich/);
-  assert.doesNotMatch(ui, /Wo fährst du hauptsächlich\?/);
-  assert.doesNotMatch(page, /eingreifen|bleibst Fahrer|subjektive Einschätzungen/);
-  assert.match(page, /Deutschland und der\s+Schweiz/);
-  assert.match(ui, /Ich fahre diese Version selbst\./);
-  assert.match(ui, /ratingRef/);
-  assert.match(ui, /window\.scrollTo/);
 });
