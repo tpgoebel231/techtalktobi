@@ -104,6 +104,44 @@ describe("TAD API", () => {
     }
   });
 
+  it("keeps the outlier check off unless TAD_OUTLIER_CHECK is on", async () => {
+    const previous = process.env.TAD_OUTLIER_CHECK;
+    delete process.env.TAD_OUTLIER_CHECK;
+    try {
+      for (let i = 0; i < 5; i++) {
+        const saved = await handleTadRequest(
+          request("POST", "http://localhost/api/tad", voteBody({ deviceId: `device_${String(i).padStart(12, "0")}`, ratings: ratings(8) }), {
+            "x-forwarded-for": `198.51.100.${40 + i}`,
+          }),
+          store,
+        );
+        assert.equal(saved.status, 201);
+      }
+      const deviant = Object.fromEntries(
+        CRITERION_IDS.map((id, index) => [id, { score: index < 6 ? 0 : 8, comment: "" }]),
+      );
+      const accepted = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_outlieroff01", ratings: deviant }), {
+          "x-forwarded-for": "198.51.100.50",
+        }),
+        store,
+      );
+      assert.equal(accepted.status, 201);
+
+      process.env.TAD_OUTLIER_CHECK = "1";
+      const rejected = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_outlieron001", ratings: deviant }), {
+          "x-forwarded-for": "198.51.100.51",
+        }),
+        store,
+      );
+      assert.equal(rejected.status, 400);
+    } finally {
+      if (previous === undefined) delete process.env.TAD_OUTLIER_CHECK;
+      else process.env.TAD_OUTLIER_CHECK = previous;
+    }
+  });
+
   it("rejects a foreign origin", async () => {
     const response = await handleTadRequest(
       request("GET", "http://localhost/api/tad?op=config", undefined, { origin: "https://evil.example" }),

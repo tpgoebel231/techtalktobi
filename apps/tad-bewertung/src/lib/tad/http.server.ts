@@ -26,7 +26,7 @@ import {
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
 import { notifyVote } from "./notify.server.ts";
-import { reviewSubmission } from "./outlier.ts";
+import { allCriteriaSameScore, outlierCheckEnabled, reviewSubmission, SAME_SCORE_MESSAGE } from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
 type Hit = { at: number };
@@ -174,9 +174,12 @@ export async function handleTadRequest(
       }
       const parsed = parseVoteBody(await readJson(request), versionIds);
       if (!parsed.ok) return fail(request, 400, parsed.message);
-      const prior = await store.votesForCountry(parsed.value.versionId, parsed.value.country);
-      const review = reviewSubmission(parsed.value.ratings, prior, parsed.value.deviceId);
-      if (!review.ok) return fail(request, 400, review.message);
+      if (allCriteriaSameScore(parsed.value.ratings)) return fail(request, 400, SAME_SCORE_MESSAGE);
+      if (outlierCheckEnabled()) {
+        const prior = await store.votesForCountry(parsed.value.versionId, parsed.value.country);
+        const review = reviewSubmission(parsed.value.ratings, prior, parsed.value.deviceId);
+        if (!review.ok) return fail(request, 400, review.message);
+      }
       const result = await store.upsertVote(parsed.value);
       await notifyVote(result.vote, result.updated ? "update" : "new");
       return json(request, result.updated ? 200 : 201, { ok: true, updated: result.updated });
