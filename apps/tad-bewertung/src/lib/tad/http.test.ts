@@ -75,17 +75,16 @@ describe("TAD API", () => {
     assert.equal(CRITERIA.length, 37);
   });
 
-  it("rejects an unsigned key export and no longer serves notifycheck", async () => {
-    const gone = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
-    assert.equal(gone.status, 404);
-    const getExport = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
-    assert.equal(getExport.status, 404);
-    const unsigned = await handleTadRequest(
-      request("POST", "http://localhost/api/tad?op=keyexport", { ts: Math.floor(Date.now() / 1000), sig: "AAAA" }),
+  it("does not serve the removed notify check or key export", async () => {
+    const check = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
+    assert.equal(check.status, 404);
+    const exported = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
+    assert.equal(exported.status, 404);
+    const posted = await handleTadRequest(
+      request("POST", "http://localhost/api/tad?op=keyexport", { ts: 1, sig: "AAAA" }),
       store,
     );
-    assert.equal(unsigned.status, 401);
-    assert.equal(await unsigned.text(), "");
+    assert.equal(posted.status, 400);
   });
 
   it("rejects a foreign origin", async () => {
@@ -108,45 +107,29 @@ describe("TAD API", () => {
     assert.equal(payload.updated, true);
   });
 
-  it("hides averages below three votes and shows them afterwards", async () => {
-    for (const [i, device] of ["device_aaaaaaaaaaaa", "device_bbbbbbbbbbbb"].entries()) {
-      const response = await handleTadRequest(
-        request("POST", "http://localhost/api/tad", voteBody({ deviceId: device, ratings: ratings(6 + i) }), {
-          "x-forwarded-for": `203.0.113.${20 + i}`,
-        }),
-        store,
-      );
-      assert.equal(response.status, 201);
-    }
-    const hidden = await handleTadRequest(
-      request("GET", "http://localhost/api/tad?op=results&version=tad-14.3.13"),
-      store,
-    );
-    const hiddenBody = (await hidden.json()) as {
-      criteria: { id: string; average: number | null; count: number }[];
-      unsupervised: { hidden: boolean };
-    };
-    assert.equal(hiddenBody.criteria[0]?.average, null);
-    assert.equal(hiddenBody.unsupervised.hidden, true);
-
-    await handleTadRequest(
-      request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_cccccccccccc", ratings: ratings(9) }), {
-        "x-forwarded-for": "203.0.113.30",
+  it("shows averages from one vote and leaves spread empty", async () => {
+    const saved = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ ratings: ratings(6) }), {
+        "x-forwarded-for": "203.0.113.20",
       }),
       store,
     );
+    assert.equal(saved.status, 201);
     const shown = await handleTadRequest(
       request("GET", "http://localhost/api/tad?op=results&version=tad-14.3.13"),
       store,
     );
-    const shownBody = (await shown.json()) as {
-      criteria: { average: number | null; count: number }[];
+    const body = (await shown.json()) as {
+      voteCount: number;
+      criteria: { average: number | null; stdev: number | null; count: number }[];
       unsupervised: { hidden: boolean; jaPercent: number | null };
     };
-    assert.equal(shownBody.criteria[0]?.count, 3);
-    assert.equal(shownBody.criteria[0]?.average, 7.3);
-    assert.equal(shownBody.unsupervised.hidden, false);
-    assert.equal(shownBody.unsupervised.jaPercent, 0);
+    assert.equal(body.voteCount, 1);
+    assert.equal(body.criteria[0]?.count, 1);
+    assert.equal(body.criteria[0]?.average, 6);
+    assert.equal(body.criteria[0]?.stdev, null);
+    assert.equal(body.unsupervised.hidden, false);
+    assert.equal(body.unsupervised.jaPercent, 0);
   });
 
   it("returns newest comments as plain text and paginates", async () => {

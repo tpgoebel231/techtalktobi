@@ -79,7 +79,7 @@ export const LIMITS = {
   commentChars: 500,
   bodyBytes: 32_000,
   commentsPage: 10,
-  minVotesForAverage: 3,
+  minVotesForAverage: 1,
   deviceIdMin: 16,
   deviceIdMax: 80,
 } as const;
