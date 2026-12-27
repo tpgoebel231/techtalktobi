@@ -44,10 +44,13 @@ export function notifyVote(vote: StoredVote, change: "new" | "update"): void {
   const url = process.env.TAD_NOTIFY_URL?.trim() ?? "";
   if (!url) return;
   const body = JSON.stringify(voteNotice(vote, change));
-  const headers: Record<string, string> = { "content-type": "application/json" };
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    "x-tad-event": change === "update" ? "vote.updated" : "vote.created",
+  };
   const secret = process.env.TAD_NOTIFY_SECRET?.trim() ?? "";
   if (secret) {
-    headers["x-tad-signature"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+    headers["x-hub-signature-256"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
   }
   void fetch(url, { method: "POST", headers, body }).catch(() => {
     console.error("[tad] notify failed");
