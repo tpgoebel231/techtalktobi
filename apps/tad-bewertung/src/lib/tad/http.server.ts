@@ -25,7 +25,7 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
-import { notifyVote } from "./notify.server.ts";
+import { notifyCheck, notifyVote } from "./notify.server.ts";
 import { reviewSubmission } from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
@@ -156,6 +156,9 @@ export async function handleTadRequest(
         if (!parsed.ok) return fail(request, 400, parsed.message);
         return json(request, 200, await store.results(parsed.value));
       }
+      if (op === "notifycheck") {
+        return json(request, 200, notifyCheck());
+      }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
         if (!parsed.ok) return fail(request, 400, parsed.message);
@@ -178,7 +181,7 @@ export async function handleTadRequest(
       const review = reviewSubmission(parsed.value.ratings, prior, parsed.value.deviceId);
       if (!review.ok) return fail(request, 400, review.message);
       const result = await store.upsertVote(parsed.value);
-      notifyVote(result.vote, result.updated ? "update" : "new");
+      await notifyVote(result.vote, result.updated ? "update" : "new");
       return json(request, result.updated ? 200 : 201, { ok: true, updated: result.updated });
     }
 

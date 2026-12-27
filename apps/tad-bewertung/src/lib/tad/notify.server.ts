@@ -1,7 +1,9 @@
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { CRITERIA } from "./catalog.ts";
 import { isDemoDevice } from "./outlier.ts";
 import type { StoredVote } from "./store.server.ts";
+
+const NOTIFY_TIMEOUT_MS = 5000;
 
 export type VoteNotice = {
   voteId: string;
@@ -38,21 +40,75 @@ export function voteNotice(vote: StoredVote, change: "new" | "update"): VoteNoti
   };
 }
 
-/** Fire and forget. A missing URL, a demo vote, or a failed POST never affects the saved vote. */
-export function notifyVote(vote: StoredVote, change: "new" | "update"): void {
-  if (isDemoDevice(vote.deviceId)) return;
-  const url = process.env.TAD_NOTIFY_URL?.trim() ?? "";
-  if (!url) return;
+function notifyUrl(): string {
+  return process.env.TAD_NOTIFY_URL?.trim() ?? "";
+}
+
+function notifySecret(): string {
+  return process.env.TAD_NOTIFY_SECRET?.trim() ?? "";
+}
+
+/** Temporary diagnostic. Never returns the secret or the full webhook URL. */
+export function notifyCheck(): {
+  urlSet: boolean;
+  secretSet: boolean;
+  urlHost: string;
+  secretSha256First12: string;
+} {
+  const url = notifyUrl();
+  const secret = notifySecret();
+  let urlHost = "";
+  if (url) {
+    try {
+      urlHost = new URL(url).host;
+    } catch {
+      urlHost = "";
+    }
+  }
+  return {
+    urlSet: url !== "",
+    secretSet: secret !== "",
+    urlHost,
+    secretSha256First12: secret ? createHash("sha256").update(secret).digest("hex").slice(0, 12) : "",
+  };
+}
+
+/**
+ * Await the webhook with a short timeout so a serverless host cannot freeze
+ * the request before the POST finishes. A missing URL, a demo vote, or a
+ * failed POST never affects the saved vote.
+ */
+export async function notifyVote(vote: StoredVote, change: "new" | "update"): Promise<void> {
+  if (isDemoDevice(vote.deviceId)) {
+    console.info("[tad] notify skipped demo");
+    return;
+  }
+  const url = notifyUrl();
+  if (!url) {
+    console.info("[tad] notify skipped no-url");
+    return;
+  }
   const body = JSON.stringify(voteNotice(vote, change));
   const headers: Record<string, string> = {
     "content-type": "application/json",
     "x-tad-event": change === "update" ? "vote.updated" : "vote.created",
   };
-  const secret = process.env.TAD_NOTIFY_SECRET?.trim() ?? "";
+  const secret = notifySecret();
   if (secret) {
     headers["x-hub-signature-256"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
+  } else {
+    console.info("[tad] notify unsigned");
   }
-  void fetch(url, { method: "POST", headers, body }).catch(() => {
-    console.error("[tad] notify failed");
-  });
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers,
+      body,
+      signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+    });
+    console.info("[tad] notify status", response.status);
+  } catch (error) {
+    const reason = error instanceof Error && error.name === "TimeoutError" ? "timeout" : "error";
+    console.error("[tad] notify failed", reason);
+  }
 }

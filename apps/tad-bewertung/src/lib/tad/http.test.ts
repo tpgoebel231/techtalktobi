@@ -75,6 +75,34 @@ describe("TAD API", () => {
     assert.equal(CRITERIA.length, 37);
   });
 
+  it("returns notify diagnostics without the secret", async () => {
+    const previousUrl = process.env.TAD_NOTIFY_URL;
+    const previousSecret = process.env.TAD_NOTIFY_SECRET;
+    process.env.TAD_NOTIFY_URL = "https://hooks.example.test/path";
+    process.env.TAD_NOTIFY_SECRET = "diagnostic-secret";
+    try {
+      const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
+      assert.equal(response.status, 200);
+      const body = (await response.json()) as {
+        urlSet: boolean;
+        secretSet: boolean;
+        urlHost: string;
+        secretSha256First12: string;
+      };
+      assert.equal(body.urlSet, true);
+      assert.equal(body.secretSet, true);
+      assert.equal(body.urlHost, "hooks.example.test");
+      assert.equal(body.secretSha256First12.length, 12);
+      assert.equal(JSON.stringify(body).includes("diagnostic-secret"), false);
+      assert.equal(JSON.stringify(body).includes("/path"), false);
+    } finally {
+      if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
+      else process.env.TAD_NOTIFY_URL = previousUrl;
+      if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
+      else process.env.TAD_NOTIFY_SECRET = previousSecret;
+    }
+  });
+
   it("rejects a foreign origin", async () => {
     const response = await handleTadRequest(
       request("GET", "http://localhost/api/tad?op=config", undefined, { origin: "https://evil.example" }),

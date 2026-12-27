@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { describe, it } from "node:test";
-import { notifyVote } from "./notify.server.ts";
+import { notifyCheck, notifyVote } from "./notify.server.ts";
 import type { StoredVote } from "./store.server.ts";
 
 const vote: StoredVote = {
@@ -30,14 +30,19 @@ describe("TAD notify hook", () => {
       return new Response(null, { status: 204 });
     }) as typeof fetch;
     try {
-      notifyVote(vote, "new");
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await notifyVote(vote, "new");
       assert.equal(calls.length, 1);
       assert.equal(calls[0]?.headers.get("content-type"), "application/json");
       assert.equal(calls[0]?.headers.get("x-tad-event"), "vote.created");
       const expected = createHmac("sha256", "test-secret").update(calls[0]!.body).digest("hex");
       assert.equal(calls[0]?.headers.get("x-hub-signature-256"), `sha256=${expected}`);
       assert.equal(calls[0]?.headers.get("x-tad-signature"), null);
+      const check = notifyCheck();
+      assert.equal(check.urlSet, true);
+      assert.equal(check.secretSet, true);
+      assert.equal(check.urlHost, "example.test");
+      assert.equal(check.secretSha256First12, createHash("sha256").update("test-secret").digest("hex").slice(0, 12));
+      assert.equal(JSON.stringify(check).includes("test-secret"), false);
     } finally {
       globalThis.fetch = original;
       if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
