@@ -78,21 +78,29 @@ describe("TAD API", () => {
   it("returns notify diagnostics without the secret", async () => {
     const previousUrl = process.env.TAD_NOTIFY_URL;
     const previousSecret = process.env.TAD_NOTIFY_SECRET;
+    const previousKey = process.env.TAD_NOTIFY_KEY;
     process.env.TAD_NOTIFY_URL = "https://hooks.example.test/path";
     process.env.TAD_NOTIFY_SECRET = "diagnostic-secret";
+    delete process.env.TAD_NOTIFY_KEY;
     try {
       const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
       assert.equal(response.status, 200);
       const body = (await response.json()) as {
         urlSet: boolean;
         secretSet: boolean;
+        keySet: boolean;
         urlHost: string;
         secretSha256First12: string;
+        keySha256First12: string;
+        signingWith: string;
       };
       assert.equal(body.urlSet, true);
       assert.equal(body.secretSet, true);
+      assert.equal(body.keySet, false);
       assert.equal(body.urlHost, "hooks.example.test");
       assert.equal(body.secretSha256First12.length, 12);
+      assert.equal(body.keySha256First12, "");
+      assert.equal(body.signingWith, "TAD_NOTIFY_SECRET");
       assert.equal(JSON.stringify(body).includes("diagnostic-secret"), false);
       assert.equal(JSON.stringify(body).includes("/path"), false);
     } finally {
@@ -100,6 +108,8 @@ describe("TAD API", () => {
       else process.env.TAD_NOTIFY_URL = previousUrl;
       if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
       else process.env.TAD_NOTIFY_SECRET = previousSecret;
+      if (previousKey === undefined) delete process.env.TAD_NOTIFY_KEY;
+      else process.env.TAD_NOTIFY_KEY = previousKey;
     }
   });
 

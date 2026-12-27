@@ -48,15 +48,33 @@ function notifySecret(): string {
   return process.env.TAD_NOTIFY_SECRET?.trim() ?? "";
 }
 
+function notifyKey(): string {
+  return process.env.TAD_NOTIFY_KEY?.trim() ?? "";
+}
+
+function signingSecret(): { name: "TAD_NOTIFY_KEY" | "TAD_NOTIFY_SECRET"; value: string } {
+  const key = notifyKey();
+  if (key) return { name: "TAD_NOTIFY_KEY", value: key };
+  return { name: "TAD_NOTIFY_SECRET", value: notifySecret() };
+}
+
+function sha256First12(value: string): string {
+  return value ? createHash("sha256").update(value).digest("hex").slice(0, 12) : "";
+}
+
 /** Temporary diagnostic. Never returns the secret or the full webhook URL. */
 export function notifyCheck(): {
   urlSet: boolean;
   secretSet: boolean;
+  keySet: boolean;
   urlHost: string;
   secretSha256First12: string;
+  keySha256First12: string;
+  signingWith: "TAD_NOTIFY_KEY" | "TAD_NOTIFY_SECRET";
 } {
   const url = notifyUrl();
   const secret = notifySecret();
+  const key = notifyKey();
   let urlHost = "";
   if (url) {
     try {
@@ -68,8 +86,11 @@ export function notifyCheck(): {
   return {
     urlSet: url !== "",
     secretSet: secret !== "",
+    keySet: key !== "",
     urlHost,
-    secretSha256First12: secret ? createHash("sha256").update(secret).digest("hex").slice(0, 12) : "",
+    secretSha256First12: sha256First12(secret),
+    keySha256First12: sha256First12(key),
+    signingWith: signingSecret().name,
   };
 }
 
@@ -93,7 +114,7 @@ export async function notifyVote(vote: StoredVote, change: "new" | "update"): Pr
     "content-type": "application/json",
     "x-tad-event": change === "update" ? "vote.updated" : "vote.created",
   };
-  const secret = notifySecret();
+  const secret = signingSecret().value;
   if (secret) {
     headers["x-hub-signature-256"] = `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`;
   } else {
