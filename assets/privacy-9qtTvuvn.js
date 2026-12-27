@@ -1,0 +1,1 @@
+import{t as e}from"./privacy-B25WVtHf.js";var t=e;export{t as component};
