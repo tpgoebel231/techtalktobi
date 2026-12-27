@@ -68,7 +68,7 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   assert.match(landing, /Zur Diskussion mit der Community/);
   assert.match(landing, /https:\/\/discord\.gg\/BXxCesG2d/);
   assert.match(landing, /rel="noopener noreferrer"/);
-  assert.match(landing, /Stufe 2/);
+  assert.doesNotMatch(landing, /Fahrerassistenzsystem der Stufe 2/);
   const form = source("src/components/tad-wiki-form.tsx");
   const results = source("src/components/tad-wiki-results.tsx");
   assert.match(form, /zu selten getestet/);

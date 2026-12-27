@@ -11,7 +11,7 @@ export const Route = createFileRoute("/tad-wiki")({
       {
         name: "description",
         content:
-          "Nutzer und Nutzerinnen von Tesla TAD bewerten subjektiv die Reife des Systems in diversen Fahr- und Verkehrssituationen. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+          "Nutzer und Nutzerinnen von Tesla TAD bewerten subjektiv die Reife des Systems in diversen Fahr- und Verkehrssituationen.",
       },
     ],
   }),

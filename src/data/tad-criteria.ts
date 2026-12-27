@@ -11,21 +11,21 @@ export const TAD_CRITERIA: TadCriterion[] = [
     "id": "c5",
     "row": 5,
     "group": "Standardsituationen",
-    "text": "Fahren mit angemessener Geschwindigkeit (mit Berücksichtigung von Schildern, Straßenverhältnisse, Verkehr)",
+    "text": "Sicheres Fahren mit angemessener Geschwindigkeit (unter Berücksichtigung von Schildern, Straßenverhältnissen und Verkehr)",
     "rare": false
   },
   {
     "id": "c6",
     "row": 6,
     "group": "Standardsituationen",
-    "text": "Geschmeidige und sichere Spurwechsel im moderaten Verkehr",
+    "text": "Geschmeidiges und sicheres Wechseln der Spur im moderaten Verkehr",
     "rare": false
   },
   {
     "id": "c7",
     "row": 7,
     "group": "Standardsituationen",
-    "text": "Geschmeidige und sichere Spurwechsel im dichten Verkehr (Stoßstange an Stoßstange)",
+    "text": "Geschmeidiges und sicheres Wechseln der Spur im dichten Verkehr (Stoßstange an Stoßstange)",
     "rare": false
   },
   {
@@ -74,7 +74,7 @@ export const TAD_CRITERIA: TadCriterion[] = [
     "id": "c14",
     "row": 14,
     "group": "Standardsituationen",
-    "text": "Geschmeidige und sichere Reaktion auf verlangsamten Verkehr voraus",
+    "text": "Geschmeidiges und sicheres Reagieren auf verlangsamten Verkehr voraus",
     "rare": false
   },
   {
@@ -130,14 +130,14 @@ export const TAD_CRITERIA: TadCriterion[] = [
     "id": "c22",
     "row": 22,
     "group": "Standardsituationen",
-    "text": "Automatisches Losfahren nach Aktivierung",
+    "text": "Zuverlässiges automatisches Losfahren nach Aktivierung",
     "rare": false
   },
   {
     "id": "c23",
     "row": 23,
     "group": "Standardsituationen",
-    "text": "Automatisches Parken am Ende einer Fahrt",
+    "text": "Zuverlässiges automatisches Parken am Ende einer Fahrt",
     "rare": false
   },
   {
@@ -186,14 +186,14 @@ export const TAD_CRITERIA: TadCriterion[] = [
     "id": "c30",
     "row": 30,
     "group": "Ausnahmesituationen",
-    "text": "Geschmeidige und sichere Reaktion auf blockierte Spuren voraus (Stadtverkehr)",
+    "text": "Geschmeidiges und sicheres Reagieren auf blockierte Spuren voraus (Stadtverkehr)",
     "rare": false
   },
   {
     "id": "c31",
     "row": 31,
     "group": "Ausnahmesituationen",
-    "text": "Geschmeidige und sichere Reaktion auf blockierte Spuren voraus (Autobahn)",
+    "text": "Geschmeidiges und sicheres Reagieren auf blockierte Spuren voraus (Autobahn)",
     "rare": false
   },
   {
@@ -214,7 +214,7 @@ export const TAD_CRITERIA: TadCriterion[] = [
     "id": "c34",
     "row": 34,
     "group": "Ausnahmesituationen",
-    "text": "Rückwärtsfahren für Korrekturen o.ä.",
+    "text": "Geschmeidiges und sicheres Rückwärtsfahren für Korrekturen o.ä.",
     "rare": false
   },
   {
@@ -228,14 +228,14 @@ export const TAD_CRITERIA: TadCriterion[] = [
     "id": "c36",
     "row": 36,
     "group": "Ausnahmesituationen",
-    "text": "Verkehrsregelung durch Polizisten/Handzeichen",
+    "text": "Korrektes Verhalten bei Verkehrsregelung durch Polizisten/Handzeichen",
     "rare": true
   },
   {
     "id": "c37",
     "row": 37,
     "group": "Ausnahmesituationen",
-    "text": "Warten auf / rechtzeitiges Abstandhalten für ein rückwärts einparkendes Fahrzeugs voraus",
+    "text": "Geschmeidiges und sicheres Warten auf ein rückwärts einparkendes Fahrzeug voraus, mit rechtzeitigem Abstand",
     "rare": false
   },
   {

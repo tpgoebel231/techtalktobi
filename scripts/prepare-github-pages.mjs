@@ -109,17 +109,17 @@ export const TAD_WIKI_PAGES = {
   "/tad-wiki": {
     title: "TAD WIKI · TechTalkTobi",
     description:
-      "Nutzer und Nutzerinnen von Tesla TAD bewerten subjektiv die Reife des Systems in diversen Fahr- und Verkehrssituationen. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+      "Nutzer und Nutzerinnen von Tesla TAD bewerten subjektiv die Reife des Systems in diversen Fahr- und Verkehrssituationen.",
   },
   "/tad-wiki/bewerten": {
     title: "TAD WIKI bewerten · TechTalkTobi",
     description:
-      "Subjektive Bewertung von Tesla Assisted Driving. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+      "Subjektive Bewertung von Tesla Assisted Driving.",
   },
   "/tad-wiki/bewertungen": {
     title: "TAD WIKI Bewertungen · TechTalkTobi",
     description:
-      "Mittelwerte der eingereichten TAD Bewertungen pro Land und Version. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+      "Mittelwerte der eingereichten TAD Bewertungen pro Land und Version.",
   },
 };
 

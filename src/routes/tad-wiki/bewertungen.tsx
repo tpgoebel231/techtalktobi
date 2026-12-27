@@ -11,7 +11,7 @@ export const Route = createFileRoute("/tad-wiki/bewertungen")({
       {
         name: "description",
         content:
-          "Mittelwerte der eingereichten TAD Bewertungen pro Land und Version. TAD ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+          "Mittelwerte der eingereichten TAD Bewertungen pro Land und Version.",
       },
     ],
   }),
