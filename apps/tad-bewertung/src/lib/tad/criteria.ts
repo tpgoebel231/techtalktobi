@@ -221,14 +221,14 @@ export const CRITERIA: Criterion[] = [
     "id": "c35",
     "row": 35,
     "group": "Ausnahmesituationen",
-    "text": "Korrektes Verhalten bei Einsatzfahrzeugen*",
+    "text": "Korrektes Verhalten bei Einsatzfahrzeugen",
     "rare": true
   },
   {
     "id": "c36",
     "row": 36,
     "group": "Ausnahmesituationen",
-    "text": "Verkehrsregelung durch Polizisten/Handzeichen*",
+    "text": "Verkehrsregelung durch Polizisten/Handzeichen",
     "rare": true
   },
   {

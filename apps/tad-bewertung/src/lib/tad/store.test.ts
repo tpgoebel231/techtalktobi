@@ -30,7 +30,6 @@ describe("postgres TAD store", () => {
       region: "Zürich",
       road: "stadt",
       unsupervised: "nein",
-      drivesSelf: true,
       ratings,
     });
     assert.equal(first.updated, false);
@@ -41,7 +40,6 @@ describe("postgres TAD store", () => {
       region: "Bern",
       road: "land",
       unsupervised: "ja",
-      drivesSelf: true,
       ratings,
     });
     assert.equal(second.updated, true);
@@ -52,8 +50,14 @@ describe("postgres TAD store", () => {
       road: "land",
     });
     assert.equal(results.voteCount, 1);
-    const count = await db.query<{ n: number }>("select count(*)::int as n from tad_votes");
+    const count = await db.query<{ n: number }>(
+      "select count(*)::int as n from tad_votes where device_id = 'device_aaaaaaaaaaaa'",
+    );
     assert.equal(count.rows[0]?.n, 1);
+    const demo = await db.query<{ n: number }>(
+      "select count(*)::int as n from tad_votes where device_id in ('demo-1', 'demo-2', 'demo-3')",
+    );
+    assert.equal(demo.rows[0]?.n, 3);
   });
 
   it("lists comments publicly and drops the report table", async () => {
@@ -78,7 +82,6 @@ describe("postgres TAD store", () => {
       region: "Bayern",
       road: "autobahn",
       unsupervised: "nein",
-      drivesSelf: true,
       ratings,
     });
     const page = await store.comments(
@@ -86,7 +89,6 @@ describe("postgres TAD store", () => {
       "c5",
       0,
     );
-    assert.equal(page.items.length, 1);
-    assert.equal(page.items[0]?.comment, "Bitte prüfen.");
+    assert.equal(page.items.some((item) => item.comment === "Bitte prüfen."), true);
   });
 });

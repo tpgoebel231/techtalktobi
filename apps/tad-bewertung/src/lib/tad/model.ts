@@ -21,7 +21,6 @@ export type VoteInput = {
   region: string;
   road: RoadId;
   unsupervised: "ja" | "nein";
-  drivesSelf: true;
   ratings: Record<string, RatingValue>;
 };
 
@@ -68,24 +67,20 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
   const unsupervised = body.unsupervised === "ja" || body.unsupervised === "nein" ? body.unsupervised : null;
   if (!unsupervised) return { ok: false, message: "Bitte die Frage READY FOR UNSUPERVISED? mit Ja oder Nein beantworten." };
 
-  if (body.drivesSelf !== true) {
-    return { ok: false, message: "Bitte bestätigen: Ich fahre diese Version selbst." };
-  }
-
   const ratingsRaw = asRecord(body.ratings);
   if (!ratingsRaw) return { ok: false, message: "Bewertungen fehlen." };
 
   const ratings: Record<string, RatingValue> = {};
   for (const id of CRITERION_IDS) {
     const entry = asRecord(ratingsRaw[id]);
-    if (!entry) return { ok: false, message: "Bitte jedes Kriterium bewerten oder als nicht getestet markieren." };
+    if (!entry) return { ok: false, message: "Bitte jedes Kriterium bewerten oder als zu selten getestet markieren." };
     let score: number | null = null;
     if (entry.score === null || entry.score === "skip") {
       score = null;
     } else if (typeof entry.score === "number" && Number.isInteger(entry.score) && entry.score >= 0 && entry.score <= 10) {
       score = entry.score;
     } else {
-      return { ok: false, message: "Bewertungen müssen ganze Zahlen von 0 bis 10 sein, oder nicht getestet." };
+      return { ok: false, message: "Bewertungen müssen ganze Zahlen von 0 bis 10 sein, oder zu selten getestet." };
     }
     const comment = cleanComment(entry.comment);
     if (!comment.ok) return comment;
@@ -98,7 +93,7 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
 
   return {
     ok: true,
-    value: { deviceId, versionId, country, region, road, unsupervised, drivesSelf: true, ratings },
+    value: { deviceId, versionId, country, region, road, unsupervised, ratings },
   };
 }
 

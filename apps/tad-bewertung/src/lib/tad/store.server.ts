@@ -18,6 +18,7 @@ export type CriterionStat = {
   id: string;
   count: number;
   average: number | null;
+  stdev: number | null;
 };
 
 export type ResultsPayload = {
@@ -43,7 +44,8 @@ export type CommentItem = {
 
 export interface TadStore {
   listVersions(): Promise<TadVersion[]>;
-  upsertVote(vote: VoteInput): Promise<{ updated: boolean }>;
+  upsertVote(vote: VoteInput): Promise<{ updated: boolean; vote: StoredVote }>;
+  votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
   comments(
     filters: ResultFilters,
@@ -117,8 +119,14 @@ function summarize(votes: StoredVote[]): ResultsPayload {
       .filter((score): score is number => typeof score === "number");
     const count = scores.length;
     const hidden = count < LIMITS.minVotesForAverage;
-    const average = hidden ? null : Math.round((scores.reduce((a, b) => a + b, 0) / count) * 10) / 10;
-    return { id, count, average };
+    const mean = count === 0 ? null : scores.reduce((a, b) => a + b, 0) / count;
+    const average = hidden || mean == null ? null : Math.round(mean * 10) / 10;
+    let stdev: number | null = null;
+    if (!hidden && mean != null && count >= 2) {
+      const variance = scores.reduce((sum, score) => sum + (score - mean) ** 2, 0) / (count - 1);
+      stdev = Math.round(Math.sqrt(variance) * 10) / 10;
+    }
+    return { id, count, average, stdev };
   });
   return {
     voteCount,
@@ -172,13 +180,17 @@ export function createMemoryTadStore(
       const key = keyOf(vote.deviceId, vote.versionId);
       const existing = votes.get(key);
       const now = new Date().toISOString();
-      votes.set(key, {
+      const stored = {
         ...vote,
         id: existing?.id ?? newId(),
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
-      });
-      return { updated: Boolean(existing) };
+      };
+      votes.set(key, stored);
+      return { updated: Boolean(existing), vote: stored };
+    },
+    async votesForCountry(versionId, country) {
+      return [...votes.values()].filter((vote) => vote.versionId === versionId && vote.country === country);
     },
     async results(filters) {
       return summarize(matching(filters));
@@ -214,7 +226,6 @@ function rowToVote(row: VoteRow): StoredVote {
     region: row.region,
     road: row.road as StoredVote["road"],
     unsupervised: row.unsupervised as StoredVote["unsupervised"],
-    drivesSelf: true,
     ratings: asJson<Record<string, RatingValue>>(row.ratings),
     createdAt: iso(row.created_at),
     updatedAt: iso(row.updated_at),
@@ -243,8 +254,9 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       }));
     },
     async upsertVote(vote) {
-      const existing = await query<{ id: string }>(
-        `select id from tad_votes where device_id = $1 and version_id = $2`,
+      const existing = await query<VoteRow>(
+        `select id, device_id, version_id, country, region, road, unsupervised, ratings, created_at, updated_at
+         from tad_votes where device_id = $1 and version_id = $2`,
         [vote.deviceId, vote.versionId],
       );
       const now = new Date().toISOString();
@@ -264,14 +276,19 @@ export function createSqlTadStore(query: QueryFn): TadStore {
             now,
           ],
         );
-        return { updated: true };
+        const previous = rowToVote(existing[0]);
+        return {
+          updated: true,
+          vote: { ...vote, id: previous.id, createdAt: previous.createdAt, updatedAt: now },
+        };
       }
+      const id = newId();
       await query(
         `insert into tad_votes
            (id, device_id, version_id, country, region, road, unsupervised, ratings, created_at, updated_at)
          values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::timestamptz, $10::timestamptz)`,
         [
-          newId(),
+          id,
           vote.deviceId,
           vote.versionId,
           vote.country,
@@ -283,7 +300,10 @@ export function createSqlTadStore(query: QueryFn): TadStore {
           now,
         ],
       );
-      return { updated: false };
+      return { updated: false, vote: { ...vote, id, createdAt: now, updatedAt: now } };
+    },
+    async votesForCountry(versionId, country) {
+      return loadVotes({ versionId, country, region: null, road: null });
     },
     async results(filters) {
       return summarize(await loadVotes(filters));
