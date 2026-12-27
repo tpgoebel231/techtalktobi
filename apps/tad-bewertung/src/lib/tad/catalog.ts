@@ -100,6 +100,9 @@ export function versionLabel(versionId: string, country: CountryId | null | unde
 export const ALLOWED_ORIGINS = [
   "https://techtalktobi.com",
   "https://www.techtalktobi.com",
+  "https://tadtracker.org",
+  "https://www.tadtracker.org",
+  "https://tpgoebel231.github.io",
   "http://localhost:8080",
   "http://127.0.0.1:8080",
   "http://localhost:8090",

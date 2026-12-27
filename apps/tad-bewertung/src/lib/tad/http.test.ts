@@ -87,6 +87,23 @@ describe("TAD API", () => {
     assert.equal(posted.status, 400);
   });
 
+  it("allows the TAD Tracker origins", async () => {
+    for (const origin of ["https://tadtracker.org", "https://www.tadtracker.org", "https://tpgoebel231.github.io"]) {
+      const preflight = await handleTadRequest(
+        request("OPTIONS", "http://localhost/api/tad", undefined, { origin }),
+        store,
+      );
+      assert.equal(preflight.status, 204);
+      assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
+      const config = await handleTadRequest(
+        request("GET", "http://localhost/api/tad?op=config", undefined, { origin }),
+        store,
+      );
+      assert.equal(config.status, 200);
+      assert.equal(config.headers.get("access-control-allow-origin"), origin);
+    }
+  });
+
   it("rejects a foreign origin", async () => {
     const response = await handleTadRequest(
       request("GET", "http://localhost/api/tad?op=config", undefined, { origin: "https://evil.example" }),
