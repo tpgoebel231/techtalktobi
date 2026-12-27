@@ -1,1 +1,0 @@
-import{t as e}from"./privacy-CVaxs_TW.js";var t=e;export{t as component};

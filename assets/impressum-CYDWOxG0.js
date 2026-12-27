@@ -1,1 +1,0 @@
-import{t as e}from"./impressum-dY_f6us7.js";var t=e;export{t as component};

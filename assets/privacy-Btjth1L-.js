@@ -1,1 +1,0 @@
-import{t as e}from"./privacy-DxDgcEpd.js";var t=e;export{t as component};

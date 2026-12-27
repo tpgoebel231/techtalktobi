@@ -1,1 +1,0 @@
-import{t as e}from"./privacy-BiI9NJ_i.js";var t=e;export{t as component};

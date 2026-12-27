@@ -1,1 +1,0 @@
-import{t as e}from"./impressum-D_cS925w.js";var t=e;export{t as component};

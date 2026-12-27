@@ -1,1 +1,0 @@
-import{t as e}from"./impressum-BotZEgY4.js";var t=e;export{t as component};
