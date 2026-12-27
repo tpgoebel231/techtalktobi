@@ -22,5 +22,13 @@ describe("TAD catalog", () => {
       TAD_CRITERIA.find((item) => item.id === "c20")?.text,
       "Korrektes Verhalten bei gelb blinkenden oder ausgefallenen Ampeln",
     );
+    assert.equal(
+      TAD_CRITERIA.find((item) => item.id === "c39")?.text,
+      "Fahrten ohne Betätigung des Fahrpedals",
+    );
+    assert.equal(
+      TAD_CRITERIA.some((item) => /Gaspedal/.test(item.text)),
+      false,
+    );
   });
 });
