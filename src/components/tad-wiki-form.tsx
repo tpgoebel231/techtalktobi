@@ -246,7 +246,7 @@ export function TadWikiForm() {
               deutlich besser als ein Mensch.
             </p>
             <p className="mt-2 text-sm text-muted">
-              Was du zu selten erlebt hast, markierst du als zu selten getestet.
+              Was du zu selten erlebt hast, markierst du als "zu selten getestet".
             </p>
           </div>
           {TAD_GROUPS.map((group) => (

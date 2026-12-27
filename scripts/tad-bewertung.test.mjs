@@ -77,7 +77,7 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   assert.match(form, /Überwiegend fahre ich/);
   assert.match(form, /Skala 0 bis 10\. 0 = vollständig unfähig, 8 = so gut wie ein Mensch, 9 = etwas besser als ein Mensch, 10 =/);
   assert.match(form, /deutlich besser als ein Mensch\./);
-  assert.match(form, /Was du zu selten erlebt hast, markierst du als zu selten getestet\./);
+  assert.match(form, /Was du zu selten erlebt hast, markierst du als "zu selten getestet"\./);
   assert.doesNotMatch(form, /sehr schwach/);
   assert.match(form, /border-t border-border pt-8/);
   assert.match(form, /text-2xl font-bold text-fg">\{group\}/);
@@ -101,4 +101,9 @@ test("TAD WIKI landing, form, and results keep the approved copy", async () => {
   assert.doesNotMatch(criteriaSrc, /Einsatzfahrzeugen\*/);
   assert.doesNotMatch(criteriaSrc, /Handzeichen\*/);
   assert.equal([...criteriaSrc.matchAll(/"id": "c/g)].length, 37);
+  assert.match(criteriaSrc, /Fahrten ohne Betätigung des Fahrpedals/);
+  assert.doesNotMatch(criteriaSrc, /Gaspedal/);
+  const bewertungen = source("src/routes/tad-wiki/bewertungen.tsx");
+  assert.doesNotMatch(bewertungen, /drei Stimmen/);
+  assert.match(bewertungen, /Wie gut meistert TAD bereits diverse Fahr- und Verkehrssituationen\?/);
 });
