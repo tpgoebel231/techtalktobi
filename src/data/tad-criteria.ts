@@ -242,7 +242,7 @@ export const TAD_CRITERIA: TadCriterion[] = [
     "id": "c39",
     "row": 39,
     "group": "Gesamtwertungen",
-    "text": "Fahrten ohne Betätigung des Gaspedals",
+    "text": "Fahrten ohne Betätigung des Fahrpedals",
     "rare": false
   },
   {
