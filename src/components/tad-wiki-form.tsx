@@ -242,13 +242,17 @@ export function TadWikiForm() {
           <div>
             <h2 className="font-display text-2xl text-fg">Kriterien bewerten</h2>
             <p className="mt-2 text-sm text-muted">
-              Skala 0 bis 10. 0 heißt sehr schwach, 10 heißt sehr gut. Was du zu selten erlebt hast,
-              markierst du als zu selten getestet.
+              Skala 0 bis 10. 0 = vollständig unfähig, 8 = so gut wie ein Mensch, 9 = etwas besser als ein Mensch, 10 =
+              deutlich besser als ein Mensch.
+            </p>
+            <p className="mt-2 text-sm text-muted">
+              Was du zu selten erlebt hast, markierst du als zu selten getestet.
             </p>
           </div>
           {TAD_GROUPS.map((group) => (
-            <div key={group} className="overflow-hidden rounded-xl bg-surface shadow-[var(--shadow-border)]">
-              <h3 className="border-b border-border px-5 py-4 font-display text-xl text-fg">{group}</h3>
+            <div key={group} className="border-t border-border pt-8">
+              <div className="overflow-hidden rounded-xl bg-surface shadow-[var(--shadow-border)]">
+              <h3 className="border-b border-border px-5 py-4 font-display text-2xl font-bold text-fg">{group}</h3>
               <ul className="divide-y divide-border">
                 {TAD_CRITERIA.filter((item) => item.group === group).map((item) => {
                   const value = ratings[item.id] ?? { score: null, comment: "" };
@@ -296,6 +300,7 @@ export function TadWikiForm() {
                   );
                 })}
               </ul>
+            </div>
             </div>
           ))}
           <div className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
