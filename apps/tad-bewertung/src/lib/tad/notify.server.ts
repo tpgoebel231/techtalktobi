@@ -44,15 +44,8 @@ export function voteNotice(vote: StoredVote, change: "new" | "update"): VoteNoti
   };
 }
 
-/** Current vote-notification webhook. The previous routine URL is replaced even if the bound secret still holds it. */
-const NOTIFY_URL = "https://api2.cursor.sh/automations/webhook/17112194-75ab-5ea8-8057-f1ba68ce6dd6";
-const PREVIOUS_NOTIFY_URL = "https://api2.cursor.sh/automations/webhook/3ae065d1-a52a-5225-aa25-eaa9bed95dde";
-
 function notifyUrl(): string {
-  const configured = process.env.TAD_NOTIFY_URL?.trim() ?? "";
-  if (!configured) return "";
-  if (configured === PREVIOUS_NOTIFY_URL) return NOTIFY_URL;
-  return configured;
+  return process.env.TAD_NOTIFY_URL?.trim() ?? "";
 }
 
 /** Exact stored secret bytes. Signing uses this value. */

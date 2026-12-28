@@ -60,10 +60,10 @@ describe("TAD notify hook", () => {
     }
   });
 
-  it("replaces the previous notification webhook URL", async () => {
+  it("posts to the configured notification URL", async () => {
     const previousUrl = process.env.TAD_NOTIFY_URL;
     const previousSecret = process.env.TAD_NOTIFY_SECRET;
-    process.env.TAD_NOTIFY_URL = "https://api2.cursor.sh/automations/webhook/3ae065d1-a52a-5225-aa25-eaa9bed95dde";
+    process.env.TAD_NOTIFY_URL = "https://example.test/configured-hook";
     process.env.TAD_NOTIFY_SECRET = "test-secret";
     const calls: string[] = [];
     const original = globalThis.fetch;
@@ -73,13 +73,32 @@ describe("TAD notify hook", () => {
     }) as typeof fetch;
     try {
       await notifyVote(vote, "new");
-      assert.deepEqual(calls, ["https://api2.cursor.sh/automations/webhook/17112194-75ab-5ea8-8057-f1ba68ce6dd6"]);
+      assert.deepEqual(calls, ["https://example.test/configured-hook"]);
     } finally {
       globalThis.fetch = original;
       if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
       else process.env.TAD_NOTIFY_URL = previousUrl;
       if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
       else process.env.TAD_NOTIFY_SECRET = previousSecret;
+    }
+  });
+
+  it("skips notifying when the notification URL is unset", async () => {
+    const previousUrl = process.env.TAD_NOTIFY_URL;
+    delete process.env.TAD_NOTIFY_URL;
+    const original = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    try {
+      await notifyVote(vote, "new");
+      assert.equal(calls, 0);
+    } finally {
+      globalThis.fetch = original;
+      if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
+      else process.env.TAD_NOTIFY_URL = previousUrl;
     }
   });
 
