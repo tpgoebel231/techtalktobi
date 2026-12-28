@@ -194,47 +194,12 @@ describe("postgres TAD store", () => {
     assert.equal(column.rows[0]?.general_comment, "Zweite Fassung.");
   });
 
-  it("backfills recovery hashes and stores one ciphertext export", async () => {
+  it("drops the temporary recovery-code export table", async () => {
     await applyMigrations(db);
-    const query = async (text: string, params: unknown[] = []) => {
-      const result = await db.query(text, params);
-      return result.rows as never;
-    };
-    const store = createSqlTadStore(query, async (fn) => {
-      await db.query("begin");
-      try {
-        const result = await fn(query);
-        await db.query("commit");
-        return result;
-      } catch (error) {
-        await db.query("rollback");
-        throw error;
-      }
-    });
-    const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
-    const saved = await store.upsertVote({
-      deviceId: "device_ffffffffffff",
-      versionId: "tad-14.3.13",
-      country: "DE",
-      region: "Bayern",
-      road: "autobahn",
-      unsupervised: "nein",
-      generalComment: "",
-      ratings,
-    });
-    assert.equal(saved.vote.recoveryHash, null);
-    const { exportRecoveryCodes } = await import("./codeexport.server.ts");
-    const first = await exportRecoveryCodes(store);
-    const second = await exportRecoveryCodes(store);
-    assert.equal(first.alg, "RSA-OAEP-256+AES-256-GCM");
-    assert.deepEqual(second, first);
-    assert.equal(JSON.stringify(first).includes("TAD-"), false);
-    const hashed = await db.query<{ recovery_hash: string | null }>(
-      "select recovery_hash from tad_votes where id = $1",
-      [saved.vote.id],
+    const tables = await db.query<{ table_name: string }>(
+      `select table_name from information_schema.tables
+       where table_name = 'tad_codeexport'`,
     );
-    assert.equal(hashed.rows[0]?.recovery_hash?.length, 64);
-    const stored = await db.query<{ n: number }>("select count(*)::int as n from tad_codeexport");
-    assert.equal(stored.rows[0]?.n, 1);
+    assert.equal(tables.rows.length, 0);
   });
 });
