@@ -13,6 +13,7 @@
 import {
   ALLOWED_ORIGINS,
   COUNTRIES,
+  CATALOG,
   CRITERIA,
   CRITERION_ID_SET,
   DEVICE_ID_RE,
@@ -144,6 +145,12 @@ export async function handleTadRequest(
           groups: GROUPS,
           countries: COUNTRIES,
           regions: REGIONS,
+          allCountries: CATALOG.map((country) => ({
+            id: country.id,
+            label: country.de,
+            name: { de: country.de, en: country.en },
+            approvedOn: country.approvedOn,
+          })),
           roads: ROADS,
           rareFootnote: RARE_FOOTNOTE,
           unsupervisedLabel: UNSUPERVISED_LABEL,

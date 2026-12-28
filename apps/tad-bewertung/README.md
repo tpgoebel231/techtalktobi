@@ -10,6 +10,13 @@ Comments are shown publicly.
 TAD is a supervised Level 2 driver-assistance system. The driver remains
 responsible.
 
+## Newly approved countries
+
+The catalog already lists every European country.
+To add a newly approved country, set `approvedOn` in `catalog.ts`.
+No database migration is required: `country` and `region` are plain text.
+Only countries with `approvedOn` are accepted for votes and listed in `op=config`.
+
 ## Local
 
 ```bash
