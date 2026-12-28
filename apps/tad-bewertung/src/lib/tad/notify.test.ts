@@ -18,7 +18,7 @@ const vote: StoredVote = {
 };
 
 describe("TAD notify hook", () => {
-  it("signs the raw body with X-Hub-Signature-256 and does not throw", async () => {
+  it("signs the timestamp and raw body with X-Tad-Signature", async () => {
     const previousUrl = process.env.TAD_NOTIFY_URL;
     const previousSecret = process.env.TAD_NOTIFY_SECRET;
     process.env.TAD_NOTIFY_URL = "https://example.test/hook";
@@ -30,14 +30,16 @@ describe("TAD notify hook", () => {
       return new Response(null, { status: 204 });
     }) as typeof fetch;
     try {
-      notifyVote(vote, "new");
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await notifyVote(vote, "new");
       assert.equal(calls.length, 1);
       assert.equal(calls[0]?.headers.get("content-type"), "application/json");
-      assert.equal(calls[0]?.headers.get("x-tad-event"), "vote.created");
-      const expected = createHmac("sha256", "test-secret").update(calls[0]!.body).digest("hex");
-      assert.equal(calls[0]?.headers.get("x-hub-signature-256"), `sha256=${expected}`);
-      assert.equal(calls[0]?.headers.get("x-tad-signature"), null);
+      assert.equal(calls[0]?.headers.get("x-tad-event"), "vote.saved");
+      assert.equal(calls[0]?.headers.get("x-hub-signature-256"), null);
+      const header = calls[0]?.headers.get("x-tad-signature") ?? "";
+      const match = /^t=(\d+),v1=([0-9a-f]+)$/.exec(header);
+      assert.ok(match);
+      const expected = createHmac("sha256", "test-secret").update(`${match[1]}.${calls[0]!.body}`).digest("hex");
+      assert.equal(match[2], expected);
     } finally {
       globalThis.fetch = original;
       if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;

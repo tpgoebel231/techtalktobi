@@ -37,7 +37,7 @@ function request(
     headers: {
       "content-type": "application/json",
       "x-forwarded-for": "203.0.113.10",
-      origin: "https://techtalktobi.com",
+      origin: "https://tadtracker.org",
       ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -55,7 +55,7 @@ describe("TAD API", () => {
   it("exposes versions and criteria without software build or author scores", async () => {
     const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=config"), store);
     assert.equal(response.status, 200);
-    assert.equal(response.headers.get("access-control-allow-origin"), "https://techtalktobi.com");
+    assert.equal(response.headers.get("access-control-allow-origin"), "https://tadtracker.org");
     const body = (await response.json()) as {
       versions: { id: string; labels: { DE: string; CH: string } }[];
       criteria: { text: string }[];
@@ -75,12 +75,95 @@ describe("TAD API", () => {
     assert.equal(CRITERIA.length, 37);
   });
 
+  it("does not serve the removed notify check", async () => {
+    const check = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
+    assert.equal(check.status, 404);
+  });
+
+  it("returns only RSA-OAEP ciphertext from the temporary key export", async () => {
+    const previous = process.env.TAD_NOTIFY_SECRET;
+    process.env.TAD_NOTIFY_SECRET = "export-test-secret";
+    try {
+      const exported = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
+      assert.equal(exported.status, 200);
+      const body = (await exported.json()) as { alg?: string; ciphertext?: string };
+      assert.equal(body.alg, "RSA-OAEP-256");
+      assert.equal(typeof body.ciphertext, "string");
+      assert.ok((body.ciphertext ?? "").length > 20);
+      assert.equal(JSON.stringify(body).includes("export-test-secret"), false);
+    } finally {
+      if (previous === undefined) delete process.env.TAD_NOTIFY_SECRET;
+      else process.env.TAD_NOTIFY_SECRET = previous;
+    }
+  });
+
+  it("allows the TAD Tracker origins", async () => {
+    for (const origin of ["https://tadtracker.org", "https://www.tadtracker.org", "https://tpgoebel231.github.io"]) {
+      const preflight = await handleTadRequest(
+        request("OPTIONS", "http://localhost/api/tad", undefined, { origin }),
+        store,
+      );
+      assert.equal(preflight.status, 204);
+      assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
+      const config = await handleTadRequest(
+        request("GET", "http://localhost/api/tad?op=config", undefined, { origin }),
+        store,
+      );
+      assert.equal(config.status, 200);
+      assert.equal(config.headers.get("access-control-allow-origin"), origin);
+    }
+  });
+
+  it("keeps the outlier check off unless TAD_OUTLIER_CHECK is on", async () => {
+    const previous = process.env.TAD_OUTLIER_CHECK;
+    delete process.env.TAD_OUTLIER_CHECK;
+    try {
+      for (let i = 0; i < 5; i++) {
+        const saved = await handleTadRequest(
+          request("POST", "http://localhost/api/tad", voteBody({ deviceId: `device_${String(i).padStart(12, "0")}`, ratings: ratings(8) }), {
+            "x-forwarded-for": `198.51.100.${40 + i}`,
+          }),
+          store,
+        );
+        assert.equal(saved.status, 201);
+      }
+      const deviant = Object.fromEntries(
+        CRITERION_IDS.map((id, index) => [id, { score: index < 6 ? 0 : 8, comment: "" }]),
+      );
+      const accepted = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_outlieroff01", ratings: deviant }), {
+          "x-forwarded-for": "198.51.100.50",
+        }),
+        store,
+      );
+      assert.equal(accepted.status, 201);
+
+      process.env.TAD_OUTLIER_CHECK = "1";
+      const rejected = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_outlieron001", ratings: deviant }), {
+          "x-forwarded-for": "198.51.100.51",
+        }),
+        store,
+      );
+      assert.equal(rejected.status, 400);
+    } finally {
+      if (previous === undefined) delete process.env.TAD_OUTLIER_CHECK;
+      else process.env.TAD_OUTLIER_CHECK = previous;
+    }
+  });
+
   it("rejects a foreign origin", async () => {
     const response = await handleTadRequest(
       request("GET", "http://localhost/api/tad?op=config", undefined, { origin: "https://evil.example" }),
       store,
     );
     assert.equal(response.status, 403);
+    const retired = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=config", undefined, { origin: "https://techtalktobi.com" }),
+      store,
+    );
+    assert.equal(retired.status, 403);
+    assert.equal(retired.headers.get("access-control-allow-origin"), null);
   });
 
   it("stores one vote per device and version, then updates it", async () => {
@@ -95,45 +178,29 @@ describe("TAD API", () => {
     assert.equal(payload.updated, true);
   });
 
-  it("hides averages below three votes and shows them afterwards", async () => {
-    for (const [i, device] of ["device_aaaaaaaaaaaa", "device_bbbbbbbbbbbb"].entries()) {
-      const response = await handleTadRequest(
-        request("POST", "http://localhost/api/tad", voteBody({ deviceId: device, ratings: ratings(6 + i) }), {
-          "x-forwarded-for": `203.0.113.${20 + i}`,
-        }),
-        store,
-      );
-      assert.equal(response.status, 201);
-    }
-    const hidden = await handleTadRequest(
-      request("GET", "http://localhost/api/tad?op=results&version=tad-14.3.13"),
-      store,
-    );
-    const hiddenBody = (await hidden.json()) as {
-      criteria: { id: string; average: number | null; count: number }[];
-      unsupervised: { hidden: boolean };
-    };
-    assert.equal(hiddenBody.criteria[0]?.average, null);
-    assert.equal(hiddenBody.unsupervised.hidden, true);
-
-    await handleTadRequest(
-      request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_cccccccccccc", ratings: ratings(9) }), {
-        "x-forwarded-for": "203.0.113.30",
+  it("shows averages from one vote and leaves spread empty", async () => {
+    const saved = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ ratings: ratings(6) }), {
+        "x-forwarded-for": "203.0.113.20",
       }),
       store,
     );
+    assert.equal(saved.status, 201);
     const shown = await handleTadRequest(
       request("GET", "http://localhost/api/tad?op=results&version=tad-14.3.13"),
       store,
     );
-    const shownBody = (await shown.json()) as {
-      criteria: { average: number | null; count: number }[];
+    const body = (await shown.json()) as {
+      voteCount: number;
+      criteria: { average: number | null; stdev: number | null; count: number }[];
       unsupervised: { hidden: boolean; jaPercent: number | null };
     };
-    assert.equal(shownBody.criteria[0]?.count, 3);
-    assert.equal(shownBody.criteria[0]?.average, 7.3);
-    assert.equal(shownBody.unsupervised.hidden, false);
-    assert.equal(shownBody.unsupervised.jaPercent, 0);
+    assert.equal(body.voteCount, 1);
+    assert.equal(body.criteria[0]?.count, 1);
+    assert.equal(body.criteria[0]?.average, 6);
+    assert.equal(body.criteria[0]?.stdev, null);
+    assert.equal(body.unsupervised.hidden, false);
+    assert.equal(body.unsupervised.jaPercent, 0);
   });
 
   it("returns newest comments as plain text and paginates", async () => {

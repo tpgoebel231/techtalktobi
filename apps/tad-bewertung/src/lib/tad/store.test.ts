@@ -57,7 +57,7 @@ describe("postgres TAD store", () => {
     const demo = await db.query<{ n: number }>(
       "select count(*)::int as n from tad_votes where device_id in ('demo-1', 'demo-2', 'demo-3')",
     );
-    assert.equal(demo.rows[0]?.n, 3);
+    assert.equal(demo.rows[0]?.n, 0);
   });
 
   it("lists comments publicly and drops the report table", async () => {
@@ -90,5 +90,61 @@ describe("postgres TAD store", () => {
       0,
     );
     assert.equal(page.items.some((item) => item.comment === "Bitte prüfen."), true);
+  });
+
+  it("deletes only the second end-to-end test vote", async () => {
+    await applyMigrations(db);
+    const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 6, comment: "" }]));
+    const store = createSqlTadStore(async (text, params = []) => {
+      const result = await db.query(text, params);
+      return result.rows as never;
+    });
+    await store.upsertVote({
+      deviceId: "test-stefan-e2e-0002",
+      versionId: "tad-14.3.13",
+      country: "DE",
+      region: "Nordrhein-Westfalen",
+      road: "stadt",
+      unsupervised: "nein",
+      ratings,
+    });
+    await db.query("delete from tad_votes where device_id = 'test-stefan-e2e-0002'");
+    const left = await db.query<{ n: number }>(
+      "select count(*)::int as n from tad_votes where device_id = 'test-stefan-e2e-0002'",
+    );
+    const demo = await db.query<{ n: number }>(
+      "select count(*)::int as n from tad_votes where device_id in ('demo-1', 'demo-2', 'demo-3')",
+    );
+    assert.equal(left.rows[0]?.n, 0);
+    assert.equal(demo.rows[0]?.n, 0);
+  });
+
+  it("shows a single score without a spread", async () => {
+    await applyMigrations(db);
+    const store = createSqlTadStore(async (text, params = []) => {
+      const result = await db.query(text, params);
+      return result.rows as never;
+    });
+    const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
+    await store.upsertVote({
+      deviceId: "device_dddddddddddd",
+      versionId: "tad-14.3.13",
+      country: "DE",
+      region: "Hessen",
+      road: "land",
+      unsupervised: "nein",
+      ratings,
+    });
+    const results = await store.results({
+      versionId: "tad-14.3.13",
+      country: "DE",
+      region: "Hessen",
+      road: "land",
+    });
+    assert.equal(results.voteCount, 1);
+    assert.equal(results.criteria[0]?.average, 8);
+    assert.equal(results.criteria[0]?.stdev, null);
+    assert.equal(Number.isNaN(results.criteria[0]?.stdev), false);
+    assert.equal(results.unsupervised.hidden, false);
   });
 });

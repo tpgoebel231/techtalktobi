@@ -6,7 +6,7 @@
  *   GET  /api/tad?op=comments&criterion=&version=&country=&region=&road=&offset=
  *   POST /api/tad   vote or update
  *
- * CORS: techtalktobi.com and www.techtalktobi.com, plus local dev origins.
+ * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
  * Raw IPs stay in memory for rate limits and are never written to the database.
  */
 
@@ -25,8 +25,8 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
-import { notifyVote } from "./notify.server.ts";
-import { reviewSubmission } from "./outlier.ts";
+import { keyExport, notifyVote } from "./notify.server.ts";
+import { allCriteriaSameScore, outlierCheckEnabled, reviewSubmission, SAME_SCORE_MESSAGE } from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
 type Hit = { at: number };
@@ -165,6 +165,11 @@ export async function handleTadRequest(
         const offset = Number.isInteger(offsetRaw) && offsetRaw >= 0 && offsetRaw <= 10_000 ? offsetRaw : 0;
         return json(request, 200, await store.comments(parsed.value, criterion, offset));
       }
+      if (op === "keyexport") {
+        const exported = keyExport();
+        if (!exported) return fail(request, 503, "Die Bewertung ist auf diesem Server noch nicht eingerichtet.");
+        return json(request, 200, exported);
+      }
       return fail(request, 404, "Unbekannte Abfrage.");
     }
 
@@ -174,11 +179,14 @@ export async function handleTadRequest(
       }
       const parsed = parseVoteBody(await readJson(request), versionIds);
       if (!parsed.ok) return fail(request, 400, parsed.message);
-      const prior = await store.votesForCountry(parsed.value.versionId, parsed.value.country);
-      const review = reviewSubmission(parsed.value.ratings, prior, parsed.value.deviceId);
-      if (!review.ok) return fail(request, 400, review.message);
+      if (allCriteriaSameScore(parsed.value.ratings)) return fail(request, 400, SAME_SCORE_MESSAGE);
+      if (outlierCheckEnabled()) {
+        const prior = await store.votesForCountry(parsed.value.versionId, parsed.value.country);
+        const review = reviewSubmission(parsed.value.ratings, prior, parsed.value.deviceId);
+        if (!review.ok) return fail(request, 400, review.message);
+      }
       const result = await store.upsertVote(parsed.value);
-      notifyVote(result.vote, result.updated ? "update" : "new");
+      await notifyVote(result.vote, result.updated ? "update" : "new");
       return json(request, result.updated ? 200 : 201, { ok: true, updated: result.updated });
     }
 
