@@ -79,35 +79,6 @@ export async function applyMigrations(db: {
   }
 }
 
-/** Runs `fn` on one connection so BEGIN/COMMIT stay together. */
-export async function sqlTransaction<T>(fn: (query: SqlQuery) => Promise<T>): Promise<T> {
-  if (databaseUrl !== "") {
-    const client = await pool().connect();
-    const query: SqlQuery = async (text, params = []) => (await client.query(text, params)).rows as never;
-    try {
-      await client.query("begin");
-      const result = await fn(query);
-      await client.query("commit");
-      return result;
-    } catch (error) {
-      await client.query("rollback").catch(() => undefined);
-      throw error;
-    } finally {
-      client.release();
-    }
-  }
-  const query: SqlQuery = (text, params) => sql(text, params);
-  await sql("begin");
-  try {
-    const result = await fn(query);
-    await sql("commit");
-    return result;
-  } catch (error) {
-    await sql("rollback").catch(() => undefined);
-    throw error;
-  }
-}
-
 export async function closeDb(): Promise<void> {
   if (cache.tadDbPool) {
     await cache.tadDbPool.end();

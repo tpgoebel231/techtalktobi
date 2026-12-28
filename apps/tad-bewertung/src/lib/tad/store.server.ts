@@ -1,20 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { sql, sqlTransaction } from "../db.ts";
+import { sql } from "../db.ts";
 import { COUNTRIES, CRITERION_IDS, LIMITS, defaultVersionLabel, versionLabels, type CountryId } from "./catalog.ts";
 import type { RatingValue, ResultFilters, VoteInput } from "./model.ts";
-
-export type CodeExportPayload = {
-  alg: "RSA-OAEP-256+AES-256-GCM";
-  encryptedKey: string;
-  iv: string;
-  ciphertext: string;
-  tag: string;
-};
-
-export type RecoveryBackfill = {
-  hashes: { voteId: string; recoveryHash: string }[];
-  payload: CodeExportPayload;
-};
 
 export type TadVersion = {
   id: string;
@@ -61,11 +48,6 @@ export interface TadStore {
   upsertVote(vote: VoteInput): Promise<{ updated: boolean; vote: StoredVote }>;
   findVoteByRecoveryHash(recoveryHash: string, versionId: string): Promise<StoredVote | null>;
   setRecoveryHash(voteId: string, recoveryHash: string): Promise<void>;
-  /**
-   * Returns the stored ciphertext export, or builds it once for votes that still
-   * have no recovery hash. Hash updates and the ciphertext commit together.
-   */
-  completeCodeExport(build: (missing: StoredVote[]) => RecoveryBackfill): Promise<CodeExportPayload>;
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
   comments(
@@ -181,8 +163,6 @@ export function createMemoryTadStore(
   versions: TadVersion[] = [{ id: "tad-14.3.13", labels: labelsFor("tad-14.3.13") }],
 ): TadStore {
   const votes = new Map<string, StoredVote>();
-  let codeExport: CodeExportPayload | null = null;
-  let exportLock: Promise<void> = Promise.resolve();
   const keyOf = (deviceId: string, versionId: string) => `${deviceId}::${versionId}`;
   const matching = (filters: ResultFilters) =>
     [...votes.values()].filter((vote) => {
@@ -222,33 +202,6 @@ export function createMemoryTadStore(
     async setRecoveryHash(voteId, recoveryHash) {
       for (const [key, vote] of votes) {
         if (vote.id === voteId) votes.set(key, { ...vote, recoveryHash });
-      }
-    },
-    async completeCodeExport(build) {
-      let release: () => void = () => undefined;
-      const next = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      const previous = exportLock;
-      exportLock = previous.then(() => next);
-      await previous;
-      try {
-        if (codeExport) return codeExport;
-        const missing = [...votes.values()]
-          .filter((vote) => !vote.recoveryHash)
-          .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
-        const built = build(missing);
-        for (const item of built.hashes) {
-          for (const [key, vote] of votes) {
-            if (vote.id === item.voteId && !vote.recoveryHash) {
-              votes.set(key, { ...vote, recoveryHash: item.recoveryHash });
-            }
-          }
-        }
-        codeExport = built.payload;
-        return codeExport;
-      } finally {
-        release();
       }
     },
     async results(filters) {
@@ -295,23 +248,7 @@ function rowToVote(row: VoteRow): StoredVote {
   };
 }
 
-function asCodeExport(value: unknown): CodeExportPayload | null {
-  const parsed = asJson<Partial<CodeExportPayload> | null>(value);
-  if (!parsed || parsed.alg !== "RSA-OAEP-256+AES-256-GCM") return null;
-  if (!parsed.encryptedKey || !parsed.iv || !parsed.ciphertext || !parsed.tag) return null;
-  return {
-    alg: "RSA-OAEP-256+AES-256-GCM",
-    encryptedKey: parsed.encryptedKey,
-    iv: parsed.iv,
-    ciphertext: parsed.ciphertext,
-    tag: parsed.tag,
-  };
-}
-
-export function createSqlTadStore(
-  query: QueryFn,
-  transaction: <T>(fn: (query: QueryFn) => Promise<T>) => Promise<T> = async (fn) => fn(query),
-): TadStore {
+export function createSqlTadStore(query: QueryFn): TadStore {
   async function loadVotes(filters: ResultFilters): Promise<StoredVote[]> {
     const { clause, params } = filterSql(filters, 1);
     const rows = await query<VoteRow>(
@@ -407,38 +344,6 @@ export function createSqlTadStore(
         recoveryHash,
       ]);
     },
-    async completeCodeExport(build) {
-      return transaction(async (tx) => {
-        await tx(
-          `insert into tad_codeexport (id, payload) values ('once', '{"pending":true}'::jsonb)
-           on conflict (id) do nothing`,
-        );
-        const locked = await tx<{ payload: unknown }>(
-          `select payload from tad_codeexport where id = 'once' for update`,
-        );
-        const existing = asCodeExport(locked[0]?.payload);
-        if (existing) return existing;
-
-        const rows = await tx<VoteRow>(
-          `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
-           from tad_votes where recovery_hash is null
-           order by created_at, id
-           for update`,
-        );
-        const built = build(rows.map(rowToVote));
-        for (const item of built.hashes) {
-          const updated = await tx<{ id: string }>(
-            `update tad_votes set recovery_hash = $2
-             where id = $1 and recovery_hash is null
-             returning id`,
-            [item.voteId, item.recoveryHash],
-          );
-          if (!updated[0]) throw new Error("recovery backfill raced");
-        }
-        await tx(`update tad_codeexport set payload = $1::jsonb where id = 'once'`, [JSON.stringify(built.payload)]);
-        return built.payload;
-      });
-    },
     async results(filters) {
       return summarize(await loadVotes(filters));
     },
@@ -460,6 +365,6 @@ export class TadUnavailable extends Error {
 let sqlStore: TadStore | null = null;
 
 export function tadStoreFromEnv(): TadStore {
-  sqlStore ??= createSqlTadStore((text, params) => sql(text, params), sqlTransaction);
+  sqlStore ??= createSqlTadStore((text, params) => sql(text, params));
   return sqlStore;
 }

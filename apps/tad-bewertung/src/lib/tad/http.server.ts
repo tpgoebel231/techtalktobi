@@ -5,7 +5,6 @@
  *   GET  /api/tad?op=results&version=&country=&region=&road=
  *   GET  /api/tad?op=comments&criterion=&version=&country=&region=&road=&offset=
  *   GET  /api/tad?op=recover&code=&version=
- *   GET  /api/tad?op=codeexport
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
@@ -28,7 +27,6 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
-import { exportRecoveryCodes } from "./codeexport.server.ts";
 import { notifyVote } from "./notify.server.ts";
 import {
   formatRecoveryCode,
@@ -192,9 +190,6 @@ export async function handleTadRequest(
           generalComment: vote.generalComment,
           ratings: vote.ratings,
         });
-      }
-      if (op === "codeexport") {
-        return json(request, 200, await exportRecoveryCodes(store));
       }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
