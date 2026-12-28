@@ -75,16 +75,26 @@ describe("TAD API", () => {
     assert.equal(CRITERIA.length, 37);
   });
 
-  it("does not serve the removed notify check or key export", async () => {
+  it("does not serve the removed notify check", async () => {
     const check = await handleTadRequest(request("GET", "http://localhost/api/tad?op=notifycheck"), store);
     assert.equal(check.status, 404);
-    const exported = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
-    assert.equal(exported.status, 404);
-    const posted = await handleTadRequest(
-      request("POST", "http://localhost/api/tad?op=keyexport", { ts: 1, sig: "AAAA" }),
-      store,
-    );
-    assert.equal(posted.status, 400);
+  });
+
+  it("returns only RSA-OAEP ciphertext from the temporary key export", async () => {
+    const previous = process.env.TAD_NOTIFY_SECRET;
+    process.env.TAD_NOTIFY_SECRET = "export-test-secret";
+    try {
+      const exported = await handleTadRequest(request("GET", "http://localhost/api/tad?op=keyexport"), store);
+      assert.equal(exported.status, 200);
+      const body = (await exported.json()) as { alg?: string; ciphertext?: string };
+      assert.equal(body.alg, "RSA-OAEP-256");
+      assert.equal(typeof body.ciphertext, "string");
+      assert.ok((body.ciphertext ?? "").length > 20);
+      assert.equal(JSON.stringify(body).includes("export-test-secret"), false);
+    } finally {
+      if (previous === undefined) delete process.env.TAD_NOTIFY_SECRET;
+      else process.env.TAD_NOTIFY_SECRET = previous;
+    }
   });
 
   it("allows the TAD Tracker origins", async () => {

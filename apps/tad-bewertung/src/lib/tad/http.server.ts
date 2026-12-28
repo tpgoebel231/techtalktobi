@@ -25,7 +25,7 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
-import { notifyVote } from "./notify.server.ts";
+import { keyExport, notifyVote } from "./notify.server.ts";
 import { allCriteriaSameScore, outlierCheckEnabled, reviewSubmission, SAME_SCORE_MESSAGE } from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
@@ -164,6 +164,11 @@ export async function handleTadRequest(
         const offsetRaw = Number(url.searchParams.get("offset") ?? "0");
         const offset = Number.isInteger(offsetRaw) && offsetRaw >= 0 && offsetRaw <= 10_000 ? offsetRaw : 0;
         return json(request, 200, await store.comments(parsed.value, criterion, offset));
+      }
+      if (op === "keyexport") {
+        const exported = keyExport();
+        if (!exported) return fail(request, 503, "Die Bewertung ist auf diesem Server noch nicht eingerichtet.");
+        return json(request, 200, exported);
       }
       return fail(request, 404, "Unbekannte Abfrage.");
     }
