@@ -95,6 +95,51 @@ describe("TAD API", () => {
     assert.equal(exported.status, 404);
   });
 
+  it("backfills missing recovery codes and returns only ciphertext", async () => {
+    await store.upsertVote({
+      deviceId: "device_cccccccccccc",
+      versionId: "tad-14.3.13",
+      country: "DE",
+      region: "Bayern",
+      road: "autobahn",
+      unsupervised: "nein",
+      generalComment: "",
+      ratings: ratings(),
+    });
+    const first = await handleTadRequest(request("GET", "http://localhost/api/tad?op=codeexport"), store);
+    assert.equal(first.status, 200);
+    const body = (await first.json()) as {
+      alg: string;
+      encryptedKey: string;
+      iv: string;
+      ciphertext: string;
+      tag: string;
+      recoveryCode?: string;
+    };
+    assert.equal(body.alg, "RSA-OAEP-256+AES-256-GCM");
+    assert.equal(typeof body.encryptedKey, "string");
+    assert.equal(typeof body.iv, "string");
+    assert.equal(typeof body.ciphertext, "string");
+    assert.equal(typeof body.tag, "string");
+    assert.equal(body.recoveryCode, undefined);
+    const dumped = JSON.stringify(body);
+    assert.equal(dumped.includes("TAD-"), false);
+    assert.equal(dumped.includes("recoveryCode"), false);
+    assert.equal(dumped.includes("device_cccccccccccc"), false);
+
+    const second = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=codeexport", undefined, { "x-forwarded-for": "203.0.113.88" }),
+      store,
+    );
+    assert.equal(second.status, 200);
+    assert.deepEqual(await second.json(), body);
+
+    const votes = await store.votesForCountry("tad-14.3.13", "DE");
+    assert.equal(votes.length, 1);
+    assert.equal(typeof votes[0]?.recoveryHash, "string");
+    assert.equal((votes[0]?.recoveryHash ?? "").length, 64);
+  });
+
   it("allows the TAD Tracker origins", async () => {
     for (const origin of ["https://tadtracker.org", "https://www.tadtracker.org", "https://tpgoebel231.github.io"]) {
       const preflight = await handleTadRequest(
