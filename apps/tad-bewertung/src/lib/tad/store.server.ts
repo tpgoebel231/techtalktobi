@@ -12,6 +12,7 @@ export type StoredVote = VoteInput & {
   id: string;
   createdAt: string;
   updatedAt: string;
+  recoveryHash: string | null;
 };
 
 export type CriterionStat = {
@@ -45,6 +46,8 @@ export type CommentItem = {
 export interface TadStore {
   listVersions(): Promise<TadVersion[]>;
   upsertVote(vote: VoteInput): Promise<{ updated: boolean; vote: StoredVote }>;
+  findVoteByRecoveryHash(recoveryHash: string, versionId: string): Promise<StoredVote | null>;
+  setRecoveryHash(voteId: string, recoveryHash: string): Promise<void>;
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
   comments(
@@ -183,12 +186,23 @@ export function createMemoryTadStore(
         id: existing?.id ?? newId(),
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
+        recoveryHash: existing?.recoveryHash ?? null,
       };
       votes.set(key, stored);
       return { updated: Boolean(existing), vote: stored };
     },
     async votesForCountry(versionId, country) {
       return [...votes.values()].filter((vote) => vote.versionId === versionId && vote.country === country);
+    },
+    async findVoteByRecoveryHash(recoveryHash, versionId) {
+      return (
+        [...votes.values()].find((vote) => vote.recoveryHash === recoveryHash && vote.versionId === versionId) ?? null
+      );
+    },
+    async setRecoveryHash(voteId, recoveryHash) {
+      for (const [key, vote] of votes) {
+        if (vote.id === voteId) votes.set(key, { ...vote, recoveryHash });
+      }
     },
     async results(filters) {
       return summarize(matching(filters));
@@ -212,6 +226,7 @@ type VoteRow = {
   unsupervised: string;
   ratings: unknown;
   general_comment: string | null;
+  recovery_hash: string | null;
   created_at: unknown;
   updated_at: unknown;
 };
@@ -227,6 +242,7 @@ function rowToVote(row: VoteRow): StoredVote {
     unsupervised: row.unsupervised as StoredVote["unsupervised"],
     ratings: asJson<Record<string, RatingValue>>(row.ratings),
     generalComment: row.general_comment ?? "",
+    recoveryHash: row.recovery_hash ?? null,
     createdAt: iso(row.created_at),
     updatedAt: iso(row.updated_at),
   };
@@ -236,7 +252,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
   async function loadVotes(filters: ResultFilters): Promise<StoredVote[]> {
     const { clause, params } = filterSql(filters, 1);
     const rows = await query<VoteRow>(
-      `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, created_at, updated_at
+      `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
        from tad_votes where ${clause}`,
       params,
     );
@@ -255,7 +271,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
     },
     async upsertVote(vote) {
       const existing = await query<VoteRow>(
-        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, created_at, updated_at
+        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
          from tad_votes where device_id = $1 and version_id = $2`,
         [vote.deviceId, vote.versionId],
       );
@@ -281,7 +297,13 @@ export function createSqlTadStore(query: QueryFn): TadStore {
         const previous = rowToVote(existing[0]);
         return {
           updated: true,
-          vote: { ...vote, id: previous.id, createdAt: previous.createdAt, updatedAt: now },
+          vote: {
+            ...vote,
+            id: previous.id,
+            createdAt: previous.createdAt,
+            updatedAt: now,
+            recoveryHash: previous.recoveryHash,
+          },
         };
       }
       const id = newId();
@@ -303,10 +325,24 @@ export function createSqlTadStore(query: QueryFn): TadStore {
           now,
         ],
       );
-      return { updated: false, vote: { ...vote, id, createdAt: now, updatedAt: now } };
+      return { updated: false, vote: { ...vote, id, createdAt: now, updatedAt: now, recoveryHash: null } };
     },
     async votesForCountry(versionId, country) {
       return loadVotes({ versionId, country, region: null, road: null });
+    },
+    async findVoteByRecoveryHash(recoveryHash, versionId) {
+      const rows = await query<VoteRow>(
+        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
+         from tad_votes where recovery_hash = $1 and version_id = $2`,
+        [recoveryHash, versionId],
+      );
+      return rows[0] ? rowToVote(rows[0]) : null;
+    },
+    async setRecoveryHash(voteId, recoveryHash) {
+      await query(`update tad_votes set recovery_hash = $2 where id = $1 and recovery_hash is null`, [
+        voteId,
+        recoveryHash,
+      ]);
     },
     async results(filters) {
       return summarize(await loadVotes(filters));

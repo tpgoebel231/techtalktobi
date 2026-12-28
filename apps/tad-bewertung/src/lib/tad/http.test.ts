@@ -167,13 +167,126 @@ describe("TAD API", () => {
   it("stores one vote per device and version, then updates it", async () => {
     const first = await handleTadRequest(request("POST", "http://localhost/api/tad", voteBody()), store);
     assert.equal(first.status, 201);
+    const created = (await first.json()) as { ok: boolean; updated: boolean; recoveryCode?: string };
+    assert.equal(created.ok, true);
+    assert.equal(created.updated, false);
+    assert.match(created.recoveryCode ?? "", /^TAD-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
     const second = await handleTadRequest(
       request("POST", "http://localhost/api/tad", voteBody({ unsupervised: "ja", ratings: ratings(9) })),
       store,
     );
     assert.equal(second.status, 200);
-    const payload = (await second.json()) as { updated: boolean };
+    const payload = (await second.json()) as { updated: boolean; recoveryCode?: string };
     assert.equal(payload.updated, true);
+    assert.equal(payload.recoveryCode, undefined);
+  });
+
+  it("recovers a vote by code and overwrites it with that code", async () => {
+    const saved = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ generalComment: "Erste Fassung." })),
+      store,
+    );
+    const created = (await saved.json()) as { recoveryCode: string };
+    const recovered = await handleTadRequest(
+      request(
+        "GET",
+        `http://localhost/api/tad?op=recover&code=${encodeURIComponent(created.recoveryCode.toLowerCase())}&version=tad-14.3.13`,
+      ),
+      store,
+    );
+    assert.equal(recovered.status, 200);
+    const body = (await recovered.json()) as {
+      deviceId: string;
+      version: string;
+      country: string;
+      region: string;
+      generalComment: string;
+      ratings: Record<string, { score: number | null; comment: string }>;
+    };
+    assert.equal(body.deviceId, "device_aaaaaaaaaaaa");
+    assert.equal(body.version, "tad-14.3.13");
+    assert.equal(body.country, "DE");
+    assert.equal(body.region, "Bayern");
+    assert.equal(body.generalComment, "Erste Fassung.");
+    assert.equal(body.ratings.c5?.score, 8);
+
+    const missing = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=recover&code=TAD-0000-0000-0000&version=tad-14.3.13"),
+      store,
+    );
+    assert.equal(missing.status, 404);
+
+    const overwrite = await handleTadRequest(
+      request(
+        "POST",
+        "http://localhost/api/tad",
+        voteBody({
+          deviceId: undefined,
+          recoveryCode: created.recoveryCode,
+          unsupervised: "ja",
+          generalComment: "Zweite Fassung.",
+          ratings: ratings(4),
+        }),
+        { "x-forwarded-for": "203.0.113.55" },
+      ),
+      store,
+    );
+    assert.equal(overwrite.status, 200);
+    const updated = (await overwrite.json()) as { updated: boolean; recoveryCode?: string };
+    assert.equal(updated.updated, true);
+    assert.equal(updated.recoveryCode, undefined);
+
+    const again = await handleTadRequest(
+      request("GET", `http://localhost/api/tad?op=recover&code=${created.recoveryCode}&version=tad-14.3.13`),
+      store,
+    );
+    const againBody = (await again.json()) as { generalComment: string; unsupervised: string };
+    assert.equal(againBody.generalComment, "Zweite Fassung.");
+    assert.equal(againBody.unsupervised, "ja");
+  });
+
+  it("issues a recovery code when an existing vote has none", async () => {
+    await store.upsertVote({
+      deviceId: "device_bbbbbbbbbbbb",
+      versionId: "tad-14.3.13",
+      country: "DE",
+      region: "Hessen",
+      road: "land",
+      unsupervised: "nein",
+      generalComment: "",
+      ratings: ratings(),
+    });
+    const updated = await handleTadRequest(
+      request(
+        "POST",
+        "http://localhost/api/tad",
+        voteBody({ deviceId: "device_bbbbbbbbbbbb", region: "Hessen", road: "land" }),
+        { "x-forwarded-for": "203.0.113.56" },
+      ),
+      store,
+    );
+    assert.equal(updated.status, 200);
+    const payload = (await updated.json()) as { recoveryCode?: string };
+    assert.match(payload.recoveryCode ?? "", /^TAD-/);
+  });
+
+  it("rate limits recovery lookups", async () => {
+    for (let i = 0; i < 20; i++) {
+      const response = await handleTadRequest(
+        request("GET", "http://localhost/api/tad?op=recover&code=TAD-ZZZZ-ZZZZ-ZZZZ&version=tad-14.3.13", undefined, {
+          "x-forwarded-for": "203.0.113.77",
+        }),
+        store,
+      );
+      assert.equal(response.status, 404);
+    }
+    const blocked = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=recover&code=TAD-ZZZZ-ZZZZ-ZZZZ&version=tad-14.3.13", undefined, {
+        "x-forwarded-for": "203.0.113.77",
+      }),
+      store,
+    );
+    assert.equal(blocked.status, 429);
   });
 
   it("shows averages from one vote and leaves spread empty", async () => {

@@ -13,6 +13,7 @@ const vote: StoredVote = {
   road: "autobahn",
   unsupervised: "nein",
   generalComment: "",
+  recoveryHash: null,
   ratings: {},
   createdAt: "2026-12-27T08:00:00.000Z",
   updatedAt: "2026-12-27T08:00:00.000Z",
@@ -41,8 +42,15 @@ describe("TAD notify hook", () => {
       assert.ok(match);
       const expected = createHmac("sha256", "test-secret").update(`${match[1]}.${calls[0]!.body}`).digest("hex");
       assert.equal(match[2], expected);
-      const payload = JSON.parse(calls[0]!.body) as { generalComment?: string };
+      const payload = JSON.parse(calls[0]!.body) as {
+        generalComment?: string;
+        criteria?: { id: string; label?: string; comment?: string }[];
+      };
       assert.equal(payload.generalComment, "");
+      assert.equal(calls[0]!.body.indexOf("generalComment") < calls[0]!.body.indexOf("criteria"), true);
+      assert.equal(payload.criteria?.every((item) => item.label === undefined), true);
+      assert.equal(payload.criteria?.every((item) => item.comment === undefined), true);
+      assert.equal(Buffer.byteLength(calls[0]!.body) < 4096, true);
     } finally {
       globalThis.fetch = original;
       if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
