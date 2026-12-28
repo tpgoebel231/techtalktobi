@@ -127,6 +127,14 @@ test("German privacy page has the approved TAD-Bewertung section, English does n
   assert.equal(privacyDe.blocks[i + 1].p, "Die TAD-Bewertung speichert eine zufällige Gerätekennung im lokalen Speicher des Browsers sowie die abgegebene Stimme: Version, Land, Bundesland oder Kanton, Straßentyp, Noten, optionale Kommentare und die Ja/Nein-Antwort. Durchschnittswerte und Kommentare werden auf der Seite öffentlich angezeigt. Die IP-Adresse wird nur kurz im Arbeitsspeicher für die Begrenzung von Anfragen genutzt und nicht dauerhaft gespeichert. Die Stimmen bleiben gespeichert, bis sie gelöscht oder durch eine neue Stimme desselben Geräts für dieselbe Version ersetzt werden.");
   assert.equal(privacyDe.blocks[i + 2].p, "Nach dem Speichern einer Stimme übermittelt der Server die Gerätekennung, Version, Land, Region, Straßentyp, die Ja/Nein-Antwort sowie Noten und Kommentare an eine Tabelle in Google Drive (Anbieter: Google) und per E-Mail an den Betreiber. Die IP-Adresse wird dabei nicht übermittelt.");
   assert.doesNotMatch(privacyDe.blocks[i + 1].p + privacyDe.blocks[i + 2].p, /\u2014|\u2013/);
+  const ga = privacyDe.blocks[i + 3].p;
+  assert.match(ga, /Google Analytics 4/);
+  assert.match(ga, /Google Ireland Limited/);
+  assert.match(ga, /Consent Mode v2/);
+  assert.match(ga, /Cookie-Einstellungen/);
+  assert.match(ga, /localStorage/);
+  assert.match(ga, /https:\/\/policies\.google\.com\/privacy/);
+  assert.doesNotMatch(ga, /\u2014|\u2013/);
   const { privacyEn } = await loadTs("src/data/privacy-en.ts", "privacy-en.ts");
   assert.ok(!privacyEn.blocks.some((b) => "h2" in b && b.h2 === "TAD-Bewertung"));
 });
