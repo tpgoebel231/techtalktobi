@@ -57,6 +57,7 @@ describe("TAD API", () => {
     const response = await handleTadRequest(request("GET", "http://localhost/api/tad?op=config"), store);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("access-control-allow-origin"), "https://tadtracker.org");
+    assert.equal(response.headers.get("cache-control"), "public, max-age=30");
     const body = (await response.json()) as {
       versions: { id: string; labels: Record<string, string> }[];
       countries: { id: string; approvedOn: string | null }[];
@@ -314,6 +315,76 @@ describe("TAD API", () => {
     assert.equal(body.criteria[0]?.stdev, null);
     assert.equal(body.unsupervised.hidden, false);
     assert.equal(body.unsupervised.jaPercent, 0);
+    assert.equal(shown.headers.get("cache-control"), "public, max-age=30");
+  });
+
+  it("returns every comment count in one response", async () => {
+    const saved = await handleTadRequest(
+      request(
+        "POST",
+        "http://localhost/api/tad",
+        voteBody({
+          generalComment: "Gesamt.",
+          ratings: ratings(7, "Nur das erste Kriterium."),
+        }),
+        { "x-forwarded-for": "203.0.113.31" },
+      ),
+      store,
+    );
+    assert.equal(saved.status, 201);
+    const response = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=commentcounts&version=tad-14.3.13&country=DE"),
+      store,
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "public, max-age=30");
+    const body = (await response.json()) as { counts: Record<string, number> };
+    assert.equal(Object.keys(body.counts).length, CRITERION_IDS.length + 1);
+    assert.equal(body.counts.general, 1);
+    assert.equal(body.counts[CRITERION_IDS[0] ?? ""], 1);
+    assert.equal(body.counts[CRITERION_IDS[1] ?? ""], 1);
+    const other = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=commentcounts&version=tad-14.3.13&country=IT"),
+      store,
+    );
+    const otherBody = (await other.json()) as { counts: Record<string, number> };
+    assert.equal(otherBody.counts.general, 0);
+    assert.equal(otherBody.counts.c5, 0);
+  });
+
+  it("allows 600 public reads per IP and keeps recover at 20", async () => {
+    for (let i = 0; i < 600; i++) {
+      const response = await handleTadRequest(
+        request("GET", "http://localhost/api/tad?op=config", undefined, { "x-forwarded-for": "203.0.113.90" }),
+        store,
+      );
+      assert.equal(response.status, 200);
+    }
+    const blocked = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=results&version=tad-14.3.13", undefined, {
+        "x-forwarded-for": "203.0.113.90",
+      }),
+      store,
+    );
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.headers.get("cache-control"), "no-store");
+
+    for (let i = 0; i < 20; i++) {
+      const response = await handleTadRequest(
+        request("GET", "http://localhost/api/tad?op=recover&code=TAD-ZZZZ-ZZZZ-ZZZZ&version=tad-14.3.13", undefined, {
+          "x-forwarded-for": "203.0.113.91",
+        }),
+        store,
+      );
+      assert.equal(response.status, 404);
+    }
+    const recoverBlocked = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=recover&code=TAD-ZZZZ-ZZZZ-ZZZZ&version=tad-14.3.13", undefined, {
+        "x-forwarded-for": "203.0.113.91",
+      }),
+      store,
+    );
+    assert.equal(recoverBlocked.status, 429);
   });
 
   it("returns newest comments as plain text and paginates", async () => {
