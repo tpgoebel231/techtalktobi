@@ -21,6 +21,7 @@ function voteBody(overrides: Record<string, unknown> = {}) {
     region: "Bayern",
     road: "autobahn",
     unsupervised: "nein",
+    generalComment: "",
     ratings: ratings(),
     ...overrides,
   };
@@ -57,12 +58,17 @@ describe("TAD API", () => {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("access-control-allow-origin"), "https://tadtracker.org");
     const body = (await response.json()) as {
-      versions: { id: string; labels: { DE: string; CH: string } }[];
+      versions: { id: string; labels: Record<string, string> }[];
+      countries: { id: string }[];
       criteria: { text: string }[];
     };
-    assert.deepEqual(body.versions, [
-      { id: "tad-14.3.13", labels: { DE: "TAD 14.3.13", CH: "TAD 14.3.13" } },
-    ]);
+    assert.equal(body.versions[0]?.id, "tad-14.3.13");
+    assert.equal(body.versions[0]?.labels.DE, "TAD 14.3.13");
+    assert.equal(body.versions[0]?.labels.IT, "TAD 14.3.13");
+    assert.deepEqual(
+      body.countries.map((item) => item.id),
+      ["BE", "CH", "CZ", "DE", "DK", "EE", "FI", "HR", "IT", "LT", "LV", "NL", "SI", "SK"],
+    );
     assert.equal(body.criteria.length, 37);
     const dumped = JSON.stringify(body);
     assert.equal(dumped.includes("2026.45.100"), false);
@@ -273,6 +279,64 @@ describe("TAD API", () => {
       store,
     );
     assert.equal(response.status, 400);
+  });
+
+  it("accepts an Italian vote and lists its general comment", async () => {
+    const saved = await handleTadRequest(
+      request(
+        "POST",
+        "http://localhost/api/tad",
+        voteBody({
+          deviceId: "demo-it-general-0001",
+          country: "IT",
+          region: "Lombardy",
+          generalComment: "  Prima nota generale.  ",
+        }),
+      ),
+      store,
+    );
+    assert.equal(saved.status, 201);
+    const tooLong = await handleTadRequest(
+      request(
+        "POST",
+        "http://localhost/api/tad",
+        voteBody({
+          deviceId: "demo-it-general-0002",
+          country: "IT",
+          region: "Lazio",
+          generalComment: "x".repeat(501),
+        }),
+        { "x-forwarded-for": "203.0.113.41" },
+      ),
+      store,
+    );
+    assert.equal(tooLong.status, 400);
+    const updated = await handleTadRequest(
+      request(
+        "POST",
+        "http://localhost/api/tad",
+        voteBody({
+          deviceId: "demo-it-general-0001",
+          country: "IT",
+          region: "Lombardy",
+          generalComment: "Nota aggiornata.",
+        }),
+        { "x-forwarded-for": "203.0.113.42" },
+      ),
+      store,
+    );
+    assert.equal(updated.status, 200);
+    const page = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&criterion=general&version=tad-14.3.13&country=IT&region=Lombardy"),
+      store,
+    );
+    assert.equal(page.status, 200);
+    const body = (await page.json()) as { items: { comment: string; country: string; region: string }[]; nextOffset: number | null };
+    assert.equal(body.items.length, 1);
+    assert.equal(body.items[0]?.comment, "Nota aggiornata.");
+    assert.equal(body.items[0]?.country, "IT");
+    assert.equal(body.items[0]?.region, "Lombardy");
+    assert.equal(body.nextOffset, null);
   });
 
   it("ignores a caller-supplied forwarded address when the host set the client address", async () => {

@@ -16,6 +16,7 @@ export type VoteNotice = {
   region: string;
   road: string;
   unsupervised: string;
+  generalComment: string;
   criteria: { id: string; label: string; score: number | null; comment: string }[];
 };
 
@@ -31,6 +32,7 @@ export function voteNotice(vote: StoredVote, change: "new" | "update"): VoteNoti
     region: vote.region,
     road: vote.road,
     unsupervised: vote.unsupervised,
+    generalComment: vote.generalComment,
     criteria: CRITERIA.map((item) => ({
       id: item.id,
       label: item.text,

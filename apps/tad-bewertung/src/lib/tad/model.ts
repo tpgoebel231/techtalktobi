@@ -1,4 +1,5 @@
 import {
+  COUNTRY_ID_SET,
   CRITERION_IDS,
   CRITERION_ID_SET,
   DEVICE_ID_RE,
@@ -22,6 +23,7 @@ export type VoteInput = {
   road: RoadId;
   unsupervised: "ja" | "nein";
   ratings: Record<string, RatingValue>;
+  generalComment: string;
 };
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; message: string };
@@ -53,12 +55,13 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
   const versionId = typeof body.versionId === "string" ? body.versionId.trim() : "";
   if (!versionIds.has(versionId)) return { ok: false, message: "Unbekannte Version." };
 
-  const country = body.country === "DE" || body.country === "CH" ? body.country : null;
-  if (!country) return { ok: false, message: "Bitte Deutschland oder Schweiz wählen." };
+  const country =
+    typeof body.country === "string" && COUNTRY_ID_SET.has(body.country) ? (body.country as CountryId) : null;
+  if (!country) return { ok: false, message: "Bitte ein Land wählen." };
 
   const region = typeof body.region === "string" ? body.region.trim() : "";
   if (!REGIONS[country].includes(region)) {
-    return { ok: false, message: country === "DE" ? "Bitte ein Bundesland wählen." : "Bitte einen Kanton wählen." };
+    return { ok: false, message: "Bitte eine Region wählen." };
   }
 
   const road = typeof body.road === "string" && ROAD_IDS.has(body.road as RoadId) ? (body.road as RoadId) : null;
@@ -91,9 +94,12 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
     if (!CRITERION_ID_SET.has(key)) return { ok: false, message: "Unbekanntes Kriterium." };
   }
 
+  const generalComment = cleanComment(body.generalComment);
+  if (!generalComment.ok) return generalComment;
+
   return {
     ok: true,
-    value: { deviceId, versionId, country, region, road, unsupervised, ratings },
+    value: { deviceId, versionId, country, region, road, unsupervised, ratings, generalComment: generalComment.value },
   };
 }
 
@@ -112,7 +118,7 @@ export function parseResultFilters(
   if (!versionIds.has(versionId)) return { ok: false, message: "Unbekannte Version." };
 
   const countryRaw = (params.get("country") ?? "").trim();
-  const country = countryRaw === "" ? null : countryRaw === "DE" || countryRaw === "CH" ? countryRaw : undefined;
+  const country = countryRaw === "" ? null : COUNTRY_ID_SET.has(countryRaw) ? (countryRaw as CountryId) : undefined;
   if (country === undefined) return { ok: false, message: "Ungültiges Land." };
 
   const regionRaw = (params.get("region") ?? "").trim();

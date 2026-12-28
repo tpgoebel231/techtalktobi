@@ -20,7 +20,25 @@ describe("postgres TAD store", () => {
     });
     const versions = await store.listVersions();
     assert.deepEqual(versions, [
-      { id: "tad-14.3.13", labels: { DE: "TAD 14.3.13", CH: "TAD 14.3.13" } },
+      {
+        id: "tad-14.3.13",
+        labels: {
+          BE: "TAD 14.3.13",
+          CH: "TAD 14.3.13",
+          CZ: "TAD 14.3.13",
+          DE: "TAD 14.3.13",
+          DK: "TAD 14.3.13",
+          EE: "TAD 14.3.13",
+          FI: "TAD 14.3.13",
+          HR: "TAD 14.3.13",
+          IT: "TAD 14.3.13",
+          LT: "TAD 14.3.13",
+          LV: "TAD 14.3.13",
+          NL: "TAD 14.3.13",
+          SI: "TAD 14.3.13",
+          SK: "TAD 14.3.13",
+        },
+      },
     ]);
     const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
     const first = await store.upsertVote({
@@ -30,6 +48,7 @@ describe("postgres TAD store", () => {
       region: "Zürich",
       road: "stadt",
       unsupervised: "nein",
+      generalComment: "",
       ratings,
     });
     assert.equal(first.updated, false);
@@ -40,6 +59,7 @@ describe("postgres TAD store", () => {
       region: "Bern",
       road: "land",
       unsupervised: "ja",
+      generalComment: "",
       ratings,
     });
     assert.equal(second.updated, true);
@@ -82,6 +102,7 @@ describe("postgres TAD store", () => {
       region: "Bayern",
       road: "autobahn",
       unsupervised: "nein",
+      generalComment: "",
       ratings,
     });
     const page = await store.comments(
@@ -106,6 +127,7 @@ describe("postgres TAD store", () => {
       region: "Nordrhein-Westfalen",
       road: "stadt",
       unsupervised: "nein",
+      generalComment: "",
       ratings,
     });
     await db.query("delete from tad_votes where device_id = 'test-stefan-e2e-0002'");
@@ -133,6 +155,7 @@ describe("postgres TAD store", () => {
       region: "Hessen",
       road: "land",
       unsupervised: "nein",
+      generalComment: "",
       ratings,
     });
     const results = await store.results({
@@ -146,5 +169,45 @@ describe("postgres TAD store", () => {
     assert.equal(results.criteria[0]?.stdev, null);
     assert.equal(Number.isNaN(results.criteria[0]?.stdev), false);
     assert.equal(results.unsupervised.hidden, false);
+  });
+
+  it("stores and overwrites a general comment", async () => {
+    await applyMigrations(db);
+    const store = createSqlTadStore(async (text, params = []) => {
+      const result = await db.query(text, params);
+      return result.rows as never;
+    });
+    const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 7, comment: "" }]));
+    await store.upsertVote({
+      deviceId: "device_eeeeeeeeeeee",
+      versionId: "tad-14.3.13",
+      country: "IT",
+      region: "Lombardy",
+      road: "stadt",
+      unsupervised: "nein",
+      generalComment: "Erste Fassung.",
+      ratings,
+    });
+    await store.upsertVote({
+      deviceId: "device_eeeeeeeeeeee",
+      versionId: "tad-14.3.13",
+      country: "IT",
+      region: "Lombardy",
+      road: "stadt",
+      unsupervised: "ja",
+      generalComment: "Zweite Fassung.",
+      ratings,
+    });
+    const page = await store.comments(
+      { versionId: "tad-14.3.13", country: "IT", region: "Lombardy", road: "stadt" },
+      "general",
+      0,
+    );
+    assert.equal(page.items.length, 1);
+    assert.equal(page.items[0]?.comment, "Zweite Fassung.");
+    const column = await db.query<{ general_comment: string }>(
+      "select general_comment from tad_votes where device_id = 'device_eeeeeeeeeeee'",
+    );
+    assert.equal(column.rows[0]?.general_comment, "Zweite Fassung.");
   });
 });

@@ -12,6 +12,7 @@ const vote: StoredVote = {
   region: "Bayern",
   road: "autobahn",
   unsupervised: "nein",
+  generalComment: "",
   ratings: {},
   createdAt: "2026-12-27T08:00:00.000Z",
   updatedAt: "2026-12-27T08:00:00.000Z",
@@ -40,12 +41,33 @@ describe("TAD notify hook", () => {
       assert.ok(match);
       const expected = createHmac("sha256", "test-secret").update(`${match[1]}.${calls[0]!.body}`).digest("hex");
       assert.equal(match[2], expected);
+      const payload = JSON.parse(calls[0]!.body) as { generalComment?: string };
+      assert.equal(payload.generalComment, "");
     } finally {
       globalThis.fetch = original;
       if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
       else process.env.TAD_NOTIFY_URL = previousUrl;
       if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
       else process.env.TAD_NOTIFY_SECRET = previousSecret;
+    }
+  });
+
+  it("does not notify for a demo device", async () => {
+    const previousUrl = process.env.TAD_NOTIFY_URL;
+    process.env.TAD_NOTIFY_URL = "https://example.test/hook";
+    const original = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    try {
+      await notifyVote({ ...vote, deviceId: "demo-it-general-0001", generalComment: "Nur Test." }, "new");
+      assert.equal(calls, 0);
+    } finally {
+      globalThis.fetch = original;
+      if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
+      else process.env.TAD_NOTIFY_URL = previousUrl;
     }
   });
 });

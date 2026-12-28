@@ -160,7 +160,9 @@ export async function handleTadRequest(
         const parsed = parseResultFilters(url.searchParams, versionIds);
         if (!parsed.ok) return fail(request, 400, parsed.message);
         const criterion = (url.searchParams.get("criterion") ?? "").trim();
-        if (!CRITERION_ID_SET.has(criterion)) return fail(request, 400, "Unbekanntes Kriterium.");
+        if (criterion !== "general" && !CRITERION_ID_SET.has(criterion)) {
+          return fail(request, 400, "Unbekanntes Kriterium.");
+        }
         const offsetRaw = Number(url.searchParams.get("offset") ?? "0");
         const offset = Number.isInteger(offsetRaw) && offsetRaw >= 0 && offsetRaw <= 10_000 ? offsetRaw : 0;
         return json(request, 200, await store.comments(parsed.value, criterion, offset));
