@@ -22,13 +22,17 @@ const cache = globalThis as unknown as {
   tadDbLocal?: Promise<PGlite>;
 };
 
+function pool(): pg.Pool {
+  cache.tadDbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  return cache.tadDbPool;
+}
+
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
   if (databaseUrl !== "") {
-    cache.tadDbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    return (await cache.tadDbPool.query(text, params)).rows as T[];
+    return (await pool().query(text, params)).rows as T[];
   }
   const building = process.env.npm_lifecycle_event === "build";
   if (published && !building) {
@@ -72,6 +76,35 @@ export async function applyMigrations(db: {
       await tx.exec(migration);
       await tx.query("insert into schema_migrations (name) values ($1)", [file]);
     });
+  }
+}
+
+/** Runs `fn` on one connection so BEGIN/COMMIT stay together. */
+export async function sqlTransaction<T>(fn: (query: SqlQuery) => Promise<T>): Promise<T> {
+  if (databaseUrl !== "") {
+    const client = await pool().connect();
+    const query: SqlQuery = async (text, params = []) => (await client.query(text, params)).rows as never;
+    try {
+      await client.query("begin");
+      const result = await fn(query);
+      await client.query("commit");
+      return result;
+    } catch (error) {
+      await client.query("rollback").catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  const query: SqlQuery = (text, params) => sql(text, params);
+  await sql("begin");
+  try {
+    const result = await fn(query);
+    await sql("commit");
+    return result;
+  } catch (error) {
+    await sql("rollback").catch(() => undefined);
+    throw error;
   }
 }
 

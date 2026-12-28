@@ -1,3 +1,4 @@
+import { normalizeRecoveryCode } from "./recovery.ts";
 import {
   COUNTRY_ID_SET,
   CRITERION_IDS,
@@ -26,6 +27,10 @@ export type VoteInput = {
   generalComment: string;
 };
 
+export type ParsedVote = VoteInput & {
+  recoveryCode: string | null;
+};
+
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; message: string };
 
 const ROAD_IDS = new Set(ROADS.map((item) => item.id));
@@ -45,12 +50,24 @@ function cleanComment(value: unknown): ParseResult<string> {
   return { ok: true, value: text };
 }
 
-export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResult<VoteInput> {
+export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResult<ParsedVote> {
   const body = asRecord(raw);
   if (!body) return { ok: false, message: "Ungültige Anfrage." };
 
+  const recoveryRaw = body.recoveryCode;
+  let recoveryCode: string | null = null;
+  if (recoveryRaw != null && recoveryRaw !== "") {
+    recoveryCode = normalizeRecoveryCode(recoveryRaw);
+    if (!recoveryCode) return { ok: false, message: "Wiederherstellungscode ist ungültig." };
+  }
+
   const deviceId = typeof body.deviceId === "string" ? body.deviceId.trim() : "";
-  if (!DEVICE_ID_RE.test(deviceId)) return { ok: false, message: "Gerätekennung fehlt oder ist ungültig." };
+  if (!recoveryCode && !DEVICE_ID_RE.test(deviceId)) {
+    return { ok: false, message: "Gerätekennung fehlt oder ist ungültig." };
+  }
+  if (deviceId && !DEVICE_ID_RE.test(deviceId)) {
+    return { ok: false, message: "Gerätekennung fehlt oder ist ungültig." };
+  }
 
   const versionId = typeof body.versionId === "string" ? body.versionId.trim() : "";
   if (!versionIds.has(versionId)) return { ok: false, message: "Unbekannte Version." };
@@ -99,7 +116,17 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
 
   return {
     ok: true,
-    value: { deviceId, versionId, country, region, road, unsupervised, ratings, generalComment: generalComment.value },
+    value: {
+      deviceId,
+      versionId,
+      country,
+      region,
+      road,
+      unsupervised,
+      ratings,
+      generalComment: generalComment.value,
+      recoveryCode,
+    },
   };
 }
 

@@ -1,44 +1,46 @@
 import { createHmac } from "node:crypto";
-import { CRITERIA } from "./catalog.ts";
+import { CRITERION_IDS } from "./catalog.ts";
 import { isDemoDevice } from "./outlier.ts";
 import type { StoredVote } from "./store.server.ts";
 
 const NOTIFY_TIMEOUT_MS = 5000;
 
 export type VoteNotice = {
-  voteId: string;
-  deviceId: string;
-  createdAt: string;
-  updatedAt: string;
+  generalComment: string;
   change: "new" | "update";
   version: string;
   country: string;
   region: string;
   road: string;
   unsupervised: string;
-  generalComment: string;
-  criteria: { id: string; label: string; score: number | null; comment: string }[];
+  voteId: string;
+  deviceId: string;
+  createdAt: string;
+  updatedAt: string;
+  criteria: { id: string; score: number | null; comment?: string }[];
 };
 
 export function voteNotice(vote: StoredVote, change: "new" | "update"): VoteNotice {
   return {
-    voteId: vote.id,
-    deviceId: vote.deviceId,
-    createdAt: vote.createdAt,
-    updatedAt: vote.updatedAt,
+    generalComment: vote.generalComment,
     change,
     version: vote.versionId,
     country: vote.country,
     region: vote.region,
     road: vote.road,
     unsupervised: vote.unsupervised,
-    generalComment: vote.generalComment,
-    criteria: CRITERIA.map((item) => ({
-      id: item.id,
-      label: item.text,
-      score: vote.ratings[item.id]?.score ?? null,
-      comment: vote.ratings[item.id]?.comment ?? "",
-    })),
+    voteId: vote.id,
+    deviceId: vote.deviceId,
+    createdAt: vote.createdAt,
+    updatedAt: vote.updatedAt,
+    criteria: CRITERION_IDS.map((id) => {
+      const comment = vote.ratings[id]?.comment ?? "";
+      return {
+        id,
+        score: vote.ratings[id]?.score ?? null,
+        ...(comment ? { comment } : {}),
+      };
+    }),
   };
 }
 

@@ -4,6 +4,8 @@
  *   GET  /api/tad?op=config
  *   GET  /api/tad?op=results&version=&country=&region=&road=
  *   GET  /api/tad?op=comments&criterion=&version=&country=&region=&road=&offset=
+ *   GET  /api/tad?op=recover&code=&version=
+ *   GET  /api/tad?op=codeexport
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
@@ -26,7 +28,14 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
+import { exportRecoveryCodes } from "./codeexport.server.ts";
 import { notifyVote } from "./notify.server.ts";
+import {
+  formatRecoveryCode,
+  generateRecoveryCode,
+  hashRecoveryCode,
+  normalizeRecoveryCode,
+} from "./recovery.ts";
 import { allCriteriaSameScore, outlierCheckEnabled, reviewSubmission, SAME_SCORE_MESSAGE } from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
@@ -163,6 +172,30 @@ export async function handleTadRequest(
         if (!parsed.ok) return fail(request, 400, parsed.message);
         return json(request, 200, await store.results(parsed.value));
       }
+      if (op === "recover") {
+        if (!allow(`recover:${ip}`, 20, 10 * 60 * 1000)) {
+          return fail(request, 429, "Zu viele Versuche. Bitte kurz warten.");
+        }
+        const versionId = (url.searchParams.get("version") ?? "").trim();
+        if (!versionIds.has(versionId)) return fail(request, 400, "Unbekannte Version.");
+        const normalized = normalizeRecoveryCode(url.searchParams.get("code") ?? "");
+        if (!normalized) return fail(request, 404, "Code unbekannt.");
+        const vote = await store.findVoteByRecoveryHash(hashRecoveryCode(normalized), versionId);
+        if (!vote) return fail(request, 404, "Code unbekannt.");
+        return json(request, 200, {
+          deviceId: vote.deviceId,
+          version: vote.versionId,
+          country: vote.country,
+          region: vote.region,
+          road: vote.road,
+          unsupervised: vote.unsupervised,
+          generalComment: vote.generalComment,
+          ratings: vote.ratings,
+        });
+      }
+      if (op === "codeexport") {
+        return json(request, 200, await exportRecoveryCodes(store));
+      }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
         if (!parsed.ok) return fail(request, 400, parsed.message);
@@ -183,15 +216,47 @@ export async function handleTadRequest(
       }
       const parsed = parseVoteBody(await readJson(request), versionIds);
       if (!parsed.ok) return fail(request, 400, parsed.message);
-      if (allCriteriaSameScore(parsed.value.ratings)) return fail(request, 400, SAME_SCORE_MESSAGE);
+      let deviceId = parsed.value.deviceId;
+      if (parsed.value.recoveryCode) {
+        const found = await store.findVoteByRecoveryHash(
+          hashRecoveryCode(parsed.value.recoveryCode),
+          parsed.value.versionId,
+        );
+        if (!found) return fail(request, 404, "Code unbekannt.");
+        deviceId = found.deviceId;
+      }
+      const voteInput = {
+        deviceId,
+        versionId: parsed.value.versionId,
+        country: parsed.value.country,
+        region: parsed.value.region,
+        road: parsed.value.road,
+        unsupervised: parsed.value.unsupervised,
+        ratings: parsed.value.ratings,
+        generalComment: parsed.value.generalComment,
+      };
+      if (allCriteriaSameScore(voteInput.ratings)) return fail(request, 400, SAME_SCORE_MESSAGE);
       if (outlierCheckEnabled()) {
-        const prior = await store.votesForCountry(parsed.value.versionId, parsed.value.country);
-        const review = reviewSubmission(parsed.value.ratings, prior, parsed.value.deviceId);
+        const prior = await store.votesForCountry(voteInput.versionId, voteInput.country);
+        const review = reviewSubmission(voteInput.ratings, prior, voteInput.deviceId);
         if (!review.ok) return fail(request, 400, review.message);
       }
-      const result = await store.upsertVote(parsed.value);
+      const result = await store.upsertVote(voteInput);
+      let recoveryCode: string | undefined;
+      if (!result.vote.recoveryHash) {
+        const issued = generateRecoveryCode();
+        const normalized = normalizeRecoveryCode(issued);
+        if (normalized) {
+          await store.setRecoveryHash(result.vote.id, hashRecoveryCode(normalized));
+          recoveryCode = formatRecoveryCode(normalized);
+        }
+      }
       await notifyVote(result.vote, result.updated ? "update" : "new");
-      return json(request, result.updated ? 200 : 201, { ok: true, updated: result.updated });
+      return json(request, result.updated ? 200 : 201, {
+        ok: true,
+        updated: result.updated,
+        ...(recoveryCode ? { recoveryCode } : {}),
+      });
     }
 
     return new Response(null, {
