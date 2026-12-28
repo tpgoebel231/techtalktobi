@@ -12,13 +12,14 @@ const vote: StoredVote = {
   region: "Bayern",
   road: "autobahn",
   unsupervised: "nein",
+  generalComment: "",
   ratings: {},
   createdAt: "2026-12-27T08:00:00.000Z",
   updatedAt: "2026-12-27T08:00:00.000Z",
 };
 
 describe("TAD notify hook", () => {
-  it("signs the raw body with X-Hub-Signature-256 and does not throw", async () => {
+  it("signs the timestamp and raw body with X-Tad-Signature", async () => {
     const previousUrl = process.env.TAD_NOTIFY_URL;
     const previousSecret = process.env.TAD_NOTIFY_SECRET;
     process.env.TAD_NOTIFY_URL = "https://example.test/hook";
@@ -30,20 +31,66 @@ describe("TAD notify hook", () => {
       return new Response(null, { status: 204 });
     }) as typeof fetch;
     try {
-      notifyVote(vote, "new");
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await notifyVote(vote, "new");
       assert.equal(calls.length, 1);
       assert.equal(calls[0]?.headers.get("content-type"), "application/json");
-      assert.equal(calls[0]?.headers.get("x-tad-event"), "vote.created");
-      const expected = createHmac("sha256", "test-secret").update(calls[0]!.body).digest("hex");
-      assert.equal(calls[0]?.headers.get("x-hub-signature-256"), `sha256=${expected}`);
-      assert.equal(calls[0]?.headers.get("x-tad-signature"), null);
+      assert.equal(calls[0]?.headers.get("x-tad-event"), "vote.saved");
+      assert.equal(calls[0]?.headers.get("x-hub-signature-256"), null);
+      const header = calls[0]?.headers.get("x-tad-signature") ?? "";
+      const match = /^t=(\d+),v1=([0-9a-f]+)$/.exec(header);
+      assert.ok(match);
+      const expected = createHmac("sha256", "test-secret").update(`${match[1]}.${calls[0]!.body}`).digest("hex");
+      assert.equal(match[2], expected);
+      const payload = JSON.parse(calls[0]!.body) as { generalComment?: string };
+      assert.equal(payload.generalComment, "");
     } finally {
       globalThis.fetch = original;
       if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
       else process.env.TAD_NOTIFY_URL = previousUrl;
       if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
       else process.env.TAD_NOTIFY_SECRET = previousSecret;
+    }
+  });
+
+  it("replaces the previous notification webhook URL", async () => {
+    const previousUrl = process.env.TAD_NOTIFY_URL;
+    const previousSecret = process.env.TAD_NOTIFY_SECRET;
+    process.env.TAD_NOTIFY_URL = "https://api2.cursor.sh/automations/webhook/3ae065d1-a52a-5225-aa25-eaa9bed95dde";
+    process.env.TAD_NOTIFY_SECRET = "test-secret";
+    const calls: string[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = (async (url) => {
+      calls.push(String(url));
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    try {
+      await notifyVote(vote, "new");
+      assert.deepEqual(calls, ["https://api2.cursor.sh/automations/webhook/17112194-75ab-5ea8-8057-f1ba68ce6dd6"]);
+    } finally {
+      globalThis.fetch = original;
+      if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
+      else process.env.TAD_NOTIFY_URL = previousUrl;
+      if (previousSecret === undefined) delete process.env.TAD_NOTIFY_SECRET;
+      else process.env.TAD_NOTIFY_SECRET = previousSecret;
+    }
+  });
+
+  it("does not notify for a demo device", async () => {
+    const previousUrl = process.env.TAD_NOTIFY_URL;
+    process.env.TAD_NOTIFY_URL = "https://example.test/hook";
+    const original = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls += 1;
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    try {
+      await notifyVote({ ...vote, deviceId: "demo-it-general-0001", generalComment: "Nur Test." }, "new");
+      assert.equal(calls, 0);
+    } finally {
+      globalThis.fetch = original;
+      if (previousUrl === undefined) delete process.env.TAD_NOTIFY_URL;
+      else process.env.TAD_NOTIFY_URL = previousUrl;
     }
   });
 });

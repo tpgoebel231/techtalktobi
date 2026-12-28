@@ -26,6 +26,12 @@ export type BaselineVote = {
   ratings: Record<string, RatingValue>;
 };
 
+/** Off unless TAD_OUTLIER_CHECK is 1 or true. */
+export function outlierCheckEnabled(): boolean {
+  const value = process.env.TAD_OUTLIER_CHECK?.trim().toLowerCase() ?? "";
+  return value === "1" || value === "true";
+}
+
 export function reviewSubmission(
   ratings: Record<string, RatingValue>,
   priorVotes: BaselineVote[],

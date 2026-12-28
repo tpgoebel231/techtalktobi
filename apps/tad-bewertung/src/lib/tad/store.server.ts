@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { sql } from "../db.ts";
-import { CRITERION_IDS, LIMITS, VERSION_LABELS, type CountryId } from "./catalog.ts";
+import { COUNTRIES, CRITERION_IDS, LIMITS, VERSION_LABELS, type CountryId } from "./catalog.ts";
 import type { RatingValue, ResultFilters, VoteInput } from "./model.ts";
 
 export type TadVersion = {
@@ -78,10 +78,13 @@ export function commentIdFor(voteId: string, criterionId: string): string {
 
 function labelsFor(id: string, fallbackDe?: string, fallbackCh?: string): Record<CountryId, string> {
   const configured = VERSION_LABELS[id];
-  return {
-    DE: configured?.DE ?? fallbackDe ?? id,
-    CH: configured?.CH ?? fallbackCh ?? id,
-  };
+  const fallback = fallbackDe ?? fallbackCh ?? id;
+  return Object.fromEntries(
+    COUNTRIES.map((country) => [
+      country.id,
+      configured?.[country.id] ?? (country.id === "DE" ? fallbackDe : country.id === "CH" ? fallbackCh : undefined) ?? fallback,
+    ]),
+  ) as Record<CountryId, string>;
 }
 
 function filterSql(filters: ResultFilters, startIndex: number): { clause: string; params: unknown[] } {
@@ -144,7 +147,7 @@ function summarize(votes: StoredVote[]): ResultsPayload {
 function commentsFromVotes(votes: StoredVote[], criterionId: string): CommentItem[] {
   const items: CommentItem[] = [];
   for (const vote of votes) {
-    const comment = vote.ratings[criterionId]?.comment ?? "";
+    const comment = criterionId === "general" ? vote.generalComment : (vote.ratings[criterionId]?.comment ?? "");
     if (!comment) continue;
     items.push({
       id: commentIdFor(vote.id, criterionId),
@@ -213,6 +216,7 @@ type VoteRow = {
   road: string;
   unsupervised: string;
   ratings: unknown;
+  general_comment: string | null;
   created_at: unknown;
   updated_at: unknown;
 };
@@ -227,6 +231,7 @@ function rowToVote(row: VoteRow): StoredVote {
     road: row.road as StoredVote["road"],
     unsupervised: row.unsupervised as StoredVote["unsupervised"],
     ratings: asJson<Record<string, RatingValue>>(row.ratings),
+    generalComment: row.general_comment ?? "",
     createdAt: iso(row.created_at),
     updatedAt: iso(row.updated_at),
   };
@@ -236,7 +241,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
   async function loadVotes(filters: ResultFilters): Promise<StoredVote[]> {
     const { clause, params } = filterSql(filters, 1);
     const rows = await query<VoteRow>(
-      `select id, device_id, version_id, country, region, road, unsupervised, ratings, created_at, updated_at
+      `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, created_at, updated_at
        from tad_votes where ${clause}`,
       params,
     );
@@ -255,7 +260,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
     },
     async upsertVote(vote) {
       const existing = await query<VoteRow>(
-        `select id, device_id, version_id, country, region, road, unsupervised, ratings, created_at, updated_at
+        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, created_at, updated_at
          from tad_votes where device_id = $1 and version_id = $2`,
         [vote.deviceId, vote.versionId],
       );
@@ -263,7 +268,8 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       if (existing[0]) {
         await query(
           `update tad_votes set
-             country = $3, region = $4, road = $5, unsupervised = $6, ratings = $7::jsonb, updated_at = $8::timestamptz
+             country = $3, region = $4, road = $5, unsupervised = $6, ratings = $7::jsonb,
+             general_comment = $8, updated_at = $9::timestamptz
            where device_id = $1 and version_id = $2`,
           [
             vote.deviceId,
@@ -273,6 +279,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
             vote.road,
             vote.unsupervised,
             JSON.stringify(vote.ratings),
+            vote.generalComment,
             now,
           ],
         );
@@ -285,8 +292,8 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       const id = newId();
       await query(
         `insert into tad_votes
-           (id, device_id, version_id, country, region, road, unsupervised, ratings, created_at, updated_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::timestamptz, $10::timestamptz)`,
+           (id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, created_at, updated_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10::timestamptz, $11::timestamptz)`,
         [
           id,
           vote.deviceId,
@@ -296,6 +303,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
           vote.road,
           vote.unsupervised,
           JSON.stringify(vote.ratings),
+          vote.generalComment,
           now,
           now,
         ],
