@@ -50,6 +50,7 @@ export interface TadStore {
   setRecoveryHash(voteId: string, recoveryHash: string): Promise<void>;
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
+  commentCounts(filters: ResultFilters): Promise<{ counts: Record<string, number> }>;
   comments(
     filters: ResultFilters,
     criterionId: string,
@@ -142,6 +143,18 @@ function summarize(votes: StoredVote[]): ResultsPayload {
   };
 }
 
+function countComments(votes: StoredVote[]): { counts: Record<string, number> } {
+  const counts: Record<string, number> = { general: 0 };
+  for (const id of CRITERION_IDS) counts[id] = 0;
+  for (const vote of votes) {
+    if (vote.generalComment) counts.general += 1;
+    for (const id of CRITERION_IDS) {
+      if (vote.ratings[id]?.comment) counts[id] += 1;
+    }
+  }
+  return { counts };
+}
+
 function commentsFromVotes(votes: StoredVote[], criterionId: string): CommentItem[] {
   const items: CommentItem[] = [];
   for (const vote of votes) {
@@ -206,6 +219,9 @@ export function createMemoryTadStore(
     },
     async results(filters) {
       return summarize(matching(filters));
+    },
+    async commentCounts(filters) {
+      return countComments(matching(filters));
     },
     async comments(filters, criterionId, offset) {
       const items = commentsFromVotes(matching(filters), criterionId);
@@ -346,6 +362,9 @@ export function createSqlTadStore(query: QueryFn): TadStore {
     },
     async results(filters) {
       return summarize(await loadVotes(filters));
+    },
+    async commentCounts(filters) {
+      return countComments(await loadVotes(filters));
     },
     async comments(filters, criterionId, offset) {
       const items = commentsFromVotes(await loadVotes(filters), criterionId);

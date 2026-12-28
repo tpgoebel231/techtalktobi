@@ -4,6 +4,7 @@
  *   GET  /api/tad?op=config
  *   GET  /api/tad?op=results&version=&country=&region=&road=
  *   GET  /api/tad?op=comments&criterion=&version=&country=&region=&road=&offset=
+ *   GET  /api/tad?op=commentcounts&version=&country=&region=&road=
  *   GET  /api/tad?op=recover&code=&version=
  *   POST /api/tad   vote or update
  *
@@ -76,18 +77,20 @@ function corsHeaders(request: Request): Record<string, string> {
   return headers;
 }
 
-function json(request: Request, status: number, body: unknown): Response {
+function json(request: Request, status: number, body: unknown, cacheControl = "no-store"): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
+      "cache-control": cacheControl,
       "x-content-type-options": "nosniff",
       "referrer-policy": "no-referrer",
       ...corsHeaders(request),
     },
   });
 }
+
+const PUBLIC_READ_CACHE = "public, max-age=30";
 
 function fail(request: Request, status: number, message: string): Response {
   return json(request, status, {
@@ -141,10 +144,10 @@ export async function handleTadRequest(
     const versionIds = new Set(versions.map((item) => item.id));
 
     if (method === "GET") {
-      if (!allow(`read:${ip}`, 120, 10 * 60 * 1000)) {
+      const op = url.searchParams.get("op") ?? "config";
+      if (op !== "recover" && !allow(`read:${ip}`, 600, 10 * 60 * 1000)) {
         return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
       }
-      const op = url.searchParams.get("op") ?? "config";
       if (op === "config") {
         return json(request, 200, {
           versions: versions.map((item) => ({ id: item.id, labels: item.labels })),
@@ -163,12 +166,17 @@ export async function handleTadRequest(
           unsupervisedLabel: UNSUPERVISED_LABEL,
           commentMax: LIMITS.commentChars,
           minVotesForAverage: LIMITS.minVotesForAverage,
-        });
+        }, PUBLIC_READ_CACHE);
       }
       if (op === "results") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
         if (!parsed.ok) return fail(request, 400, parsed.message);
-        return json(request, 200, await store.results(parsed.value));
+        return json(request, 200, await store.results(parsed.value), PUBLIC_READ_CACHE);
+      }
+      if (op === "commentcounts") {
+        const parsed = parseResultFilters(url.searchParams, versionIds);
+        if (!parsed.ok) return fail(request, 400, parsed.message);
+        return json(request, 200, await store.commentCounts(parsed.value), PUBLIC_READ_CACHE);
       }
       if (op === "recover") {
         if (!allow(`recover:${ip}`, 20, 10 * 60 * 1000)) {
