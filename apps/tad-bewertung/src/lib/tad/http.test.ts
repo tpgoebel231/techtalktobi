@@ -59,16 +59,23 @@ describe("TAD API", () => {
     assert.equal(response.headers.get("access-control-allow-origin"), "https://tadtracker.org");
     const body = (await response.json()) as {
       versions: { id: string; labels: Record<string, string> }[];
-      countries: { id: string }[];
+      countries: { id: string; approvedOn: string | null }[];
+      allCountries: { id: string; approvedOn: string | null }[];
+      regions: Record<string, string[]>;
       criteria: { text: string }[];
     };
     assert.equal(body.versions[0]?.id, "tad-14.3.13");
     assert.equal(body.versions[0]?.labels.DE, "TAD 14.3.13");
     assert.equal(body.versions[0]?.labels.IT, "TAD 14.3.13");
     assert.deepEqual(
-      body.countries.map((item) => item.id),
+      body.countries.map((item) => item.id).sort(),
       ["BE", "CH", "CZ", "DE", "DK", "EE", "FI", "HR", "IT", "LT", "LV", "NL", "SI", "SK"],
     );
+    assert.equal(body.countries.every((item) => Boolean(item.approvedOn)), true);
+    assert.equal(body.countries.some((item) => item.id === "AT"), false);
+    assert.equal(body.allCountries.some((item) => item.id === "AT" && item.approvedOn === null), true);
+    assert.equal(body.regions.AT, undefined);
+    assert.equal(body.regions.DE?.includes("Bayern"), true);
     assert.equal(body.criteria.length, 37);
     const dumped = JSON.stringify(body);
     assert.equal(dumped.includes("2026.45.100"), false);

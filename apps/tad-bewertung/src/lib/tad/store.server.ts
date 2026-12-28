@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { sql } from "../db.ts";
-import { COUNTRIES, CRITERION_IDS, LIMITS, VERSION_LABELS, type CountryId } from "./catalog.ts";
+import { COUNTRIES, CRITERION_IDS, LIMITS, defaultVersionLabel, versionLabels, type CountryId } from "./catalog.ts";
 import type { RatingValue, ResultFilters, VoteInput } from "./model.ts";
 
 export type TadVersion = {
@@ -77,14 +77,9 @@ export function commentIdFor(voteId: string, criterionId: string): string {
 }
 
 function labelsFor(id: string, fallbackDe?: string, fallbackCh?: string): Record<CountryId, string> {
-  const configured = VERSION_LABELS[id];
-  const fallback = fallbackDe ?? fallbackCh ?? id;
-  return Object.fromEntries(
-    COUNTRIES.map((country) => [
-      country.id,
-      configured?.[country.id] ?? (country.id === "DE" ? fallbackDe : country.id === "CH" ? fallbackCh : undefined) ?? fallback,
-    ]),
-  ) as Record<CountryId, string>;
+  const labels = versionLabels(id);
+  const fallback = fallbackDe ?? fallbackCh ?? defaultVersionLabel(id);
+  return Object.fromEntries(COUNTRIES.map((country) => [country.id, labels[country.id] ?? fallback]));
 }
 
 function filterSql(filters: ResultFilters, startIndex: number): { clause: string; params: unknown[] } {
