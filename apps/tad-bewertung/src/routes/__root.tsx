@@ -7,7 +7,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TAD WIKI · TechTalkTobi" },
+      { title: "TAD Tracker · TechTalkTobi" },
       { name: "theme-color", content: "#0B0D11" },
       { property: "og:title", content: "tad-bewertung" },
       { property: "og:image", content: "/og.jpg" },
@@ -20,7 +20,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Schnittstelle für die öffentliche TAD-Bewertung auf techtalktobi.com. Tesla Assisted Driving ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
+          "Schnittstelle für die öffentliche TAD-Bewertung auf tadtracker.org. Tesla Assisted Driving ist ein überwachtes Fahrerassistenzsystem der Stufe 2.",
       },
     ],
     links: [

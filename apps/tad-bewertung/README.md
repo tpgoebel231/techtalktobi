@@ -1,7 +1,7 @@
 # TAD-Bewertung
 
 Backend for the public Tesla Assisted Driving rating page at
-https://techtalktobi.com/tad-wiki.
+https://tadtracker.org.
 
 Anyone can vote. There is no sign-in and no password. Votes live in Postgres.
 CORS allows https://techtalktobi.com and https://www.techtalktobi.com.
