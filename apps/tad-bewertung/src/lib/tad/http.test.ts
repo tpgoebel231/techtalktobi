@@ -64,6 +64,8 @@ describe("TAD API", () => {
       allCountries: { id: string; approvedOn: string | null }[];
       regions: Record<string, string[]>;
       criteria: { text: string }[];
+      groups: string[];
+      sections: { id: string; label: string; labelEn: string; criteria: string[] }[];
     };
     assert.deepEqual(
       body.versions.map((item) => item.id),
@@ -87,6 +89,19 @@ describe("TAD API", () => {
     assert.equal(body.allCountries.some((item) => item.id === "AT" && item.approvedOn === null), true);
     assert.equal(body.regions.AT, undefined);
     assert.equal(body.regions.DE?.includes("Bayern"), true);
+    assert.deepEqual(body.groups, ["Standardsituationen", "Ausnahmesituationen", "Gesamtwertungen"]);
+    assert.deepEqual(
+      body.sections.map((item) => item.id),
+      ["standard", "exception", "overall"],
+    );
+    assert.equal(body.sections[0]?.label, "Standardsituationen");
+    assert.equal(body.sections[0]?.labelEn, "Standard situations");
+    assert.equal(body.sections[1]?.labelEn, "Edge cases");
+    assert.equal(body.sections[2]?.labelEn, "Overall ratings");
+    assert.equal(body.sections[0]?.criteria[0], "c5");
+    assert.equal(body.sections[1]?.criteria[0], "c29");
+    assert.deepEqual(body.sections[2]?.criteria, ["c39", "c40", "c41", "c42"]);
+    assert.equal(body.sections.flatMap((item) => item.criteria).length, 37);
     assert.equal(body.criteria.length, 37);
     assert.equal((body as { minScoredCriteria?: number }).minScoredCriteria, 19);
     const dumped = JSON.stringify(body);

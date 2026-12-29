@@ -23,6 +23,7 @@ import {
   DEVICE_ID_RE,
   GROUPS,
   LIMITS,
+  SECTIONS,
   RARE_FOOTNOTE,
   REGIONS,
   ROADS,
@@ -179,6 +180,7 @@ export async function handleTadRequest(
           })),
           criteria: CRITERIA,
           groups: GROUPS,
+          sections: SECTIONS,
           countries: COUNTRIES,
           regions: REGIONS,
           allCountries: CATALOG.map((country) => ({

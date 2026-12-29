@@ -1,5 +1,5 @@
 import { verify } from "node:crypto";
-import { CRITERION_IDS, CRITERION_ID_SET } from "./catalog.ts";
+import { SECTION_ID_SET, SECTION_IDS } from "./catalog.ts";
 
 /** Public Ed25519 key for signed summary uploads. */
 export const SUMMARY_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
@@ -7,7 +7,7 @@ MCowBQYDK2VwAyEAe9XCTZLm34uX3PzT4CRR9816nYhYI57S23xUO8jdAqI=
 -----END PUBLIC KEY-----`;
 
 export const SUMMARY_LANGS = new Set(["de", "en"]);
-export const SUMMARY_SECTION_IDS = [...CRITERION_IDS, "general"];
+export const SUMMARY_SECTION_IDS = [...SECTION_IDS, "general"];
 export const SUMMARY_TEXT_MAX = 1500;
 export const SUMMARY_REPLAY_MS = 15 * 60 * 1000;
 export const SUMMARY_BODY_BYTES = 128_000;
@@ -93,7 +93,7 @@ export function parseSummaryBody(
     }
     const item = entry as Record<string, unknown>;
     const section = typeof item.section === "string" ? item.section.trim() : "";
-    if (section !== "general" && !CRITERION_ID_SET.has(section)) {
+    if (section !== "general" && !SECTION_ID_SET.has(section)) {
       return { ok: false, message: "Unbekannter Abschnitt." };
     }
     if (seen.has(section)) return { ok: false, message: "Abschnitt doppelt." };
