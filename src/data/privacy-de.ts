@@ -10,7 +10,7 @@ export const privacyDe: PrivacyPage = {
   description:
     "Wie Tobias Goebel den Zugriff auf die Google- und YouTube-API über TechTalkTobi nutzt, um seine eigenen YouTube-Kanäle zu verwalten.",
   blocks: [
-    { p: "Stand: 9. November 2026" },
+    { p: "Stand: 29. Dezember 2026" },
 
     { h2: "Wer das betreibt" },
     {
@@ -65,6 +65,10 @@ export const privacyDe: PrivacyPage = {
     },
     {
       p: "Auf tadtracker.org wird außerdem Google Analytics 4 eingesetzt, ein Webanalysedienst der Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google Analytics ist dort mit dem Google Consent Mode v2 eingebunden: Standardmäßig sind alle Speicher abgelehnt. Erst wenn Sie im Cookie-Banner auf Akzeptieren klicken, wird analytics_storage erlaubt und Google Analytics setzt Cookies, um die Nutzung der Seite zu messen, etwa Seitenaufrufe und abgegebene Bewertungen. Inhalte von Kommentaren und andere persönliche Angaben werden dabei nicht an Google Analytics übermittelt. Google Analytics 4 speichert und protokolliert keine IP-Adressen. Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen, indem Sie im Seitenfuß auf Cookie-Einstellungen klicken und dort Ablehnen wählen. Ihre Auswahl wird nur in Ihrem Browser (localStorage) gespeichert. Wie Google mit diesen Daten umgeht, steht in der Datenschutzerklärung von Google (https://policies.google.com/privacy).",
+    },
+
+    {
+      p: "Öffentliche Kommentare zu den Bewertungen werden einmal täglich ohne Gerätekennung, Region oder andere Angaben an Google (Gemini API) übermittelt, um daraus eine Zusammenfassung pro Bereich zu erstellen, die auf tadtracker.org angezeigt wird.",
     },
 
     { h2: "Kontakt" },

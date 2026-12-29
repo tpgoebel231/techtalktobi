@@ -19,7 +19,7 @@ export const privacyEn: PrivacyPage = {
   description:
     "How Tobias Goebel uses Google and YouTube API access on TechTalkTobi to manage his own YouTube channels.",
   blocks: [
-    { p: "Last updated: November 9, 2026" },
+    { p: "Last updated: December 29, 2026" },
 
     { h2: "Who operates this" },
     {
@@ -60,6 +60,11 @@ export const privacyEn: PrivacyPage = {
     },
     {
       p: "The German Live in Bonn pages have their own Datenschutzerklärung at https://techtalktobi.com/de/datenschutz.",
+    },
+
+    { h2: "TAD Tracker" },
+    {
+      p: "Public rating comments are sent once a day, without device ID, region or other details, to Google (Gemini API) to create a summary per section that is shown on tadtracker.org.",
     },
 
     { h2: "Contact" },

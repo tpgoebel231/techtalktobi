@@ -110,7 +110,7 @@ test("DE media document title is Medien", () => {
   assert.match(source("src/routes/$locale/media/index.tsx"), /Medien · TechTalkTobi/);
 });
 
-test("German privacy page has the approved TAD-Bewertung section, English does not", async () => {
+test("German privacy page has the approved TAD-Bewertung section and bilingual AI summary disclosure", async () => {
   const deSrc = source("src/data/privacy-de.ts").replace(
     /import type \{ PrivacyPage \} from "@\/data\/privacy-en";\n/,
     "",
@@ -135,6 +135,17 @@ test("German privacy page has the approved TAD-Bewertung section, English does n
   assert.match(ga, /localStorage/);
   assert.match(ga, /https:\/\/policies\.google\.com\/privacy/);
   assert.doesNotMatch(ga, /\u2014|\u2013/);
+  const aiDe = "Öffentliche Kommentare zu den Bewertungen werden einmal täglich ohne Gerätekennung, Region oder andere Angaben an Google (Gemini API) übermittelt, um daraus eine Zusammenfassung pro Bereich zu erstellen, die auf tadtracker.org angezeigt wird.";
+  const aiEn = "Public rating comments are sent once a day, without device ID, region or other details, to Google (Gemini API) to create a summary per section that is shown on tadtracker.org.";
+  assert.equal(privacyDe.blocks[i + 4].p, aiDe);
+  assert.equal(privacyDe.blocks[i + 5].h2, "Kontakt");
   const { privacyEn } = await loadTs("src/data/privacy-en.ts", "privacy-en.ts");
   assert.ok(!privacyEn.blocks.some((b) => "h2" in b && b.h2 === "TAD-Bewertung"));
+  const j = privacyEn.blocks.findIndex((b) => "h2" in b && b.h2 === "TAD Tracker");
+  assert.ok(j >= 0, "TAD Tracker heading missing");
+  assert.equal(privacyEn.blocks[j + 1].p, aiEn);
+  assert.equal(privacyEn.blocks[j + 2].h2, "Contact");
+  assert.doesNotMatch(aiDe + aiEn, /\u2014|\u2013/);
+  assert.equal(privacyDe.blocks[0].p, "Stand: 29. Dezember 2026");
+  assert.equal(privacyEn.blocks[0].p, "Last updated: December 29, 2026");
 });
