@@ -73,7 +73,7 @@ export const privacyDe: PrivacyPage = {
 
     { h2: "Newsletter und Update-Mails (TAD Tracker)" },
     {
-      p: "Wenn du dich auf tadtracker.org für Mails anmeldest (neue TAD-Version bewertbar und/oder wöchentlicher Community-Newsletter), verarbeiten wir deine E-Mail-Adresse, die gewählten Themen, den Zeitpunkt von Anmeldung und Bestätigung sowie die IP-Adresse bei der Anmeldung als Nachweis deiner Einwilligung. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit über den Abmeldelink in jeder Mail widerrufen kannst. Die Anmeldung läuft per Double Opt-in. Versand und Speicherung übernimmt Brevo (Brevo GmbH, Köpenicker Str. 126, 10179 Berlin) als Auftragsverarbeiter auf Grundlage eines Auftragsverarbeitungsvertrags. Wir speichern die Daten bis zu deiner Abmeldung. Öffnungs- und Klickraten werten wir nicht aus.",
+      p: "Wenn Sie sich auf tadtracker.org für Mails anmelden (neue TAD-Version bewertbar und/oder wöchentlicher Community-Newsletter), verarbeiten wir Ihre E-Mail-Adresse, die gewählten Themen, den Zeitpunkt von Anmeldung und Bestätigung sowie die IP-Adresse bei der Anmeldung als Nachweis Ihrer Einwilligung. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit über den Abmeldelink in jeder Mail widerrufen können. Die Anmeldung läuft per Double Opt-in. Versand und Speicherung übernimmt Brevo (Brevo GmbH, Köpenicker Str. 126, 10179 Berlin) als Auftragsverarbeiter auf Grundlage eines Auftragsverarbeitungsvertrags. Wir speichern die Daten bis zu Ihrer Abmeldung. Öffnungs- und Klickraten werten wir nicht aus.",
     },
 
     { h2: "Kontakt" },
