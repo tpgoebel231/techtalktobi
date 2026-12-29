@@ -35,7 +35,15 @@ import {
   hashRecoveryCode,
   normalizeRecoveryCode,
 } from "./recovery.ts";
-import { allCriteriaSameScore, outlierCheckEnabled, reviewSubmission, SAME_SCORE_MESSAGE } from "./outlier.ts";
+import {
+  allCriteriaSameScore,
+  MIN_SCORED_CRITERIA,
+  MIN_SCORED_MESSAGE,
+  outlierCheckEnabled,
+  reviewSubmission,
+  SAME_SCORE_MESSAGE,
+  scoredCriteriaCount,
+} from "./outlier.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
 type Hit = { at: number };
@@ -92,10 +100,11 @@ function json(request: Request, status: number, body: unknown, cacheControl = "n
 
 const PUBLIC_READ_CACHE = "public, max-age=30";
 
-function fail(request: Request, status: number, message: string): Response {
+function fail(request: Request, status: number, message: string, code?: string): Response {
   return json(request, status, {
     error: status === 404 ? "not_found" : status === 429 ? "rate_limited" : "error",
     message,
+    ...(code ? { code } : {}),
   });
 }
 
@@ -166,6 +175,7 @@ export async function handleTadRequest(
           unsupervisedLabel: UNSUPERVISED_LABEL,
           commentMax: LIMITS.commentChars,
           minVotesForAverage: LIMITS.minVotesForAverage,
+          minScoredCriteria: MIN_SCORED_CRITERIA,
         }, PUBLIC_READ_CACHE);
       }
       if (op === "results") {
@@ -238,6 +248,9 @@ export async function handleTadRequest(
         ratings: parsed.value.ratings,
         generalComment: parsed.value.generalComment,
       };
+      if (scoredCriteriaCount(voteInput.ratings) < MIN_SCORED_CRITERIA) {
+        return fail(request, 400, MIN_SCORED_MESSAGE, "min_scored");
+      }
       if (allCriteriaSameScore(voteInput.ratings)) return fail(request, 400, SAME_SCORE_MESSAGE);
       if (outlierCheckEnabled()) {
         const prior = await store.votesForCountry(voteInput.versionId, voteInput.country);

@@ -78,6 +78,7 @@ describe("TAD API", () => {
     assert.equal(body.regions.AT, undefined);
     assert.equal(body.regions.DE?.includes("Bayern"), true);
     assert.equal(body.criteria.length, 37);
+    assert.equal((body as { minScoredCriteria?: number }).minScoredCriteria, 19);
     const dumped = JSON.stringify(body);
     assert.equal(dumped.includes("2026.45.100"), false);
     assert.equal(dumped.includes("Angehaltener Schulbus"), false);
@@ -115,7 +116,7 @@ describe("TAD API", () => {
     }
   });
 
-  it("keeps the outlier check off unless TAD_OUTLIER_CHECK is on", async () => {
+  it("runs the outlier check by default and turns it off only for 0 or false", async () => {
     const previous = process.env.TAD_OUTLIER_CHECK;
     delete process.env.TAD_OUTLIER_CHECK;
     try {
@@ -131,15 +132,6 @@ describe("TAD API", () => {
       const deviant = Object.fromEntries(
         CRITERION_IDS.map((id, index) => [id, { score: index < 6 ? 0 : 8, comment: "" }]),
       );
-      const accepted = await handleTadRequest(
-        request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_outlieroff01", ratings: deviant }), {
-          "x-forwarded-for": "198.51.100.50",
-        }),
-        store,
-      );
-      assert.equal(accepted.status, 201);
-
-      process.env.TAD_OUTLIER_CHECK = "1";
       const rejected = await handleTadRequest(
         request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_outlieron001", ratings: deviant }), {
           "x-forwarded-for": "198.51.100.51",
@@ -147,10 +139,72 @@ describe("TAD API", () => {
         store,
       );
       assert.equal(rejected.status, 400);
+      const rejectedBody = (await rejected.json()) as { error: string; message: string; code?: string };
+      assert.equal(rejectedBody.error, "error");
+      assert.equal(rejectedBody.code, undefined);
+      assert.match(rejectedBody.message, /nicht gespeichert/);
+
+      process.env.TAD_OUTLIER_CHECK = "0";
+      const accepted = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_outlieroff01", ratings: deviant }), {
+          "x-forwarded-for": "198.51.100.50",
+        }),
+        store,
+      );
+      assert.equal(accepted.status, 201);
     } finally {
       if (previous === undefined) delete process.env.TAD_OUTLIER_CHECK;
       else process.env.TAD_OUTLIER_CHECK = previous;
     }
+  });
+
+  it("rejects a vote with fewer than half the criteria scored, including a re-vote", async () => {
+    const tooFew = Object.fromEntries(
+      CRITERION_IDS.map((id, index) => [id, { score: index < 18 ? 8 : null, comment: "" }]),
+    );
+    const rejected = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ ratings: tooFew }), {
+        "x-forwarded-for": "203.0.113.61",
+      }),
+      store,
+    );
+    assert.equal(rejected.status, 400);
+    assert.deepEqual(await rejected.json(), {
+      error: "error",
+      message: "Bitte mindestens 19 der 37 Kriterien benoten. Die Stimme wurde nicht gespeichert.",
+      code: "min_scored",
+    });
+
+    const saved = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody(), { "x-forwarded-for": "203.0.113.62" }),
+      store,
+    );
+    assert.equal(saved.status, 201);
+    const revote = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ ratings: tooFew }), {
+        "x-forwarded-for": "203.0.113.63",
+      }),
+      store,
+    );
+    assert.equal(revote.status, 400);
+    const body = (await revote.json()) as { code?: string };
+    assert.equal(body.code, "min_scored");
+  });
+
+  it("rejects the same score even when one criterion is skipped", async () => {
+    const same = Object.fromEntries(
+      CRITERION_IDS.map((id, index) => [id, { score: index === 0 ? null : 7, comment: "" }]),
+    );
+    const rejected = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ ratings: same }), {
+        "x-forwarded-for": "203.0.113.64",
+      }),
+      store,
+    );
+    assert.equal(rejected.status, 400);
+    const body = (await rejected.json()) as { message: string; code?: string };
+    assert.equal(body.message, "Bitte nicht bei jedem Kriterium dieselbe Note vergeben. Die Stimme wurde nicht gespeichert.");
+    assert.equal(body.code, undefined);
   });
 
   it("rejects a foreign origin", async () => {
