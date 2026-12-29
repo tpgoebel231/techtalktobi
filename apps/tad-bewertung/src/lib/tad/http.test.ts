@@ -59,15 +59,25 @@ describe("TAD API", () => {
     assert.equal(response.headers.get("access-control-allow-origin"), "https://tadtracker.org");
     assert.equal(response.headers.get("cache-control"), "public, max-age=30");
     const body = (await response.json()) as {
-      versions: { id: string; labels: Record<string, string> }[];
+      versions: { id: string; labels: Record<string, string>; releasedOn: string | null; sortOrder: number; current: boolean }[];
       countries: { id: string; approvedOn: string | null }[];
       allCountries: { id: string; approvedOn: string | null }[];
       regions: Record<string, string[]>;
       criteria: { text: string }[];
     };
-    assert.equal(body.versions[0]?.id, "tad-14.3.13");
-    assert.equal(body.versions[0]?.labels.DE, "TAD 14.3.13");
-    assert.equal(body.versions[0]?.labels.IT, "TAD 14.3.13");
+    assert.deepEqual(
+      body.versions.map((item) => item.id),
+      ["tad-14.2.2.5", "tad-14.2.2.6", "tad-14.2.2.7", "tad-14.3.13"],
+    );
+    assert.equal(body.versions[0]?.labels.DE, "FSD (Supervised) 14.2.2.5");
+    assert.equal(body.versions[1]?.labels.DE, "FSD (Supervised) 14.2.2.6");
+    assert.equal(body.versions[2]?.labels.DE, "TAD 14.2.2.7");
+    assert.equal(body.versions[3]?.labels.DE, "TAD 14.3.13");
+    assert.equal(body.versions[3]?.labels.IT, "TAD 14.3.13");
+    assert.equal(body.versions[3]?.current, true);
+    assert.equal(body.versions.filter((item) => item.current).length, 1);
+    assert.equal(body.versions[0]?.releasedOn, "2026-04-01");
+    assert.equal(body.versions[3]?.releasedOn, "2026-12-04");
     assert.deepEqual(
       body.countries.map((item) => item.id).sort(),
       ["BE", "CH", "CZ", "DE", "DK", "EE", "FI", "HR", "IT", "LT", "LV", "NL", "SI", "SK"],
@@ -236,6 +246,56 @@ describe("TAD API", () => {
     const payload = (await second.json()) as { updated: boolean; recoveryCode?: string };
     assert.equal(payload.updated, true);
     assert.equal(payload.recoveryCode, undefined);
+  });
+
+  it("accepts an older version and keeps recovery codes per version", async () => {
+    const saved = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ versionId: "tad-14.2.2.5" }), {
+        "x-forwarded-for": "203.0.113.71",
+      }),
+      store,
+    );
+    assert.equal(saved.status, 201);
+    const created = (await saved.json()) as { recoveryCode: string };
+    const recovered = await handleTadRequest(
+      request(
+        "GET",
+        `http://localhost/api/tad?op=recover&code=${created.recoveryCode}&version=tad-14.2.2.5`,
+      ),
+      store,
+    );
+    assert.equal(recovered.status, 200);
+    const body = (await recovered.json()) as { version: string };
+    assert.equal(body.version, "tad-14.2.2.5");
+    const other = await handleTadRequest(
+      request(
+        "GET",
+        `http://localhost/api/tad?op=recover&code=${created.recoveryCode}&version=tad-14.3.13`,
+      ),
+      store,
+    );
+    assert.equal(other.status, 404);
+    const results = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=results&version=tad-14.2.2.5"),
+      store,
+    );
+    assert.equal(results.status, 200);
+    const counts = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=commentcounts&version=tad-14.2.2.7"),
+      store,
+    );
+    assert.equal(counts.status, 200);
+    const comments = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.2.2.6&criterion=c5"),
+      store,
+    );
+    assert.equal(comments.status, 200);
+    const summaries = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=summaries&version=tad-14.2.2.5&lang=de"),
+      store,
+    );
+    assert.equal(summaries.status, 200);
+    assert.deepEqual(await summaries.json(), { summaries: [] });
   });
 
   it("recovers a vote by code and overwrites it with that code", async () => {

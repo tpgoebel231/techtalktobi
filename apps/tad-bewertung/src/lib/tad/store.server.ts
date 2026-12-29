@@ -1,11 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { sql } from "../db.ts";
-import { COUNTRIES, CRITERION_IDS, LIMITS, defaultVersionLabel, versionLabels, type CountryId } from "./catalog.ts";
+import { COUNTRIES, CRITERION_IDS, LIMITS, VERSION_CATALOG, defaultVersionLabel, versionLabels, type CountryId } from "./catalog.ts";
 import type { RatingValue, ResultFilters, VoteInput } from "./model.ts";
 
 export type TadVersion = {
   id: string;
   labels: Record<CountryId, string>;
+  releasedOn: string | null;
+  sortOrder: number;
+  current: boolean;
 };
 
 export type StoredVote = VoteInput & {
@@ -182,9 +185,17 @@ function commentsFromVotes(votes: StoredVote[], criterionId: string): CommentIte
   return items.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
 }
 
-export function createMemoryTadStore(
-  versions: TadVersion[] = [{ id: "tad-14.3.13", labels: labelsFor("tad-14.3.13") }],
-): TadStore {
+function catalogVersions(): TadVersion[] {
+  return VERSION_CATALOG.map((item) => ({
+    id: item.id,
+    labels: labelsFor(item.id),
+    releasedOn: item.releasedOn,
+    sortOrder: item.sortOrder,
+    current: item.current,
+  }));
+}
+
+export function createMemoryTadStore(versions: TadVersion[] = catalogVersions()): TadStore {
   const votes = new Map<string, StoredVote>();
   const summaries = new Map<string, { section: string; text: string; commentCount: number; model: string; generatedAt: string }>();
   const keyOf = (deviceId: string, versionId: string) => `${deviceId}::${versionId}`;
@@ -304,12 +315,24 @@ export function createSqlTadStore(query: QueryFn): TadStore {
 
   return {
     async listVersions() {
-      const rows = await query<{ id: string; label: string; label_de: string | null; label_ch: string | null }>(
-        `select id, label, label_de, label_ch from tad_versions where active = true order by sort_order, id`,
+      const rows = await query<{
+        id: string;
+        label: string;
+        label_de: string | null;
+        label_ch: string | null;
+        released_on: unknown;
+        sort_order: number;
+        is_current: boolean;
+      }>(
+        `select id, label, label_de, label_ch, released_on, sort_order, is_current
+         from tad_versions where active = true order by sort_order, id`,
       );
       return rows.map((row) => ({
         id: row.id,
         labels: labelsFor(row.id, row.label_de ?? row.label, row.label_ch ?? row.label),
+        releasedOn: row.released_on == null ? null : iso(row.released_on).slice(0, 10),
+        sortOrder: Number(row.sort_order),
+        current: Boolean(row.is_current),
       }));
     },
     async upsertVote(vote) {

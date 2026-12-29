@@ -139,5 +139,7 @@ describe("European country catalog", () => {
     assert.equal(approvedCountries(opened).some((country) => country.id === "AT"), true);
     assert.equal(regionIdsFor("AT", opened).includes("AT-9"), true);
     assert.equal(versionLabels("tad-14.3.13", opened).AT, "TAD 14.3.13");
+    assert.equal(versionLabels("tad-14.2.2.5", opened).AT, "FSD (Supervised) 14.2.2.5");
+    assert.equal(versionLabels("tad-14.2.2.7", opened).DE, "TAD 14.2.2.7");
   });
 });

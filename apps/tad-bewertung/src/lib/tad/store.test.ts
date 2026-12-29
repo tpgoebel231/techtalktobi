@@ -19,10 +19,15 @@ describe("postgres TAD store", () => {
       return result.rows as never;
     });
     const versions = await store.listVersions();
-    assert.equal(versions[0]?.id, "tad-14.3.13");
-    assert.equal(versions[0]?.labels.DE, "TAD 14.3.13");
-    assert.equal(versions[0]?.labels.IT, "TAD 14.3.13");
-    assert.equal(Object.keys(versions[0]?.labels ?? {}).length, 14);
+    assert.deepEqual(
+      versions.map((item) => item.id),
+      ["tad-14.2.2.5", "tad-14.2.2.6", "tad-14.2.2.7", "tad-14.3.13"],
+    );
+    assert.equal(versions[0]?.labels.DE, "FSD (Supervised) 14.2.2.5");
+    assert.equal(versions[3]?.labels.DE, "TAD 14.3.13");
+    assert.equal(versions[3]?.labels.IT, "TAD 14.3.13");
+    assert.equal(versions[3]?.current, true);
+    assert.equal(Object.keys(versions[3]?.labels ?? {}).length, 14);
     const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
     const first = await store.upsertVote({
       deviceId: "device_aaaaaaaaaaaa",
