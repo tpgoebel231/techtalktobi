@@ -51,6 +51,16 @@ export interface TadStore {
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
   commentCounts(filters: ResultFilters): Promise<{ counts: Record<string, number> }>;
+  upsertSummaries(write: {
+    version: string;
+    lang: "de" | "en";
+    model: string;
+    generatedAt: string;
+    items: { section: string; text: string; commentCount: number; inputHash: string }[];
+  }): Promise<void>;
+  listSummaries(versionId: string, lang: "de" | "en"): Promise<
+    { section: string; text: string; commentCount: number; model: string; generatedAt: string }[]
+  >;
   comments(
     filters: ResultFilters,
     criterionId: string,
@@ -176,6 +186,7 @@ export function createMemoryTadStore(
   versions: TadVersion[] = [{ id: "tad-14.3.13", labels: labelsFor("tad-14.3.13") }],
 ): TadStore {
   const votes = new Map<string, StoredVote>();
+  const summaries = new Map<string, { section: string; text: string; commentCount: number; model: string; generatedAt: string }>();
   const keyOf = (deviceId: string, versionId: string) => `${deviceId}::${versionId}`;
   const matching = (filters: ResultFilters) =>
     [...votes.values()].filter((vote) => {
@@ -222,6 +233,22 @@ export function createMemoryTadStore(
     },
     async commentCounts(filters) {
       return countComments(matching(filters));
+    },
+    async upsertSummaries(write) {
+      for (const item of write.items) {
+        summaries.set(`${write.version}::${write.lang}::${item.section}`, {
+          section: item.section,
+          text: item.text,
+          commentCount: item.commentCount,
+          model: write.model,
+          generatedAt: write.generatedAt,
+        });
+      }
+    },
+    async listSummaries(versionId, lang) {
+      return [...summaries.entries()]
+        .filter(([key]) => key.startsWith(`${versionId}::${lang}::`))
+        .map(([, row]) => row);
     },
     async comments(filters, criterionId, offset) {
       const items = commentsFromVotes(matching(filters), criterionId);
@@ -365,6 +392,51 @@ export function createSqlTadStore(query: QueryFn): TadStore {
     },
     async commentCounts(filters) {
       return countComments(await loadVotes(filters));
+    },
+    async upsertSummaries(write) {
+      for (const item of write.items) {
+        await query(
+          `insert into tad_summaries
+             (version_id, lang, section_id, text, comment_count, model, input_hash, generated_at)
+           values ($1, $2, $3, $4, $5, $6, $7, $8::timestamptz)
+           on conflict (version_id, lang, section_id) do update set
+             text = excluded.text,
+             comment_count = excluded.comment_count,
+             model = excluded.model,
+             input_hash = excluded.input_hash,
+             generated_at = excluded.generated_at`,
+          [
+            write.version,
+            write.lang,
+            item.section,
+            item.text,
+            item.commentCount,
+            write.model,
+            item.inputHash,
+            write.generatedAt,
+          ],
+        );
+      }
+    },
+    async listSummaries(versionId, lang) {
+      const rows = await query<{
+        section_id: string;
+        text: string;
+        comment_count: number;
+        model: string;
+        generated_at: unknown;
+      }>(
+        `select section_id, text, comment_count, model, generated_at
+         from tad_summaries where version_id = $1 and lang = $2`,
+        [versionId, lang],
+      );
+      return rows.map((row) => ({
+        section: row.section_id,
+        text: row.text,
+        commentCount: Number(row.comment_count),
+        model: row.model,
+        generatedAt: iso(row.generated_at),
+      }));
     },
     async comments(filters, criterionId, offset) {
       const items = commentsFromVotes(await loadVotes(filters), criterionId);

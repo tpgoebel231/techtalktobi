@@ -194,6 +194,32 @@ describe("postgres TAD store", () => {
     assert.equal(column.rows[0]?.general_comment, "Zweite Fassung.");
   });
 
+  it("upserts section summaries", async () => {
+    await applyMigrations(db);
+    const store = createSqlTadStore(async (text, params = []) => {
+      const result = await db.query(text, params);
+      return result.rows as never;
+    });
+    await store.upsertSummaries({
+      version: "tad-14.3.13",
+      lang: "en",
+      model: "summary-model",
+      generatedAt: "2026-12-29T10:00:00.000Z",
+      items: [{ section: "general", text: "First summary.", commentCount: 1, inputHash: "one" }],
+    });
+    await store.upsertSummaries({
+      version: "tad-14.3.13",
+      lang: "en",
+      model: "summary-model",
+      generatedAt: "2026-12-29T10:05:00.000Z",
+      items: [{ section: "general", text: "Updated summary.", commentCount: 2, inputHash: "two" }],
+    });
+    const rows = await store.listSummaries("tad-14.3.13", "en");
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.text, "Updated summary.");
+    assert.equal(rows[0]?.commentCount, 2);
+  });
+
   it("drops the temporary recovery-code export table", async () => {
     await applyMigrations(db);
     const tables = await db.query<{ table_name: string }>(

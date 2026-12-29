@@ -6,6 +6,8 @@
  *   GET  /api/tad?op=comments&criterion=&version=&country=&region=&road=&offset=
  *   GET  /api/tad?op=commentcounts&version=&country=&region=&road=
  *   GET  /api/tad?op=recover&code=&version=
+ *   GET  /api/tad?op=summaries&version=&lang=
+ *   POST /api/tad?op=summaries   signed summary upsert
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
@@ -44,6 +46,13 @@ import {
   SAME_SCORE_MESSAGE,
   scoredCriteriaCount,
 } from "./outlier.ts";
+import {
+  SUMMARY_BODY_BYTES,
+  SUMMARY_PUBLIC_KEY,
+  orderSummaries,
+  parseSummaryBody,
+  verifySummarySignature,
+} from "./summaries.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
 type Hit = { at: number };
@@ -131,23 +140,25 @@ async function readJson(request: Request): Promise<unknown> {
 export async function handleTadRequest(
   request: Request,
   store: TadStore = tadStoreFromEnv(),
+  summaryPublicKey = SUMMARY_PUBLIC_KEY,
 ): Promise<Response> {
   try {
     const method = request.method.toUpperCase();
+    const url = new URL(request.url);
+    const summaryWrite = url.searchParams.get("op") === "summaries" && (method === "POST" || method === "OPTIONS");
     if (method === "OPTIONS") {
       const origin = request.headers.get("origin");
-      if (origin && !allowedOrigin(request)) {
+      if (!summaryWrite && origin && !allowedOrigin(request)) {
         return new Response(null, { status: 403, headers: corsHeaders(request) });
       }
       return new Response(null, { status: 204, headers: corsHeaders(request) });
     }
 
     const origin = request.headers.get("origin");
-    if (origin && !allowedOrigin(request)) {
+    if (!summaryWrite && origin && !allowedOrigin(request)) {
       return fail(request, 403, "Diese Herkunft darf die Bewertung nicht aufrufen.");
     }
 
-    const url = new URL(request.url);
     const ip = clientIp(request);
     const versions = await store.listVersions();
     const versionIds = new Set(versions.map((item) => item.id));
@@ -209,6 +220,14 @@ export async function handleTadRequest(
           ratings: vote.ratings,
         });
       }
+      if (op === "summaries") {
+        const versionId = (url.searchParams.get("version") ?? "").trim();
+        if (!versionIds.has(versionId)) return fail(request, 400, "Unbekannte Version.");
+        const lang = url.searchParams.get("lang");
+        if (lang !== "de" && lang !== "en") return fail(request, 400, "Unbekannte Sprache.");
+        const summaries = orderSummaries(await store.listSummaries(versionId, lang));
+        return json(request, 200, { summaries }, "public, max-age=300");
+      }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
         if (!parsed.ok) return fail(request, 400, parsed.message);
@@ -221,6 +240,29 @@ export async function handleTadRequest(
         return json(request, 200, await store.comments(parsed.value, criterion, offset));
       }
       return fail(request, 404, "Unbekannte Abfrage.");
+    }
+
+    if (method === "POST" && url.searchParams.get("op") === "summaries") {
+      if (!allow(`summaries:${ip}`, 30, 10 * 60 * 1000)) {
+        return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
+      }
+      const declared = request.headers.get("content-length");
+      if (declared && Number(declared) > SUMMARY_BODY_BYTES) return fail(request, 413, "Die Anfrage ist zu groß.");
+      const raw = await request.text();
+      if (raw.length > SUMMARY_BODY_BYTES) return fail(request, 413, "Die Anfrage ist zu groß.");
+      if (!verifySummarySignature(raw, request.headers.get("x-tad-summary-signature"), summaryPublicKey)) {
+        return fail(request, 401, "Signatur ungültig.");
+      }
+      let parsedJson: unknown;
+      try {
+        parsedJson = JSON.parse(raw);
+      } catch {
+        return fail(request, 400, "Bitte die Angaben prüfen.");
+      }
+      const parsed = parseSummaryBody(parsedJson, versionIds);
+      if (!parsed.ok) return fail(request, 400, parsed.message);
+      await store.upsertSummaries(parsed.value);
+      return json(request, 200, { ok: true, stored: parsed.value.items.length });
     }
 
     if (method === "POST") {
