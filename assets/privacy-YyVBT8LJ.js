@@ -1,0 +1,1 @@
+import{t as e}from"./privacy-CJZ8eA_k.js";var t=e;export{t as component};

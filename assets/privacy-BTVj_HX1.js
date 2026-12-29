@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Cx0BB4qO.js";import{I as t,Q as n}from"./index-BXRDI-Ed.js";import{t as r}from"./privacy-CJZ8eA_k.js";var i=e();function a(){return(0,i.jsx)(n,{locale:`en`,children:(0,i.jsx)(t,{children:(0,i.jsx)(r,{})})})}export{a as component};
