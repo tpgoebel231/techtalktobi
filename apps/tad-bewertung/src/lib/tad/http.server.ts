@@ -170,7 +170,13 @@ export async function handleTadRequest(
       }
       if (op === "config") {
         return json(request, 200, {
-          versions: versions.map((item) => ({ id: item.id, labels: item.labels })),
+          versions: versions.map((item) => ({
+            id: item.id,
+            labels: item.labels,
+            releasedOn: item.releasedOn,
+            sortOrder: item.sortOrder,
+            current: item.current,
+          })),
           criteria: CRITERIA,
           groups: GROUPS,
           countries: COUNTRIES,

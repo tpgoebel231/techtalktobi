@@ -91,10 +91,49 @@ export const LIMITS = {
 
 export const DEVICE_ID_RE = /^[A-Za-z0-9_-]{16,80}$/;
 
-const VERSION_LABEL = "TAD 14.3.13";
+export const CURRENT_VERSION_ID = "tad-14.3.13";
+
+export const VERSION_CATALOG = [
+  {
+    id: "tad-14.2.2.5",
+    label: "FSD (Supervised) 14.2.2.5",
+    softwareBuild: "2026.3.6",
+    releasedOn: "2026-04-01",
+    sortOrder: 1,
+    current: false,
+  },
+  {
+    id: "tad-14.2.2.6",
+    label: "FSD (Supervised) 14.2.2.6",
+    softwareBuild: "",
+    releasedOn: "2026-06-01",
+    sortOrder: 2,
+    current: false,
+  },
+  {
+    id: "tad-14.2.2.7",
+    label: "TAD 14.2.2.7",
+    softwareBuild: "2026.39.100",
+    releasedOn: "2026-11-10",
+    sortOrder: 3,
+    current: false,
+  },
+  {
+    id: "tad-14.3.13",
+    label: "TAD 14.3.13",
+    softwareBuild: "2026.45.100",
+    releasedOn: "2026-12-04",
+    sortOrder: 4,
+    current: true,
+  },
+] as const;
+
+const VERSION_BY_ID = new Map<string, (typeof VERSION_CATALOG)[number]>(
+  VERSION_CATALOG.map((item) => [item.id, item]),
+);
 
 export function defaultVersionLabel(versionId: string): string {
-  return versionId === "tad-14.3.13" ? VERSION_LABEL : versionId;
+  return VERSION_BY_ID.get(versionId)?.label ?? versionId;
 }
 
 /** Labels for every approved country. A newly approved country gets the default label automatically. */
@@ -107,9 +146,9 @@ export function versionLabels(
 }
 
 /** Per-country display labels. Change a label here; the internal id stays put. */
-export const VERSION_LABELS: Record<string, Record<string, string>> = {
-  "tad-14.3.13": versionLabels("tad-14.3.13"),
-};
+export const VERSION_LABELS: Record<string, Record<string, string>> = Object.fromEntries(
+  VERSION_CATALOG.map((item) => [item.id, versionLabels(item.id)]),
+);
 
 export function versionLabel(versionId: string, country: CountryId | null | undefined): string {
   const labels = versionLabels(versionId);
