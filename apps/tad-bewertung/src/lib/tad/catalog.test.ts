@@ -9,6 +9,8 @@ import {
   countryIsApproved,
   regionIdsFor,
   versionLabels,
+  GROUPS,
+  SECTIONS,
 } from "./catalog.ts";
 import { parseVoteBody } from "./model.ts";
 import { CRITERION_IDS } from "./catalog.ts";
@@ -141,5 +143,18 @@ describe("European country catalog", () => {
     assert.equal(versionLabels("tad-14.3.13", opened).AT, "TAD 14.3.13");
     assert.equal(versionLabels("tad-14.2.2.5", opened).AT, "FSD (Supervised) 14.2.2.5");
     assert.equal(versionLabels("tad-14.2.2.7", opened).DE, "TAD 14.2.2.7");
+  });
+
+  it("derives stable section ids from the existing groups", () => {
+    assert.deepEqual([...GROUPS], ["Standardsituationen", "Ausnahmesituationen", "Gesamtwertungen"]);
+    assert.deepEqual(
+      SECTIONS.map((section) => section.id),
+      ["standard", "exception", "overall"],
+    );
+    assert.deepEqual(
+      SECTIONS.map((section) => section.label),
+      [...GROUPS],
+    );
+    assert.equal(SECTIONS.flatMap((section) => section.criteria).join(","), CRITERION_IDS.join(","));
   });
 });

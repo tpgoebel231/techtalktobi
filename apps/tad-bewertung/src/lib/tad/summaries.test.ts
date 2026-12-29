@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { beforeEach, describe, it } from "node:test";
-import { CRITERION_IDS } from "./catalog.ts";
+import { SECTION_IDS } from "./catalog.ts";
 import { handleTadRequest, resetTadRateLimit } from "./http.server.ts";
 import { createMemoryTadStore, type TadStore } from "./store.server.ts";
 import { parseSummaryBody, verifySummarySignature } from "./summaries.ts";
@@ -17,7 +17,7 @@ function body(overrides: Record<string, unknown> = {}) {
     generatedAt: new Date().toISOString(),
     items: [
       { section: "general", text: "Allgemeine Zusammenfassung.", commentCount: 2, inputHash: "hash-general" },
-      { section: "c5", text: "Zusammenfassung zu c5.", commentCount: 1, inputHash: "hash-c5" },
+      { section: "standard", text: "Zusammenfassung zu Standardsituationen.", commentCount: 1, inputHash: "hash-standard" },
     ],
     ...overrides,
   };
@@ -70,20 +70,25 @@ describe("TAD summaries", () => {
     const stale = parseSummaryBody(body({ generatedAt: "2020-01-01T00:00:00.000Z" }), versions);
     assert.equal(stale.ok, false);
     const dashed = parseSummaryBody(
-      body({ items: [{ section: "c5", text: "Text mit Gedankenstrich \u2014 hier.", commentCount: 1, inputHash: "h" }] }),
+      body({ items: [{ section: "standard", text: "Text mit Gedankenstrich \u2014 hier.", commentCount: 1, inputHash: "h" }] }),
       versions,
     );
     assert.equal(dashed.ok, false);
     const linked = parseSummaryBody(
-      body({ items: [{ section: "c5", text: "Siehe https://example.test", commentCount: 1, inputHash: "h" }] }),
+      body({ items: [{ section: "standard", text: "Siehe https://example.test", commentCount: 1, inputHash: "h" }] }),
       versions,
     );
     assert.equal(linked.ok, false);
     const marked = parseSummaryBody(
-      body({ items: [{ section: "c5", text: "Text mit <b>Markup</b>", commentCount: 1, inputHash: "h" }] }),
+      body({ items: [{ section: "standard", text: "Text mit <b>Markup</b>", commentCount: 1, inputHash: "h" }] }),
       versions,
     );
     assert.equal(marked.ok, false);
+    const criterion = parseSummaryBody(
+      body({ items: [{ section: "c5", text: "Einzelkriterium.", commentCount: 1, inputHash: "h" }] }),
+      versions,
+    );
+    assert.equal(criterion.ok, false);
   });
 
   it("upserts summaries and reads them in config order with general last", async () => {
@@ -92,7 +97,7 @@ describe("TAD summaries", () => {
     const updated = await handleTadRequest(
       signedRequest(
         body({
-          items: [{ section: "c5", text: "Neue Zusammenfassung zu c5.", commentCount: 3, inputHash: "hash-c5-2" }],
+          items: [{ section: "standard", text: "Neue Zusammenfassung zu Standardsituationen.", commentCount: 3, inputHash: "hash-standard-2" }],
         }),
       ),
       store,
@@ -115,12 +120,12 @@ describe("TAD summaries", () => {
     };
     assert.deepEqual(
       payload.summaries.map((item) => item.section),
-      ["c5", "general"],
+      ["standard", "general"],
     );
-    assert.equal(payload.summaries[0]?.text, "Neue Zusammenfassung zu c5.");
+    assert.equal(payload.summaries[0]?.text, "Neue Zusammenfassung zu Standardsituationen.");
     assert.equal(payload.summaries[0]?.commentCount, 3);
     assert.equal(payload.summaries[1]?.section, "general");
-    assert.equal(CRITERION_IDS[0], "c5");
+    assert.deepEqual(SECTION_IDS, ["standard", "exception", "overall"]);
 
     const empty = await handleTadRequest(
       new Request("http://localhost/api/tad?op=summaries&version=tad-14.3.13&lang=en", {
@@ -130,5 +135,40 @@ describe("TAD summaries", () => {
       publicKey,
     );
     assert.deepEqual(await empty.json(), { summaries: [] });
+
+    const ordered = await handleTadRequest(
+      signedRequest(
+        body({
+          items: [
+            { section: "overall", text: "Gesamtwertungen.", commentCount: 1, inputHash: "hash-overall" },
+            { section: "exception", text: "Ausnahmesituationen.", commentCount: 1, inputHash: "hash-exception" },
+            { section: "standard", text: "Standardsituationen.", commentCount: 1, inputHash: "hash-standard-3" },
+            { section: "general", text: "Allgemeine Zusammenfassung.", commentCount: 2, inputHash: "hash-general" },
+          ],
+        }),
+      ),
+      store,
+      publicKey,
+    );
+    assert.equal(ordered.status, 200);
+    const orderedRead = await handleTadRequest(
+      new Request("http://localhost/api/tad?op=summaries&version=tad-14.3.13&lang=de", {
+        headers: { "x-forwarded-for": "203.0.113.47" },
+      }),
+      store,
+      publicKey,
+    );
+    const orderedPayload = (await orderedRead.json()) as { summaries: { section: string }[] };
+    assert.deepEqual(
+      orderedPayload.summaries.map((item) => item.section),
+      ["standard", "exception", "overall", "general"],
+    );
+
+    const rejected = await handleTadRequest(
+      signedRequest(body({ items: [{ section: "c5", text: "Einzelkriterium.", commentCount: 1, inputHash: "h" }] })),
+      store,
+      publicKey,
+    );
+    assert.equal(rejected.status, 400);
   });
 });

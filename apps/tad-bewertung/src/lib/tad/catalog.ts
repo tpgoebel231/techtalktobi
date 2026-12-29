@@ -9,6 +9,22 @@ export const CRITERION_ID_SET = new Set(CRITERION_IDS);
 
 export const GROUPS = ["Standardsituationen", "Ausnahmesituationen", "Gesamtwertungen"] as const;
 
+const SECTION_META = [
+  { id: "standard", label: "Standardsituationen", labelEn: "Standard situations" },
+  { id: "exception", label: "Ausnahmesituationen", labelEn: "Edge cases" },
+  { id: "overall", label: "Gesamtwertungen", labelEn: "Overall ratings" },
+] as const;
+
+export const SECTIONS = SECTION_META.map((section) => ({
+  id: section.id,
+  label: section.label,
+  labelEn: section.labelEn,
+  criteria: CRITERIA.filter((item) => item.group === section.label).map((item) => item.id),
+}));
+
+export const SECTION_IDS = SECTIONS.map((section) => section.id);
+export const SECTION_ID_SET = new Set<string>(SECTION_IDS);
+
 export const RARE_FOOTNOTE = "*schwer zu testen, da sehr selten";
 export const UNSUPERVISED_LABEL = "READY FOR UNSUPERVISED?";
 
