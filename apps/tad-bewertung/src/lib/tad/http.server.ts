@@ -11,7 +11,7 @@
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
- * Raw IPs stay in memory for rate limits and are never written to the database.
+ * Rate limits store only a keyed hash of the client address, and only for up to 24 hours.
  */
 
 import {
@@ -54,28 +54,10 @@ import {
   parseSummaryBody,
   verifySummarySignature,
 } from "./summaries.ts";
+import { allowRateLimit, resetTadRateLimit } from "./rate-limit.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 
-type Hit = { at: number };
-
-const buckets = new Map<string, Hit[]>();
-
-export function resetTadRateLimit(): void {
-  buckets.clear();
-}
-
-function allow(key: string, max: number, windowMs: number, now = Date.now()): boolean {
-  if (buckets.size > 5000) buckets.clear();
-  const fresh = (buckets.get(key) ?? []).filter((hit) => now - hit.at < windowMs);
-  if (fresh.length >= max) {
-    buckets.set(key, fresh);
-    return false;
-  }
-  fresh.push({ at: now });
-  buckets.set(key, fresh);
-  return true;
-}
-
+export { resetTadRateLimit };
 
 function allowedOrigin(request: Request): string | null {
   const origin = request.headers.get("origin");
@@ -166,7 +148,7 @@ export async function handleTadRequest(
 
     if (method === "GET") {
       const op = url.searchParams.get("op") ?? "config";
-      if (op !== "recover" && !allow(`read:${ip}`, 600, 10 * 60 * 1000)) {
+      if (op !== "recover" && !(await allowRateLimit("read", ip, 600, 10 * 60 * 1000))) {
         return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
       }
       if (op === "config") {
@@ -208,7 +190,7 @@ export async function handleTadRequest(
         return json(request, 200, await store.commentCounts(parsed.value), PUBLIC_READ_CACHE);
       }
       if (op === "recover") {
-        if (!allow(`recover:${ip}`, 20, 10 * 60 * 1000)) {
+        if (!(await allowRateLimit("recover", ip, 20, 10 * 60 * 1000))) {
           return fail(request, 429, "Zu viele Versuche. Bitte kurz warten.");
         }
         const versionId = (url.searchParams.get("version") ?? "").trim();
@@ -251,7 +233,7 @@ export async function handleTadRequest(
     }
 
     if (method === "POST" && url.searchParams.get("op") === "summaries") {
-      if (!allow(`summaries:${ip}`, 30, 10 * 60 * 1000)) {
+      if (!(await allowRateLimit("summaries", ip, 30, 10 * 60 * 1000))) {
         return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
       }
       const declared = request.headers.get("content-length");
@@ -274,7 +256,7 @@ export async function handleTadRequest(
     }
 
     if (method === "POST") {
-      if (!allow(`vote:${ip}`, 6, 60 * 60 * 1000)) {
+      if (!(await allowRateLimit("vote", ip, 6, 60 * 60 * 1000))) {
         return fail(request, 429, "Zu viele Stimmen von diesem Netz. Bitte kurz warten.");
       }
       const parsed = parseVoteBody(await readJson(request), versionIds);

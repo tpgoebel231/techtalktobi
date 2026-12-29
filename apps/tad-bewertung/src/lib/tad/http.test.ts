@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { after, beforeEach, describe, it } from "node:test";
+import { closeDb } from "../db.ts";
 import { CRITERIA, CRITERION_IDS } from "./catalog.ts";
 import { handleTadRequest, resetTadRateLimit } from "./http.server.ts";
 import { createMemoryTadStore, type TadStore } from "./store.server.ts";
@@ -48,9 +49,13 @@ function request(
 describe("TAD API", () => {
   let store: TadStore;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     store = createMemoryTadStore();
-    resetTadRateLimit();
+    await resetTadRateLimit();
+  });
+
+  after(async () => {
+    await closeDb();
   });
 
   it("exposes versions and criteria without software build or author scores", async () => {
