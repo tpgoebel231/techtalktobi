@@ -285,6 +285,17 @@ describe("TAD API", () => {
       store,
     );
     assert.equal(counts.status, 200);
+    const comments = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.2.2.6&criterion=c5"),
+      store,
+    );
+    assert.equal(comments.status, 200);
+    const summaries = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=summaries&version=tad-14.2.2.5&lang=de"),
+      store,
+    );
+    assert.equal(summaries.status, 200);
+    assert.deepEqual(await summaries.json(), { summaries: [] });
   });
 
   it("recovers a vote by code and overwrites it with that code", async () => {
