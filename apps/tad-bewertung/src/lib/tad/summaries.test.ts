@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { beforeEach, describe, it } from "node:test";
+import { after, beforeEach, describe, it } from "node:test";
+import { closeDb } from "../db.ts";
 import { SECTION_IDS } from "./catalog.ts";
 import { handleTadRequest, resetTadRateLimit } from "./http.server.ts";
 import { createMemoryTadStore, type TadStore } from "./store.server.ts";
@@ -43,9 +44,13 @@ function signedRequest(payload: unknown, options: { tamper?: boolean; signature?
 describe("TAD summaries", () => {
   let store: TadStore;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     store = createMemoryTadStore();
-    resetTadRateLimit();
+    await resetTadRateLimit();
+  });
+
+  after(async () => {
+    await closeDb();
   });
 
   it("accepts a valid signature and rejects a bad or tampered one", async () => {

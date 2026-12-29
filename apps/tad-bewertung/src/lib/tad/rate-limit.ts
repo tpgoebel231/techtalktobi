@@ -1,0 +1,98 @@
+import { createHmac } from "node:crypto";
+import { sql, type SqlQuery } from "../db.ts";
+
+type Hit = { at: number };
+
+const MEMORY_MAX = 5000;
+const RETENTION_MS = 24 * 60 * 60 * 1000;
+const buckets = new Map<string, Hit[]>();
+
+let query: SqlQuery = sql;
+
+export function setRateLimitQuery(next: SqlQuery | null): void {
+  query = next ?? sql;
+}
+
+export function resetMemoryRateLimit(): void {
+  buckets.clear();
+}
+
+export async function resetTadRateLimit(): Promise<void> {
+  buckets.clear();
+  try {
+    await query("delete from tad_rate_limits");
+  } catch {
+    // The table is absent until migrations run, and tests may inject a failing query.
+  }
+}
+
+/** HMAC-SHA256 of scope and IP. The raw IP is never stored. */
+export function rateLimitBucketKey(
+  scope: string,
+  ip: string,
+  pepper = process.env.TAD_NOTIFY_SECRET ?? "",
+): string {
+  return createHmac("sha256", pepper).update(`${scope}:${ip}`).digest("hex");
+}
+
+function allowMemory(key: string, max: number, windowMs: number, now: number): boolean {
+  if (!buckets.has(key) && buckets.size >= MEMORY_MAX) {
+    const oldest = buckets.keys().next().value;
+    if (oldest) buckets.delete(oldest);
+  }
+  const fresh = (buckets.get(key) ?? []).filter((hit) => now - hit.at < windowMs);
+  buckets.delete(key);
+  if (fresh.length >= max) {
+    buckets.set(key, fresh);
+    return false;
+  }
+  fresh.push({ at: now });
+  buckets.set(key, fresh);
+  return true;
+}
+
+export function memoryRateLimitSize(): number {
+  return buckets.size;
+}
+
+async function allowDatabase(
+  scope: string,
+  ip: string,
+  max: number,
+  windowMs: number,
+  now: number,
+): Promise<boolean> {
+  const bucketKey = rateLimitBucketKey(scope, ip);
+  const windowStart = new Date(Math.floor(now / windowMs) * windowMs).toISOString();
+  const rows = await query<{ count: number | string }>(
+    `insert into tad_rate_limits (bucket_key, window_start, count)
+     values ($1, $2::timestamptz, 1)
+     on conflict (bucket_key, window_start)
+     do update set count = tad_rate_limits.count + 1
+     returning count`,
+    [bucketKey, windowStart],
+  );
+  try {
+    await query(`delete from tad_rate_limits where window_start < $1::timestamptz`, [
+      new Date(now - RETENTION_MS).toISOString(),
+    ]);
+  } catch {
+    console.error("[tad] rate limit cleanup failed");
+  }
+  return Number(rows[0]?.count ?? 0) <= max;
+}
+
+export async function allowRateLimit(
+  scope: string,
+  ip: string,
+  max: number,
+  windowMs: number,
+  now = Date.now(),
+): Promise<boolean> {
+  try {
+    return await allowDatabase(scope, ip, max, windowMs, now);
+  } catch {
+    console.error("[tad] rate limit db failed");
+    return allowMemory(`${scope}:${ip}`, max, windowMs, now);
+  }
+}

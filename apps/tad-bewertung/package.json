@@ -9,7 +9,7 @@
     "db:migrate": "node scripts/migrate.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 8091",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/tad/*.test.ts"
+    "test": "node --experimental-strip-types --test --test-concurrency=1 src/lib/tad/*.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
