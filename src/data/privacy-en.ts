@@ -67,6 +67,11 @@ export const privacyEn: PrivacyPage = {
       p: "Public rating comments are sent once a day, without device ID, region or other details, to Google (Gemini API) to create a summary per section that is shown on tadtracker.org.",
     },
 
+    { h2: "Newsletter and update emails (TAD Tracker)" },
+    {
+      p: "When you sign up on tadtracker.org for emails (new TAD version ready to rate and/or the weekly community newsletter), we process your email address, the topics you chose, the time of signup and confirmation, and your IP address at signup as proof of consent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time via the unsubscribe link in every email. Signup uses double opt-in. Brevo (Brevo GmbH, Köpenicker Str. 126, 10179 Berlin) sends and stores the emails as our processor under a data processing agreement. We keep the data until you unsubscribe. We don't analyze opens or clicks.",
+    },
+
     { h2: "Contact" },
     {
       p: "Questions about this policy: info@techtalktobi.com.",
