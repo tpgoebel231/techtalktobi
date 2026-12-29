@@ -1,0 +1,1 @@
+import{t as e}from"./privacy-Bt2dPS1B.js";var t=e;export{t as component};
