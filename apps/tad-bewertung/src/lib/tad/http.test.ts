@@ -412,7 +412,7 @@ describe("TAD API", () => {
   });
 
   it("rate limits recovery lookups", async () => {
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 40; i++) {
       const response = await handleTadRequest(
         request("GET", "http://localhost/api/tad?op=recover&code=TAD-ZZZZ-ZZZZ-ZZZZ&version=tad-14.3.13", undefined, {
           "x-forwarded-for": "203.0.113.77",
@@ -538,7 +538,7 @@ describe("TAD API", () => {
     assert.equal(otherBody.counts.c5, 0);
   });
 
-  it("allows 600 public reads per IP and keeps recover at 20", async () => {
+  it("allows 600 public reads per IP and keeps recover at 40", async () => {
     for (let i = 0; i < 600; i++) {
       const response = await handleTadRequest(
         request("GET", "http://localhost/api/tad?op=config", undefined, { "x-forwarded-for": "203.0.113.90" }),
@@ -555,7 +555,7 @@ describe("TAD API", () => {
     assert.equal(blocked.status, 429);
     assert.equal(blocked.headers.get("cache-control"), "no-store");
 
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 40; i++) {
       const response = await handleTadRequest(
         request("GET", "http://localhost/api/tad?op=recover&code=TAD-ZZZZ-ZZZZ-ZZZZ&version=tad-14.3.13", undefined, {
           "x-forwarded-for": "203.0.113.91",
@@ -598,19 +598,85 @@ describe("TAD API", () => {
     assert.equal(body.items[0]?.comment.includes("<b>"), true);
   });
 
-  it("rate limits votes per IP", async () => {
-    for (let i = 0; i < 6; i++) {
+  it("rate limits new votes loosely per IP and lets an existing device update", async () => {
+    for (let i = 0; i < 60; i++) {
       const response = await handleTadRequest(
-        request("POST", "http://localhost/api/tad", voteBody({ deviceId: `device_${String(i).padStart(12, "x")}` })),
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: `device_net_${String(i).padStart(8, "0")}` })),
         store,
       );
       assert.equal(response.status, 201);
     }
     const blocked = await handleTadRequest(
-      request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_zzzzzzzzzzzz" })),
+      request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_net_blocked01" })),
       store,
     );
     assert.equal(blocked.status, 429);
+    assert.equal(blocked.headers.get("retry-after") !== null, true);
+    const blockedBody = (await blocked.json()) as {
+      error: string;
+      message: string;
+      messageEn: string;
+      retryAfter: number;
+    };
+    assert.equal(blockedBody.error, "vote_rate_limited_network");
+    assert.equal(blockedBody.retryAfter > 0, true);
+    assert.equal(
+      blockedBody.message,
+      "Deine Bewertung wurde nicht gespeichert, weil über diese Internetverbindung gerade viele Bewertungen eingegangen sind. Viele Menschen teilen sich unterwegs eine Verbindung. Bitte versuch es später noch einmal oder wechsle von mobilen Daten zu WLAN.",
+    );
+
+    const updated = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_net_00000000", region: "Hessen" })),
+      store,
+    );
+    assert.equal(updated.status, 200);
+  });
+
+  it("rate limits vote saves per device", async () => {
+    const deviceId = "device_limit_device1";
+    for (let i = 0; i < 10; i++) {
+      const response = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId, region: i % 2 === 0 ? "Bayern" : "Hessen" }), {
+          "x-forwarded-for": "203.0.113.120",
+        }),
+        store,
+      );
+      assert.equal(response.status, i === 0 ? 201 : 200);
+    }
+    const blocked = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ deviceId }), { "x-forwarded-for": "203.0.113.121" }),
+      store,
+    );
+    assert.equal(blocked.status, 429);
+    const body = (await blocked.json()) as { error: string; message: string; retryAfter: number };
+    assert.equal(body.error, "vote_rate_limited_device");
+    assert.equal(
+      body.message,
+      "Du hast in kurzer Zeit sehr oft gespeichert. Bitte warte ein paar Minuten und versuch es dann noch einmal.",
+    );
+    assert.equal(blocked.headers.get("retry-after"), String(body.retryAfter));
+  });
+
+  it("does not count validation rejections toward the network vote cap", async () => {
+    const same = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 6, comment: "" }]));
+    for (let i = 0; i < 8; i++) {
+      const rejected = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: `device_bad_${String(i).padStart(8, "0")}`, ratings: same }), {
+          "x-forwarded-for": "203.0.113.130",
+        }),
+        store,
+      );
+      assert.equal(rejected.status, 400);
+    }
+    for (let i = 0; i < 60; i++) {
+      const response = await handleTadRequest(
+        request("POST", "http://localhost/api/tad", voteBody({ deviceId: `device_ok_${String(i).padStart(8, "0")}` }), {
+          "x-forwarded-for": "203.0.113.130",
+        }),
+        store,
+      );
+      assert.equal(response.status, 201);
+    }
   });
 
   it("rejects oversized comments and unknown regions", async () => {

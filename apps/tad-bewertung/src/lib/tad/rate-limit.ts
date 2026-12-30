@@ -69,8 +69,9 @@ async function allowDatabase(
      values ($1, $2::timestamptz, 1)
      on conflict (bucket_key, window_start)
      do update set count = tad_rate_limits.count + 1
+     where tad_rate_limits.count < $3
      returning count`,
-    [bucketKey, windowStart],
+    [bucketKey, windowStart, max],
   );
   try {
     await query(`delete from tad_rate_limits where window_start < $1::timestamptz`, [
@@ -79,7 +80,12 @@ async function allowDatabase(
   } catch {
     console.error("[tad] rate limit cleanup failed");
   }
-  return Number(rows[0]?.count ?? 0) <= max;
+  return rows.length > 0 && Number(rows[0]?.count ?? 0) <= max;
+}
+
+export function retryAfterSeconds(windowMs: number, now = Date.now()): number {
+  const windowStart = Math.floor(now / windowMs) * windowMs;
+  return Math.max(1, Math.ceil((windowStart + windowMs - now) / 1000));
 }
 
 export async function allowRateLimit(

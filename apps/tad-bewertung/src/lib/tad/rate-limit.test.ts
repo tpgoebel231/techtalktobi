@@ -6,6 +6,7 @@ import {
   allowRateLimit,
   memoryRateLimitSize,
   rateLimitBucketKey,
+  retryAfterSeconds,
   resetMemoryRateLimit,
   setRateLimitQuery,
 } from "./rate-limit.ts";
@@ -45,6 +46,12 @@ describe("TAD rate limiter", () => {
     assert.equal(await allowRateLimit("recover", "203.0.113.45", 2, 60_000, 2_000), true);
     assert.equal(await allowRateLimit("recover", "203.0.113.45", 2, 60_000, 2_100), true);
     assert.equal(await allowRateLimit("recover", "203.0.113.45", 2, 60_000, 2_200), false);
+    assert.equal(await allowRateLimit("recover", "203.0.113.45", 2, 60_000, 2_300), false);
+    const rows = await db.query<{ count: number }>(
+      "select count from tad_rate_limits where bucket_key = $1",
+      [rateLimitBucketKey("recover", "203.0.113.45")],
+    );
+    assert.equal(Number(rows.rows[0]?.count), 2);
   });
 
   it("starts a new count when the fixed window rolls over", async () => {
@@ -86,5 +93,10 @@ describe("TAD rate limiter", () => {
     assert.equal(memoryRateLimitSize(), 5000);
     assert.equal(await allowRateLimit("read", "198.51.100.0", 1, 60_000, 8_200), true);
     assert.equal(await allowRateLimit("read", "198.51.100.4999", 1, 60_000, 8_300), false);
+  });
+
+  it("reports seconds until the fixed window ends", () => {
+    assert.equal(retryAfterSeconds(60_000, 10_000), 50);
+    assert.equal(retryAfterSeconds(60_000, 59_100), 1);
   });
 });

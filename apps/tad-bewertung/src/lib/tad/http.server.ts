@@ -56,7 +56,7 @@ import {
   parseSummaryBody,
   verifySummarySignature,
 } from "./summaries.ts";
-import { allowRateLimit, resetTadRateLimit } from "./rate-limit.ts";
+import { allowRateLimit, resetTadRateLimit, retryAfterSeconds } from "./rate-limit.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
 import {
   TRANSLATION_BODY_BYTES,
@@ -107,6 +107,23 @@ function fail(request: Request, status: number, message: string, code?: string):
     message,
     ...(code ? { code } : {}),
   });
+}
+
+const VOTE_NETWORK_MESSAGE =
+  "Deine Bewertung wurde nicht gespeichert, weil über diese Internetverbindung gerade viele Bewertungen eingegangen sind. Viele Menschen teilen sich unterwegs eine Verbindung. Bitte versuch es später noch einmal oder wechsle von mobilen Daten zu WLAN.";
+const VOTE_DEVICE_MESSAGE =
+  "Du hast in kurzer Zeit sehr oft gespeichert. Bitte warte ein paar Minuten und versuch es dann noch einmal.";
+
+function rateLimited(
+  request: Request,
+  error: "vote_rate_limited_device" | "vote_rate_limited_network",
+  retryAfter: number,
+  message: string,
+): Response {
+  const response = json(request, 429, { error, message, retryAfter });
+  response.headers.set("retry-after", String(retryAfter));
+  response.headers.set("access-control-expose-headers", "retry-after");
+  return response;
 }
 
 async function readJson(request: Request): Promise<unknown> {
@@ -201,7 +218,7 @@ export async function handleTadRequest(
         return json(request, 200, await store.commentCounts(parsed.value), PUBLIC_READ_CACHE);
       }
       if (op === "recover") {
-        if (!(await allowRateLimit("recover", ip, 20, 10 * 60 * 1000))) {
+        if (!(await allowRateLimit("recover", ip, 40, 10 * 60 * 1000))) {
           return fail(request, 429, "Zu viele Versuche. Bitte kurz warten.");
         }
         const versionId = (url.searchParams.get("version") ?? "").trim();
@@ -308,8 +325,9 @@ export async function handleTadRequest(
     }
 
     if (method === "POST") {
-      if (!(await allowRateLimit("vote", ip, 6, 60 * 60 * 1000))) {
-        return fail(request, 429, "Zu viele Stimmen von diesem Netz. Bitte kurz warten.");
+      const hourMs = 60 * 60 * 1000;
+      if (!(await allowRateLimit("vote-request", ip, 150, hourMs))) {
+        return rateLimited(request, "vote_rate_limited_network", retryAfterSeconds(hourMs), VOTE_NETWORK_MESSAGE);
       }
       const parsed = parseVoteBody(await readJson(request), versionIds);
       if (!parsed.ok) return fail(request, 400, parsed.message);
@@ -340,6 +358,13 @@ export async function handleTadRequest(
         const prior = await store.votesForCountry(voteInput.versionId, voteInput.country);
         const review = reviewSubmission(voteInput.ratings, prior, voteInput.deviceId);
         if (!review.ok) return fail(request, 400, review.message);
+      }
+      const existing = deviceId ? await store.findVote(deviceId, parsed.value.versionId) : null;
+      if (deviceId && !(await allowRateLimit("vote-device", deviceId, 10, hourMs))) {
+        return rateLimited(request, "vote_rate_limited_device", retryAfterSeconds(hourMs), VOTE_DEVICE_MESSAGE);
+      }
+      if (!existing && !(await allowRateLimit("vote", ip, 60, hourMs))) {
+        return rateLimited(request, "vote_rate_limited_network", retryAfterSeconds(hourMs), VOTE_NETWORK_MESSAGE);
       }
       const result = await store.upsertVote(voteInput);
       let recoveryCode: string | undefined;
