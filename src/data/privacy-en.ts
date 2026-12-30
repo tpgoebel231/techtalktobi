@@ -5,7 +5,7 @@
  */
 export type PrivacyBlock =
   | { h2: string }
-  | { p: string }
+  | { p: string; link?: { label: string; href: string } }
   | { ul: string[] };
 
 export type PrivacyPage = {
@@ -63,6 +63,10 @@ export const privacyEn: PrivacyPage = {
     },
 
     { h2: "TAD Tracker" },
+    {
+      p: "TAD Tracker (tadtracker.org) has its own privacy policy:",
+      link: { label: "tadtracker.org/en/privacy/", href: "https://tadtracker.org/en/privacy/" },
+    },
     {
       p: "Public rating comments are sent once a day, without device ID, region or other details, to Google (Gemini API) to create a summary per section that is shown on tadtracker.org.",
     },

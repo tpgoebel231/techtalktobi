@@ -124,10 +124,15 @@ test("German privacy page has the approved TAD-Bewertung section and bilingual A
   );
   const i = privacyDe.blocks.findIndex((b) => "h2" in b && b.h2 === "TAD-Bewertung");
   assert.ok(i >= 0, "TAD-Bewertung heading missing");
-  assert.equal(privacyDe.blocks[i + 1].p, "Die TAD-Bewertung speichert eine zufällige Gerätekennung im lokalen Speicher des Browsers sowie die abgegebene Stimme: Version, Land, Bundesland oder Kanton, Straßentyp, Noten, optionale Kommentare und die Ja/Nein-Antwort. Durchschnittswerte und Kommentare werden auf der Seite öffentlich angezeigt. Die IP-Adresse wird nur kurz im Arbeitsspeicher für die Begrenzung von Anfragen genutzt und nicht dauerhaft gespeichert. Die Stimmen bleiben gespeichert, bis sie gelöscht oder durch eine neue Stimme desselben Geräts für dieselbe Version ersetzt werden.");
-  assert.equal(privacyDe.blocks[i + 2].p, "Nach dem Speichern einer Stimme übermittelt der Server die Gerätekennung, Version, Land, Region, Straßentyp, die Ja/Nein-Antwort sowie Noten und Kommentare an eine Tabelle in Google Drive (Anbieter: Google) und per E-Mail an den Betreiber. Die IP-Adresse wird dabei nicht übermittelt.");
-  assert.doesNotMatch(privacyDe.blocks[i + 1].p + privacyDe.blocks[i + 2].p, /\u2014|\u2013/);
-  const ga = privacyDe.blocks[i + 3].p;
+  assert.deepEqual(privacyDe.blocks[i + 1], {
+    p: "Für TAD Tracker (tadtracker.org) gilt eine eigene Datenschutzerklärung:",
+    link: { label: "tadtracker.org/datenschutz/", href: "https://tadtracker.org/datenschutz/" },
+  });
+  assert.doesNotMatch(privacyDe.blocks[i + 1].p, /[\u2013\u2014]/);
+  assert.equal(privacyDe.blocks[i + 2].p, "Die TAD-Bewertung speichert eine zufällige Gerätekennung im lokalen Speicher des Browsers sowie die abgegebene Stimme: Version, Land, Bundesland oder Kanton, Straßentyp, Noten, optionale Kommentare und die Ja/Nein-Antwort. Durchschnittswerte und Kommentare werden auf der Seite öffentlich angezeigt. Die IP-Adresse wird nur kurz im Arbeitsspeicher für die Begrenzung von Anfragen genutzt und nicht dauerhaft gespeichert. Die Stimmen bleiben gespeichert, bis sie gelöscht oder durch eine neue Stimme desselben Geräts für dieselbe Version ersetzt werden.");
+  assert.equal(privacyDe.blocks[i + 3].p, "Nach dem Speichern einer Stimme übermittelt der Server die Gerätekennung, Version, Land, Region, Straßentyp, die Ja/Nein-Antwort sowie Noten und Kommentare an eine Tabelle in Google Drive (Anbieter: Google) und per E-Mail an den Betreiber. Die IP-Adresse wird dabei nicht übermittelt.");
+  assert.doesNotMatch(privacyDe.blocks[i + 2].p + privacyDe.blocks[i + 3].p, /\u2014|\u2013/);
+  const ga = privacyDe.blocks[i + 4].p;
   assert.match(ga, /Google Analytics 4/);
   assert.match(ga, /Google Ireland Limited/);
   assert.match(ga, /Consent Mode v2/);
@@ -137,22 +142,30 @@ test("German privacy page has the approved TAD-Bewertung section and bilingual A
   assert.doesNotMatch(ga, /\u2014|\u2013/);
   const aiDe = "Öffentliche Kommentare zu den Bewertungen werden einmal täglich ohne Gerätekennung, Region oder andere Angaben an Google (Gemini API) übermittelt, um daraus eine Zusammenfassung pro Bereich zu erstellen, die auf tadtracker.org angezeigt wird.";
   const aiEn = "Public rating comments are sent once a day, without device ID, region or other details, to Google (Gemini API) to create a summary per section that is shown on tadtracker.org.";
-  assert.equal(privacyDe.blocks[i + 4].p, aiDe);
-  assert.equal(privacyDe.blocks[i + 5].h2, "Newsletter und Update-Mails (TAD Tracker)");
-  assert.equal(privacyDe.blocks[i + 6].p, "Wenn Sie sich auf tadtracker.org für Mails anmelden (neue TAD-Version bewertbar und/oder wöchentlicher Community-Newsletter), verarbeiten wir Ihre E-Mail-Adresse, die gewählten Themen, den Zeitpunkt von Anmeldung und Bestätigung sowie die IP-Adresse bei der Anmeldung als Nachweis Ihrer Einwilligung. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit über den Abmeldelink in jeder Mail widerrufen können. Die Anmeldung läuft per Double Opt-in. Versand und Speicherung übernimmt Brevo (Brevo GmbH, Köpenicker Str. 126, 10179 Berlin) als Auftragsverarbeiter auf Grundlage eines Auftragsverarbeitungsvertrags. Wir speichern die Daten bis zu Ihrer Abmeldung. Öffnungs- und Klickraten werten wir nicht aus.");
-  assert.equal(privacyDe.blocks[i + 7].h2, "Kontakt");
-  assert.doesNotMatch(privacyDe.blocks[i + 5].h2 + " " + privacyDe.blocks[i + 6].p, /(?<!\p{L})(du|dich|dir|dein|deine|deinem|deinen|deiner|deines|anmeldest|kannst)(?!\p{L})/iu);
-  assert.doesNotMatch(privacyDe.blocks[i + 5].h2 + privacyDe.blocks[i + 6].p, /[\u2013\u2014]/);
+  assert.equal(privacyDe.blocks[i + 5].p, aiDe);
+  assert.equal(privacyDe.blocks[i + 6].h2, "Newsletter und Update-Mails (TAD Tracker)");
+  assert.equal(privacyDe.blocks[i + 7].p, "Wenn Sie sich auf tadtracker.org für Mails anmelden (neue TAD-Version bewertbar und/oder wöchentlicher Community-Newsletter), verarbeiten wir Ihre E-Mail-Adresse, die gewählten Themen, den Zeitpunkt von Anmeldung und Bestätigung sowie die IP-Adresse bei der Anmeldung als Nachweis Ihrer Einwilligung. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie jederzeit über den Abmeldelink in jeder Mail widerrufen können. Die Anmeldung läuft per Double Opt-in. Versand und Speicherung übernimmt Brevo (Brevo GmbH, Köpenicker Str. 126, 10179 Berlin) als Auftragsverarbeiter auf Grundlage eines Auftragsverarbeitungsvertrags. Wir speichern die Daten bis zu Ihrer Abmeldung. Öffnungs- und Klickraten werten wir nicht aus.");
+  assert.equal(privacyDe.blocks[i + 8].h2, "Kontakt");
+  assert.doesNotMatch(privacyDe.blocks[i + 6].h2 + " " + privacyDe.blocks[i + 7].p, /(?<!\p{L})(du|dich|dir|dein|deine|deinem|deinen|deiner|deines|anmeldest|kannst)(?!\p{L})/iu);
+  assert.doesNotMatch(privacyDe.blocks[i + 6].h2 + privacyDe.blocks[i + 7].p, /[\u2013\u2014]/);
   const { privacyEn } = await loadTs("src/data/privacy-en.ts", "privacy-en.ts");
   assert.ok(!privacyEn.blocks.some((b) => "h2" in b && b.h2 === "TAD-Bewertung"));
   const j = privacyEn.blocks.findIndex((b) => "h2" in b && b.h2 === "TAD Tracker");
   assert.ok(j >= 0, "TAD Tracker heading missing");
-  assert.equal(privacyEn.blocks[j + 1].p, aiEn);
-  assert.equal(privacyEn.blocks[j + 2].h2, "Newsletter and update emails (TAD Tracker)");
-  assert.equal(privacyEn.blocks[j + 3].p, "When you sign up on tadtracker.org for emails (new TAD version ready to rate and/or the weekly community newsletter), we process your email address, the topics you chose, the time of signup and confirmation, and your IP address at signup as proof of consent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time via the unsubscribe link in every email. Signup uses double opt-in. Brevo (Brevo GmbH, Köpenicker Str. 126, 10179 Berlin) sends and stores the emails as our processor under a data processing agreement. We keep the data until you unsubscribe. We don't analyze opens or clicks.");
-  assert.equal(privacyEn.blocks[j + 4].h2, "Contact");
-  assert.doesNotMatch(privacyEn.blocks[j + 2].h2 + privacyEn.blocks[j + 3].p, /[\u2013\u2014]/);
+  assert.deepEqual(privacyEn.blocks[j + 1], {
+    p: "TAD Tracker (tadtracker.org) has its own privacy policy:",
+    link: { label: "tadtracker.org/en/privacy/", href: "https://tadtracker.org/en/privacy/" },
+  });
+  assert.doesNotMatch(privacyEn.blocks[j + 1].p, /[\u2013\u2014]/);
+  assert.equal(privacyEn.blocks[j + 2].p, aiEn);
+  assert.equal(privacyEn.blocks[j + 3].h2, "Newsletter and update emails (TAD Tracker)");
+  assert.equal(privacyEn.blocks[j + 4].p, "When you sign up on tadtracker.org for emails (new TAD version ready to rate and/or the weekly community newsletter), we process your email address, the topics you chose, the time of signup and confirmation, and your IP address at signup as proof of consent. The legal basis is your consent (Art. 6(1)(a) GDPR), which you can withdraw at any time via the unsubscribe link in every email. Signup uses double opt-in. Brevo (Brevo GmbH, Köpenicker Str. 126, 10179 Berlin) sends and stores the emails as our processor under a data processing agreement. We keep the data until you unsubscribe. We don't analyze opens or clicks.");
+  assert.equal(privacyEn.blocks[j + 5].h2, "Contact");
+  assert.doesNotMatch(privacyEn.blocks[j + 3].h2 + privacyEn.blocks[j + 4].p, /[\u2013\u2014]/);
   assert.doesNotMatch(aiDe + aiEn, /\u2014|\u2013/);
   assert.equal(privacyDe.blocks[0].p, "Stand: 29. Dezember 2026");
   assert.equal(privacyEn.blocks[0].p, "Last updated: December 29, 2026");
+  const privacyPage = source("src/pages/privacy.tsx");
+  assert.match(privacyPage, /href=\{block\.link\.href\}/);
+  assert.match(privacyPage, /\{block\.link\.label\}/);
 });
