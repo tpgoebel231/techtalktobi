@@ -1,0 +1,29 @@
+{
+  "batch_id": "test-2026-11-15",
+  "generated_at": "2026-11-15T23:30:00Z",
+  "videos": [
+    {
+      "video_id": "TEST_VIDEO_A",
+      "title": "[TEST] Fake video A: FSD test drive (sample data)",
+      "url": "https://www.youtube.com/@TeslaTobi",
+      "thumb": "https://techtalktobi.com/og.jpg",
+      "comments": [
+        {"comment_id": "test-c1", "author": "@test_user_one", "text": "TEST COMMENT 1: Great video, how did FSD handle the roundabout?", "published_at": "2026-11-15T10:00:00Z", "like_count": 12, "proposed_reply": "TEST REPLY 1: Thanks! It handled it smoothly, I show it at 4:10."},
+        {"comment_id": "test-c2", "author": "@test_user_two", "text": "TEST COMMENT 2: Which software version was this?", "published_at": "2026-11-15T11:00:00Z", "like_count": 3, "proposed_reply": "TEST REPLY 2: It was the latest build at the time of recording."},
+        {"comment_id": "test-c3", "author": "@test_user_three", "text": "TEST COMMENT 3: Fake comment, please ignore.", "published_at": "2026-11-15T12:00:00Z", "like_count": 0, "proposed_reply": "TEST REPLY 3: Fake reply."},
+        {"comment_id": "test-c4", "author": "@test_user_four", "text": "TEST COMMENT 4: A longer fake comment to check wrapping on small screens. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", "published_at": "2026-11-15T13:00:00Z", "like_count": 41, "proposed_reply": "TEST REPLY 4: Thanks for the long comment, this is sample text only."}
+      ]
+    },
+    {
+      "video_id": "TEST_VIDEO_B",
+      "title": "[TEST] Fake video B: no thumbnail (sample data)",
+      "url": "https://www.youtube.com/@TeslaTobi",
+      "thumb": "",
+      "comments": [
+        {"comment_id": "test-c5", "author": "@test_user_five", "text": "TEST COMMENT 5: Fake question about range.", "published_at": "2026-11-15T14:00:00Z", "like_count": 7, "proposed_reply": "TEST REPLY 5: Sample answer about range."},
+        {"comment_id": "test-c6", "author": "@test_user_six", "text": "TEST COMMENT 6: Fake praise.", "published_at": "2026-11-15T15:00:00Z", "like_count": 1, "proposed_reply": "TEST REPLY 6: Thank you!"},
+        {"comment_id": "test-c7", "author": "@test_user_seven", "text": "TEST COMMENT 7: Fake criticism.", "published_at": "2026-11-15T16:00:00Z", "like_count": 2, "proposed_reply": "TEST REPLY 7: Fair point, sample reply."}
+      ]
+    }
+  ]
+}
