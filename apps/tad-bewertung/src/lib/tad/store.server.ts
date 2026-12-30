@@ -51,7 +51,7 @@ export type CommentItem = {
   road: string;
   updatedAt: string;
   lang?: string;
-  tr?: { de: string; en: string };
+  tr?: { de: string; en: string; nl?: string };
 };
 
 export interface TadStore {
@@ -64,12 +64,12 @@ export interface TadStore {
   commentCounts(filters: ResultFilters): Promise<{ counts: Record<string, number> }>;
   upsertSummaries(write: {
     version: string;
-    lang: "de" | "en";
+    lang: "de" | "en" | "nl";
     model: string;
     generatedAt: string;
     items: { section: string; text: string; commentCount: number; inputHash: string }[];
   }): Promise<void>;
-  listSummaries(versionId: string, lang: "de" | "en"): Promise<
+  listSummaries(versionId: string, lang: "de" | "en" | "nl"): Promise<
     { section: string; text: string; commentCount: number; model: string; generatedAt: string }[]
   >;
   comments(
@@ -80,7 +80,7 @@ export interface TadStore {
   commentText(voteId: string, criterionId: string): Promise<string | null>;
   upsertTranslations(items: StoredTranslation[]): Promise<void>;
   translationsFor(keys: { voteId: string; criterion: string }[]): Promise<StoredTranslation[]>;
-  untranslated(limit: number): Promise<UntranslatedComment[]>;
+  untranslated(limit: number, missing?: "nl"): Promise<UntranslatedComment[]>;
 }
 
 export type QueryFn = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
@@ -220,6 +220,7 @@ function untranslatedFromVotes(
   votes: StoredVote[],
   rows: StoredTranslation[],
   limit: number,
+  missing?: "nl",
 ): UntranslatedComment[] {
   const byKey = new Map(rows.map((row) => [translationKey(row.voteId, row.criterion), row]));
   const items: (UntranslatedComment & { updatedAt: string })[] = [];
@@ -229,7 +230,12 @@ function untranslatedFromVotes(
       const text = commentTextOf(vote, criterion);
       if (!text) continue;
       const row = byKey.get(translationKey(vote.id, criterion));
-      if (row && row.sourceHash === commentSourceHash(text)) continue;
+      const hashMatches = Boolean(row && row.sourceHash === commentSourceHash(text));
+      if (missing === "nl") {
+        if (hashMatches && row?.nl) continue;
+      } else if (hashMatches) {
+        continue;
+      }
       items.push({ voteId: vote.id, criterion, text, version: vote.versionId, updatedAt: vote.updatedAt });
     }
   }
@@ -343,8 +349,8 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
         return row ? [row] : [];
       });
     },
-    async untranslated(limit) {
-      return untranslatedFromVotes([...votes.values()], [...translations.values()], limit);
+    async untranslated(limit, missing) {
+      return untranslatedFromVotes([...votes.values()], [...translations.values()], limit, missing);
     },
   };
 }
@@ -557,9 +563,10 @@ export function createSqlTadStore(query: QueryFn): TadStore {
               src_lang: string;
               de: string;
               en: string;
+              nl: string | null;
               source_hash: string;
             }>(
-              `select vote_id, criterion_id, src_lang, de, en, source_hash
+              `select vote_id, criterion_id, src_lang, de, en, nl, source_hash
                from tad_comment_translations
                where (vote_id, criterion_id) in (${keys.map((_, index) => `($${index * 2 + 1}, $${index * 2 + 2})`).join(", ")})`,
               keys.flatMap((key) => [key.voteId, key.criterion]),
@@ -573,6 +580,7 @@ export function createSqlTadStore(query: QueryFn): TadStore {
             srcLang: row.src_lang,
             de: row.de,
             en: row.en,
+            ...(row.nl ? { nl: row.nl } : {}),
             sourceHash: row.source_hash,
           })),
         ),
@@ -594,14 +602,15 @@ export function createSqlTadStore(query: QueryFn): TadStore {
     async upsertTranslations(items) {
       for (const item of items) {
         await query(
-          `insert into tad_comment_translations (vote_id, criterion_id, src_lang, de, en, source_hash)
-           values ($1, $2, $3, $4, $5, $6)
+          `insert into tad_comment_translations (vote_id, criterion_id, src_lang, de, en, nl, source_hash)
+           values ($1, $2, $3, $4, $5, $6, $7)
            on conflict (vote_id, criterion_id) do update set
              src_lang = excluded.src_lang,
              de = excluded.de,
              en = excluded.en,
+             nl = excluded.nl,
              source_hash = excluded.source_hash`,
-          [item.voteId, item.criterion, item.srcLang, item.de, item.en, item.sourceHash],
+          [item.voteId, item.criterion, item.srcLang, item.de, item.en, item.nl ?? null, item.sourceHash],
         );
       }
     },
@@ -613,9 +622,10 @@ export function createSqlTadStore(query: QueryFn): TadStore {
         src_lang: string;
         de: string;
         en: string;
+        nl: string | null;
         source_hash: string;
       }>(
-        `select vote_id, criterion_id, src_lang, de, en, source_hash
+        `select vote_id, criterion_id, src_lang, de, en, nl, source_hash
          from tad_comment_translations
          where (vote_id, criterion_id) in (${keys.map((_, index) => `($${index * 2 + 1}, $${index * 2 + 2})`).join(", ")})`,
         keys.flatMap((key) => [key.voteId, key.criterion]),
@@ -626,10 +636,11 @@ export function createSqlTadStore(query: QueryFn): TadStore {
         srcLang: row.src_lang,
         de: row.de,
         en: row.en,
+        ...(row.nl ? { nl: row.nl } : {}),
         sourceHash: row.source_hash,
       }));
     },
-    async untranslated(limit) {
+    async untranslated(limit, missing) {
       const votes = await query<VoteRow>(
         `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
          from tad_votes`,
@@ -640,8 +651,9 @@ export function createSqlTadStore(query: QueryFn): TadStore {
         src_lang: string;
         de: string;
         en: string;
+        nl: string | null;
         source_hash: string;
-      }>(`select vote_id, criterion_id, src_lang, de, en, source_hash from tad_comment_translations`);
+      }>(`select vote_id, criterion_id, src_lang, de, en, nl, source_hash from tad_comment_translations`);
       return untranslatedFromVotes(
         votes.map(rowToVote),
         rows.map((row) => ({
@@ -650,9 +662,11 @@ export function createSqlTadStore(query: QueryFn): TadStore {
           srcLang: row.src_lang,
           de: row.de,
           en: row.en,
+          ...(row.nl ? { nl: row.nl } : {}),
           sourceHash: row.source_hash,
         })),
         limit,
+        missing,
       );
     },
   };

@@ -6,7 +6,7 @@ export const SUMMARY_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAe9XCTZLm34uX3PzT4CRR9816nYhYI57S23xUO8jdAqI=
 -----END PUBLIC KEY-----`;
 
-export const SUMMARY_LANGS = new Set(["de", "en"]);
+export const SUMMARY_LANGS = new Set(["de", "en", "nl"]);
 export const SUMMARY_SECTION_IDS = [...SECTION_IDS, "general"];
 export const SUMMARY_TEXT_MAX = 1500;
 export const SUMMARY_REPLAY_MS = 15 * 60 * 1000;
@@ -21,7 +21,7 @@ export type SummaryItem = {
 
 export type SummaryWrite = {
   version: string;
-  lang: "de" | "en";
+  lang: "de" | "en" | "nl";
   model: string;
   generatedAt: string;
   items: SummaryItem[];
@@ -73,7 +73,7 @@ export function parseSummaryBody(
   const body = raw as Record<string, unknown>;
   const version = typeof body.version === "string" ? body.version.trim() : "";
   if (!versionIds.has(version)) return { ok: false, message: "Unbekannte Version." };
-  const lang = body.lang === "de" || body.lang === "en" ? body.lang : null;
+  const lang = body.lang === "de" || body.lang === "en" || body.lang === "nl" ? body.lang : null;
   if (!lang) return { ok: false, message: "Unbekannte Sprache." };
   const model = typeof body.model === "string" ? body.model.trim() : "";
   if (!model || model.length > 120) return { ok: false, message: "Modell fehlt." };
