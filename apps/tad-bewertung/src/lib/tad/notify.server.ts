@@ -58,6 +58,53 @@ function notifySecretExact(): string {
  * the request before the POST finishes. A missing URL, a demo vote, or a
  * failed POST never affects the saved vote.
  */
+export type EmailCodeNotice = {
+  type: "emailcode";
+  email: string;
+  lang: "de" | "en" | "nl";
+  code: string;
+  optInVersion: boolean;
+  optInWeekly: boolean;
+  requestedAt: string;
+};
+
+async function postSigned(body: string, event: string): Promise<void> {
+  const url = notifyUrl();
+  if (!url) {
+    console.info("[tad] notify skipped no-url");
+    return;
+  }
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    "x-tad-event": event,
+  };
+  const secret = notifySecretExact();
+  if (secret) {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
+    headers["X-Tad-Signature"] = `t=${timestamp},v1=${signature}`;
+  } else {
+    console.info("[tad] notify unsigned");
+  }
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers,
+      body,
+      signal: AbortSignal.timeout(NOTIFY_TIMEOUT_MS),
+    });
+    console.info("[tad] notify status", response.status);
+  } catch (error) {
+    const reason = error instanceof Error && error.name === "TimeoutError" ? "timeout" : "error";
+    console.error("[tad] notify failed", reason);
+  }
+}
+
+/** Forwards an email-code request. Does not change vote notification payloads. */
+export async function notifyEmailCode(notice: EmailCodeNotice): Promise<void> {
+  await postSigned(JSON.stringify(notice), "emailcode");
+}
+
 export async function notifyVote(vote: StoredVote, change: "new" | "update"): Promise<void> {
   if (isDemoDevice(vote.deviceId)) {
     console.info("[tad] notify skipped demo");

@@ -10,6 +10,7 @@
  *   POST /api/tad?op=summaries   signed summary upsert
  *   GET  /api/tad?op=untranslated&lang=
  *   POST /api/tad?op=translations   signed translation upsert
+ *   POST /api/tad?op=emailcode   email the device recovery code
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
@@ -34,8 +35,15 @@ import {
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
 import { claimTranslationNonce } from "./translation-nonce.ts";
-import { notifyVote } from "./notify.server.ts";
+import { notifyEmailCode, notifyVote } from "./notify.server.ts";
 import {
+  EMAILCODE_MAX_PER_HOUR,
+  EMAILCODE_WINDOW_MS,
+  parseEmailCodeBody,
+} from "./emailcode.ts";
+import {
+  decryptRecoveryCode,
+  encryptRecoveryCode,
   formatRecoveryCode,
   generateRecoveryCode,
   hashRecoveryCode,
@@ -329,6 +337,39 @@ export async function handleTadRequest(
       return json(request, 200, { ok: true, stored: parsed.value.items.length });
     }
 
+    if (method === "POST" && url.searchParams.get("op") === "emailcode") {
+      const parsed = parseEmailCodeBody(await readJson(request));
+      if (!parsed.ok) return fail(request, 400, parsed.message);
+      const ipAllowed = await allowRateLimit("emailcode-ip", ip, EMAILCODE_MAX_PER_HOUR, EMAILCODE_WINDOW_MS);
+      const emailAllowed = await allowRateLimit(
+        "emailcode-mail",
+        parsed.value.email,
+        EMAILCODE_MAX_PER_HOUR,
+        EMAILCODE_WINDOW_MS,
+      );
+      if (!ipAllowed || !emailAllowed) return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
+      const rows = await store.findRecoveryCodes(parsed.value.deviceId);
+      const currentId = versions.find((item) => item.current)?.id;
+      const decoded = rows
+        .map((row) => ({ ...row, code: decryptRecoveryCode(row.recoveryCodeEnc) }))
+        .filter((row) => row.code);
+      const chosen =
+        decoded.find((row) => row.versionId === currentId) ??
+        [...decoded].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))[0];
+      if (chosen?.code) {
+        await notifyEmailCode({
+          type: "emailcode",
+          email: parsed.value.email,
+          lang: parsed.value.lang,
+          code: chosen.code,
+          optInVersion: parsed.value.optInVersion,
+          optInWeekly: parsed.value.optInWeekly,
+          requestedAt: new Date().toISOString(),
+        });
+      }
+      return json(request, 200, { ok: true });
+    }
+
     if (method === "POST") {
       const hourMs = 60 * 60 * 1000;
       if (!(await allowRateLimit("vote-request", ip, 150, hourMs))) {
@@ -377,9 +418,10 @@ export async function handleTadRequest(
         const issued = generateRecoveryCode();
         const normalized = normalizeRecoveryCode(issued);
         if (normalized) {
+          const formatted = formatRecoveryCode(normalized);
           const hash = hashRecoveryCode(normalized);
-          const stored = await store.setRecoveryHash(result.vote.id, hash);
-          if (stored === hash) recoveryCode = formatRecoveryCode(normalized);
+          const stored = await store.setRecoveryHash(result.vote.id, hash, encryptRecoveryCode(formatted));
+          if (stored === hash) recoveryCode = formatted;
         }
       }
       await notifyVote(result.vote, result.updated ? "update" : "new");

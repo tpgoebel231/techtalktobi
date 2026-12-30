@@ -22,6 +22,7 @@ export type StoredVote = VoteInput & {
   createdAt: string;
   updatedAt: string;
   recoveryHash: string | null;
+  recoveryCodeEnc?: string | null;
 };
 
 export type CriterionStat = {
@@ -59,7 +60,8 @@ export interface TadStore {
   upsertVote(vote: VoteInput): Promise<{ updated: boolean; vote: StoredVote }>;
   findVote(deviceId: string, versionId: string): Promise<StoredVote | null>;
   findVoteByRecoveryHash(recoveryHash: string, versionId: string): Promise<StoredVote | null>;
-  setRecoveryHash(voteId: string, recoveryHash: string): Promise<string | null>;
+  setRecoveryHash(voteId: string, recoveryHash: string, recoveryCodeEnc?: string | null): Promise<string | null>;
+  findRecoveryCodes(deviceId: string): Promise<{ versionId: string; updatedAt: string; recoveryCodeEnc: string | null }[]>;
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
   commentCounts(filters: ResultFilters): Promise<{ counts: Record<string, number> }>;
@@ -282,6 +284,7 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
         recoveryHash: existing?.recoveryHash ?? null,
+        recoveryCodeEnc: existing?.recoveryCodeEnc ?? null,
       };
       votes.set(key, stored);
       return { updated: Boolean(existing), vote: stored };
@@ -297,14 +300,23 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
         [...votes.values()].find((vote) => vote.recoveryHash === recoveryHash && vote.versionId === versionId) ?? null
       );
     },
-    async setRecoveryHash(voteId, recoveryHash) {
+    async setRecoveryHash(voteId, recoveryHash, recoveryCodeEnc = null) {
       for (const [key, vote] of votes) {
         if (vote.id !== voteId) continue;
         if (vote.recoveryHash) return vote.recoveryHash;
-        votes.set(key, { ...vote, recoveryHash });
+        votes.set(key, { ...vote, recoveryHash, recoveryCodeEnc });
         return recoveryHash;
       }
       return null;
+    },
+    async findRecoveryCodes(deviceId) {
+      return [...votes.values()]
+        .filter((vote) => vote.deviceId === deviceId)
+        .map((vote) => ({
+          versionId: vote.versionId,
+          updatedAt: vote.updatedAt,
+          recoveryCodeEnc: vote.recoveryCodeEnc ?? null,
+        }));
     },
     async results(filters) {
       return summarize(matching(filters));
@@ -508,12 +520,12 @@ export function createSqlTadStore(
       );
       return rows[0] ? rowToVote(rows[0]) : null;
     },
-    async setRecoveryHash(voteId, recoveryHash) {
+    async setRecoveryHash(voteId, recoveryHash, recoveryCodeEnc = null) {
       const updated = await query<{ recovery_hash: string }>(
-        `update tad_votes set recovery_hash = $2
+        `update tad_votes set recovery_hash = $2, recovery_code_enc = $3
          where id = $1 and recovery_hash is null
          returning recovery_hash`,
-        [voteId, recoveryHash],
+        [voteId, recoveryHash, recoveryCodeEnc],
       );
       if (updated[0]?.recovery_hash) return updated[0].recovery_hash;
       const rows = await query<{ recovery_hash: string | null }>(
@@ -521,6 +533,17 @@ export function createSqlTadStore(
         [voteId],
       );
       return rows[0]?.recovery_hash ?? null;
+    },
+    async findRecoveryCodes(deviceId) {
+      const rows = await query<{ version_id: string; updated_at: unknown; recovery_code_enc: string | null }>(
+        `select version_id, updated_at, recovery_code_enc from tad_votes where device_id = $1`,
+        [deviceId],
+      );
+      return rows.map((row) => ({
+        versionId: row.version_id,
+        updatedAt: iso(row.updated_at),
+        recoveryCodeEnc: row.recovery_code_enc ?? null,
+      }));
     },
     async results(filters) {
       return summarize(await loadVotes(filters));

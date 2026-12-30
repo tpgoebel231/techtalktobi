@@ -291,6 +291,33 @@ describe("postgres TAD store", () => {
     assert.equal(stored?.recoveryHash, first);
   });
 
+  it("stores an encrypted recovery code beside the hash", async () => {
+    await applyMigrations(db);
+    const store = createSqlTadStore(async (text, params = []) => {
+      const result = await db.query(text, params);
+      return result.rows as never;
+    });
+    const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
+    const saved = await store.upsertVote({
+      deviceId: "device_enccodecode01",
+      versionId: "tad-14.3.13",
+      country: "DE",
+      region: "Bayern",
+      road: "autobahn",
+      unsupervised: "nein",
+      generalComment: "",
+      ratings,
+    });
+    await store.setRecoveryHash(saved.vote.id, "hash-one", "encrypted-code");
+    const rows = await store.findRecoveryCodes("device_enccodecode01");
+    assert.equal(rows[0]?.recoveryCodeEnc, "encrypted-code");
+    const column = await db.query<{ recovery_hash: string; recovery_code_enc: string }>(
+      "select recovery_hash, recovery_code_enc from tad_votes where device_id = 'device_enccodecode01'",
+    );
+    assert.equal(column.rows[0]?.recovery_hash, "hash-one");
+    assert.equal(column.rows[0]?.recovery_code_enc, "encrypted-code");
+  });
+
   it("drops the temporary recovery-code export table", async () => {
     await applyMigrations(db);
     const tables = await db.query<{ table_name: string }>(
