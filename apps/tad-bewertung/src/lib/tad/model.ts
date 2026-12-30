@@ -93,7 +93,14 @@ export function parseVoteBody(raw: unknown, versionIds: Set<string>): ParseResul
   const ratings: Record<string, RatingValue> = {};
   for (const id of CRITERION_IDS) {
     const entry = asRecord(ratingsRaw[id]);
-    if (!entry) return { ok: false, message: "Bitte jedes Kriterium bewerten oder als zu selten getestet markieren." };
+    if (!entry) {
+      // Older clients may omit the newest criterion. Treat that as skipped.
+      if (id === "c43") {
+        ratings[id] = { score: null, comment: "" };
+        continue;
+      }
+      return { ok: false, message: "Bitte jedes Kriterium bewerten oder als zu selten getestet markieren." };
+    }
     let score: number | null = null;
     if (entry.score === null || entry.score === "skip") {
       score = null;
