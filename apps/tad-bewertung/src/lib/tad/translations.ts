@@ -10,12 +10,21 @@ export type TranslationItem = {
   voteId: string;
   criterion: string;
   srcLang: string;
-  de: string;
-  en: string;
+  de?: string;
+  en?: string;
+  nl?: string;
   sourceHash: string;
 };
 
-export type StoredTranslation = TranslationItem;
+export type StoredTranslation = {
+  voteId: string;
+  criterion: string;
+  srcLang: string;
+  de: string;
+  en: string;
+  nl?: string;
+  sourceHash: string;
+};
 
 export type UntranslatedComment = {
   voteId: string;
@@ -61,12 +70,24 @@ export function parseTranslationBody(
     seen.add(key);
     const srcLang = typeof item.srcLang === "string" ? item.srcLang.trim().toLowerCase() : "";
     if (!/^[a-z]{2}$/.test(srcLang)) return { ok: false, message: "Sprache ungültig." };
-    const de = plainTranslation(item.de);
-    const en = plainTranslation(item.en);
-    if (de == null || en == null) return { ok: false, message: "Übersetzung ungültig." };
+    const de = item.de === undefined ? undefined : plainTranslation(item.de);
+    const en = item.en === undefined ? undefined : plainTranslation(item.en);
+    const nl = item.nl === undefined ? undefined : plainTranslation(item.nl);
+    if (de === null || en === null || nl === null) return { ok: false, message: "Übersetzung ungültig." };
+    const full = de !== undefined && en !== undefined;
+    const dutchOnly = de === undefined && en === undefined && nl !== undefined;
+    if (!full && !dutchOnly) return { ok: false, message: "Übersetzung ungültig." };
     const sourceHash = typeof item.sourceHash === "string" ? item.sourceHash.trim().toLowerCase() : "";
     if (!/^[0-9a-f]{64}$/.test(sourceHash)) return { ok: false, message: "Quellhash ungültig." };
-    items.push({ voteId, criterion, srcLang, de, en, sourceHash });
+    items.push({
+      voteId,
+      criterion,
+      srcLang,
+      ...(de !== undefined ? { de } : {}),
+      ...(en !== undefined ? { en } : {}),
+      ...(nl !== undefined ? { nl } : {}),
+      sourceHash,
+    });
   }
   return { ok: true, items };
 }
@@ -74,7 +95,30 @@ export function parseTranslationBody(
 export function matchingTranslation(
   text: string,
   row: StoredTranslation | undefined,
-): { lang: string; tr: { de: string; en: string } } | null {
+): { lang: string; tr: { de: string; en: string; nl?: string } } | null {
   if (!row || row.sourceHash !== commentSourceHash(text)) return null;
-  return { lang: row.srcLang, tr: { de: row.de, en: row.en } };
+  return {
+    lang: row.srcLang,
+    tr: { de: row.de, en: row.en, ...(row.nl ? { nl: row.nl } : {}) },
+  };
+}
+
+export function mergeTranslation(
+  item: TranslationItem,
+  existing: StoredTranslation | undefined,
+): StoredTranslation | null {
+  if (item.de !== undefined && item.en !== undefined) {
+    const nl = item.nl ?? (existing?.sourceHash === item.sourceHash ? existing.nl : undefined);
+    return {
+      voteId: item.voteId,
+      criterion: item.criterion,
+      srcLang: item.srcLang,
+      de: item.de,
+      en: item.en,
+      ...(nl ? { nl } : {}),
+      sourceHash: item.sourceHash,
+    };
+  }
+  if (!item.nl || !existing || existing.sourceHash !== item.sourceHash) return null;
+  return { ...existing, nl: item.nl, srcLang: item.srcLang || existing.srcLang };
 }

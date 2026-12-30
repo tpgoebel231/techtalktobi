@@ -158,6 +158,43 @@ describe("TAD comment translations", () => {
     assert.equal(commentBody.items[0]?.lang, "de");
     assert.deepEqual(commentBody.items[0]?.tr, { de: "Bitte prüfen.", en: "Please check." });
 
+    const dutch = await handleTadRequest(
+      signed({
+        items: [
+          {
+            voteId,
+            criterion: "c5",
+            srcLang: "de",
+            nl: "Graag controleren.",
+            sourceHash: commentSourceHash("Bitte prüfen."),
+          },
+        ],
+      }),
+      store,
+      publicKey,
+    );
+    assert.equal(dutch.status, 200);
+    const withNl = await handleTadRequest(
+      new Request("http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c5", {
+        headers: { origin: "https://tadtracker.org", "x-forwarded-for": "203.0.113.62" },
+      }),
+      store,
+      publicKey,
+    );
+    const nlBody = (await withNl.json()) as { items: { tr?: { de: string; en: string; nl?: string } }[] };
+    assert.deepEqual(nlBody.items[0]?.tr, { de: "Bitte prüfen.", en: "Please check.", nl: "Graag controleren." });
+
+    const missingNl = await handleTadRequest(
+      new Request("http://localhost/api/tad?op=untranslated&lang=nl", {
+        headers: { "x-forwarded-for": "203.0.113.63" },
+      }),
+      store,
+      publicKey,
+    );
+    const missingBody = (await missingNl.json()) as { items: { voteId: string; criterion: string }[] };
+    assert.equal(missingBody.items.some((item) => item.voteId === voteId && item.criterion === "c5"), false);
+    assert.equal(missingBody.items.some((item) => item.criterion === "general"), true);
+
     const edited = await handleTadRequest(
       new Request("http://localhost/api/tad", {
         method: "POST",
@@ -193,6 +230,23 @@ describe("TAD comment translations", () => {
     assert.equal(afterBody.items[0]?.comment, "Bitte nochmal prüfen.");
     assert.equal(afterBody.items[0]?.lang, undefined);
     assert.equal(afterBody.items[0]?.tr, undefined);
+
+    const orphan = await handleTadRequest(
+      signed({
+        items: [
+          {
+            voteId,
+            criterion: "general",
+            srcLang: "de",
+            nl: "Alles goed.",
+            sourceHash: commentSourceHash("Alles gut."),
+          },
+        ],
+      }),
+      store,
+      publicKey,
+    );
+    assert.equal(orphan.status, 400);
 
     const stale = await handleTadRequest(
       signed({

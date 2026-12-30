@@ -225,6 +225,45 @@ describe("postgres TAD store", () => {
     assert.equal(rows[0]?.commentCount, 2);
   });
 
+  it("keeps de and en when a Dutch translation is added", async () => {
+    await applyMigrations(db);
+    const store = createSqlTadStore(async (text, params = []) => {
+      const result = await db.query(text, params);
+      return result.rows as never;
+    });
+    await store.upsertTranslations([
+      {
+        voteId: "vote-nl",
+        criterion: "c5",
+        srcLang: "de",
+        de: "Bitte prüfen.",
+        en: "Please check.",
+        sourceHash: "a".repeat(64),
+      },
+    ]);
+    await store.upsertTranslations([
+      {
+        voteId: "vote-nl",
+        criterion: "c5",
+        srcLang: "de",
+        de: "Bitte prüfen.",
+        en: "Please check.",
+        nl: "Graag controleren.",
+        sourceHash: "a".repeat(64),
+      },
+    ]);
+    const rows = await store.translationsFor([{ voteId: "vote-nl", criterion: "c5" }]);
+    assert.deepEqual(rows[0], {
+      voteId: "vote-nl",
+      criterion: "c5",
+      srcLang: "de",
+      de: "Bitte prüfen.",
+      en: "Please check.",
+      nl: "Graag controleren.",
+      sourceHash: "a".repeat(64),
+    });
+  });
+
   it("drops the temporary recovery-code export table", async () => {
     await applyMigrations(db);
     const tables = await db.query<{ table_name: string }>(

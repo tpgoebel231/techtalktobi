@@ -8,7 +8,7 @@
  *   GET  /api/tad?op=recover&code=&version=
  *   GET  /api/tad?op=summaries&version=&lang=
  *   POST /api/tad?op=summaries   signed summary upsert
- *   GET  /api/tad?op=untranslated
+ *   GET  /api/tad?op=untranslated&lang=
  *   POST /api/tad?op=translations   signed translation upsert
  *   POST /api/tad   vote or update
  *
@@ -62,6 +62,7 @@ import {
   TRANSLATION_BODY_BYTES,
   UNTRANSLATED_MAX,
   commentSourceHash,
+  mergeTranslation,
   parseTranslationBody,
 } from "./translations.ts";
 
@@ -224,12 +225,16 @@ export async function handleTadRequest(
         const versionId = (url.searchParams.get("version") ?? "").trim();
         if (!versionIds.has(versionId)) return fail(request, 400, "Unbekannte Version.");
         const lang = url.searchParams.get("lang");
-        if (lang !== "de" && lang !== "en") return fail(request, 400, "Unbekannte Sprache.");
+        if (lang !== "de" && lang !== "en" && lang !== "nl") return fail(request, 400, "Unbekannte Sprache.");
         const summaries = orderSummaries(await store.listSummaries(versionId, lang));
         return json(request, 200, { summaries }, "public, max-age=300");
       }
       if (op === "untranslated") {
-        return json(request, 200, { items: await store.untranslated(UNTRANSLATED_MAX) });
+        const lang = url.searchParams.get("lang");
+        if (lang != null && lang !== "" && lang !== "nl") return fail(request, 400, "Unbekannte Sprache.");
+        return json(request, 200, {
+          items: await store.untranslated(UNTRANSLATED_MAX, lang === "nl" ? "nl" : undefined),
+        });
       }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
@@ -264,13 +269,18 @@ export async function handleTadRequest(
       }
       const parsed = parseTranslationBody(parsedJson);
       if (!parsed.ok) return fail(request, 400, parsed.message);
+      const merged = [];
       for (const item of parsed.items) {
         const text = await store.commentText(item.voteId, item.criterion);
         if (text == null || commentSourceHash(text) !== item.sourceHash) {
           return fail(request, 400, "Kommentar passt nicht zum Quellhash.");
         }
+        const existing = (await store.translationsFor([{ voteId: item.voteId, criterion: item.criterion }]))[0];
+        const row = mergeTranslation(item, existing);
+        if (!row) return fail(request, 400, "Übersetzung ungültig.");
+        merged.push(row);
       }
-      await store.upsertTranslations(parsed.items);
+      await store.upsertTranslations(merged);
       return json(request, 200, { ok: true, stored: parsed.items.length });
     }
 

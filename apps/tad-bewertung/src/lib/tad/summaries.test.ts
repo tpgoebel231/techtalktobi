@@ -141,6 +141,23 @@ describe("TAD summaries", () => {
     );
     assert.deepEqual(await empty.json(), { summaries: [] });
 
+    const dutchWrite = await handleTadRequest(
+      signedRequest(body({ lang: "nl", items: [{ section: "general", text: "Nederlandse samenvatting.", commentCount: 1, inputHash: "hash-nl" }] })),
+      store,
+      publicKey,
+    );
+    assert.equal(dutchWrite.status, 200);
+    const dutchRead = await handleTadRequest(
+      new Request("http://localhost/api/tad?op=summaries&version=tad-14.3.13&lang=nl", {
+        headers: { "x-forwarded-for": "203.0.113.48" },
+      }),
+      store,
+      publicKey,
+    );
+    assert.equal(dutchRead.status, 200);
+    const dutchBody = (await dutchRead.json()) as { summaries: { section: string; text: string }[] };
+    assert.equal(dutchBody.summaries[0]?.text, "Nederlandse samenvatting.");
+
     const ordered = await handleTadRequest(
       signedRequest(
         body({
