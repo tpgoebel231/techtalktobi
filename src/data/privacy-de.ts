@@ -58,6 +58,10 @@ export const privacyDe: PrivacyPage = {
 
     { h2: "TAD-Bewertung" },
     {
+      p: "Für TAD Tracker (tadtracker.org) gilt eine eigene Datenschutzerklärung:",
+      link: { label: "tadtracker.org/datenschutz/", href: "https://tadtracker.org/datenschutz/" },
+    },
+    {
       p: "Die TAD-Bewertung speichert eine zufällige Gerätekennung im lokalen Speicher des Browsers sowie die abgegebene Stimme: Version, Land, Bundesland oder Kanton, Straßentyp, Noten, optionale Kommentare und die Ja/Nein-Antwort. Durchschnittswerte und Kommentare werden auf der Seite öffentlich angezeigt. Die IP-Adresse wird nur kurz im Arbeitsspeicher für die Begrenzung von Anfragen genutzt und nicht dauerhaft gespeichert. Die Stimmen bleiben gespeichert, bis sie gelöscht oder durch eine neue Stimme desselben Geräts für dieselbe Version ersetzt werden.",
     },
     {

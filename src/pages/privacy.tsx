@@ -47,7 +47,23 @@ function Block({ block, k }: { block: PrivacyBlock; k: string }) {
       </ul>
     );
   }
-  return <p className="mt-3 text-base leading-relaxed text-fg/90">{inline(block.p, k)}</p>;
+  return (
+    <p className="mt-3 text-base leading-relaxed text-fg/90">
+      {inline(block.p, k)}
+      {block.link ? (
+        <>
+          {" "}
+          <a
+            href={block.link.href}
+            className="text-accent underline-offset-2 hover:underline"
+            rel="noreferrer"
+          >
+            {block.link.label}
+          </a>
+        </>
+      ) : null}
+    </p>
+  );
 }
 
 export function PrivacyPage() {
