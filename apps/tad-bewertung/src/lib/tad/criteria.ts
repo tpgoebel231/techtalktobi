@@ -3,6 +3,7 @@ export type Criterion = {
   row: number;
   group: string;
   text: string;
+  textEn?: string;
   rare: boolean;
 };
 
@@ -264,6 +265,14 @@ export const CRITERIA: Criterion[] = [
     "row": 42,
     "group": "Gesamtwertungen",
     "text": "Fahren bei Nacht",
+    "rare": false
+  },
+  {
+    "id": "c43",
+    "row": 43,
+    "group": "Gesamtwertungen",
+    "text": "Angemessene Fahrerüberwachung",
+    "textEn": "Appropriate driver monitoring",
     "rare": false
   }
 ];

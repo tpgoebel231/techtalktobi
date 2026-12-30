@@ -47,7 +47,7 @@ describe("TAD outlier rule", () => {
     assert.equal(MIN_SCORED_CRITERIA, 19);
     assert.equal(
       MIN_SCORED_MESSAGE,
-      "Bitte mindestens 19 der 37 Kriterien benoten. Die Stimme wurde nicht gespeichert.",
+      "Bitte mindestens 19 der 38 Kriterien benoten. Die Stimme wurde nicht gespeichert.",
     );
     const eighteen = ratings(null, Object.fromEntries(CRITERION_IDS.slice(0, 18).map((id) => [id, 8])));
     const nineteen = ratings(null, Object.fromEntries(CRITERION_IDS.slice(0, 19).map((id) => [id, 8])));

@@ -68,7 +68,7 @@ describe("TAD API", () => {
       countries: { id: string; approvedOn: string | null }[];
       allCountries: { id: string; approvedOn: string | null }[];
       regions: Record<string, string[]>;
-      criteria: { text: string }[];
+      criteria: { id: string; text: string; textEn?: string }[];
       groups: string[];
       sections: { id: string; label: string; labelEn: string; criteria: string[] }[];
     };
@@ -105,9 +105,13 @@ describe("TAD API", () => {
     assert.equal(body.sections[2]?.labelEn, "Overall ratings");
     assert.equal(body.sections[0]?.criteria[0], "c5");
     assert.equal(body.sections[1]?.criteria[0], "c29");
-    assert.deepEqual(body.sections[2]?.criteria, ["c39", "c40", "c41", "c42"]);
-    assert.equal(body.sections.flatMap((item) => item.criteria).length, 37);
-    assert.equal(body.criteria.length, 37);
+    assert.deepEqual(body.sections[2]?.criteria, ["c39", "c40", "c41", "c42", "c43"]);
+    assert.equal(body.sections[2]?.label, "Gesamtwertungen");
+    assert.equal(body.sections.flatMap((item) => item.criteria).length, 38);
+    assert.equal(body.criteria.length, 38);
+    assert.equal(body.criteria.at(-1)?.id, "c43");
+    assert.equal(body.criteria.at(-1)?.text, "Angemessene Fahrerüberwachung");
+    assert.equal(body.criteria.at(-1)?.textEn, "Appropriate driver monitoring");
     assert.equal((body as { minScoredCriteria?: number }).minScoredCriteria, 19);
     const dumped = JSON.stringify(body);
     assert.equal(dumped.includes("2026.45.100"), false);
@@ -117,7 +121,7 @@ describe("TAD API", () => {
       body.criteria.some((item) => item.text.endsWith(" ")),
       false,
     );
-    assert.equal(CRITERIA.length, 37);
+    assert.equal(CRITERIA.length, 38);
   });
 
   it("does not serve the removed notify check or key export", async () => {
@@ -201,7 +205,7 @@ describe("TAD API", () => {
     assert.equal(rejected.status, 400);
     assert.deepEqual(await rejected.json(), {
       error: "error",
-      message: "Bitte mindestens 19 der 37 Kriterien benoten. Die Stimme wurde nicht gespeichert.",
+      message: "Bitte mindestens 19 der 38 Kriterien benoten. Die Stimme wurde nicht gespeichert.",
       code: "min_scored",
     });
 
@@ -424,6 +428,54 @@ describe("TAD API", () => {
       store,
     );
     assert.equal(blocked.status, 429);
+  });
+
+  it("accepts the driver monitoring criterion and still reads older votes without it", async () => {
+    const withScore = ratings(7);
+    withScore.c43 = { score: 9, comment: "Ueberwachung passt." };
+    const saved = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_c43aaaaaaaa", ratings: withScore }), {
+        "x-forwarded-for": "203.0.113.43",
+      }),
+      store,
+    );
+    assert.equal(saved.status, 201);
+
+    const omitted = ratings(6);
+    omitted.c5 = { score: 5, comment: "" };
+    delete omitted.c43;
+    const legacy = await handleTadRequest(
+      request("POST", "http://localhost/api/tad", voteBody({ deviceId: "device_c43bbbbbbbb", ratings: omitted }), {
+        "x-forwarded-for": "203.0.113.44",
+      }),
+      store,
+    );
+    assert.equal(legacy.status, 201);
+
+    const results = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=results&version=tad-14.3.13"),
+      store,
+    );
+    assert.equal(results.status, 200);
+    const body = (await results.json()) as { criteria: { id: string; count: number; average: number | null }[] };
+    const monitoring = body.criteria.find((item) => item.id === "c43");
+    assert.equal(monitoring?.count, 1);
+    assert.equal(monitoring?.average, 9);
+
+    const counts = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=commentcounts&version=tad-14.3.13"),
+      store,
+    );
+    const countBody = (await counts.json()) as { counts: Record<string, number> };
+    assert.equal(countBody.counts.c43, 1);
+
+    const comments = await handleTadRequest(
+      request("GET", "http://localhost/api/tad?op=comments&version=tad-14.3.13&criterion=c43"),
+      store,
+    );
+    assert.equal(comments.status, 200);
+    const commentBody = (await comments.json()) as { items: { comment: string }[] };
+    assert.equal(commentBody.items[0]?.comment, "Ueberwachung passt.");
   });
 
   it("shows averages from one vote and leaves spread empty", async () => {
