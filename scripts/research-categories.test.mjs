@@ -123,7 +123,7 @@ test("sitemap lists all six category pages with lastmod and hreflang", () => {
       const loc = `${SITE_ORIGIN}/${locale}/research/topics/${topic}`;
       const block = sitemap.split("<url>").find((chunk) => chunk.includes(`<loc>${loc}</loc>`));
       assert.ok(block, loc);
-      const lastmod = topic === "autonomous-driving" ? "2026-12-17" : topic === "muskonomy" ? "2026-11-26" : "2026-11-20";
+      const lastmod = topic === "autonomous-driving" ? "2026-12-30" : topic === "muskonomy" ? "2026-11-26" : "2026-11-20";
       assert.ok(block.includes(`<lastmod>${lastmod}</lastmod>`), `${loc} lastmod ${lastmod}`);
       assert.ok(block.includes(`hreflang="de" href="${SITE_ORIGIN}/de/research/topics/${topic}"`));
       assert.ok(block.includes(`hreflang="x-default" href="${SITE_ORIGIN}/en/research/topics/${topic}"`));

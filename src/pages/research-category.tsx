@@ -5,7 +5,7 @@ import { ResearchCard } from "@/components/research-card";
 import {
   RESEARCH_CATEGORIES,
   getResearchCategory,
-  researchInCategory,
+  researchCategoryCards,
   type ResearchCategorySlug,
 } from "@/data/research";
 import { useCopy, useLocale } from "@/lib/i18n";
@@ -15,7 +15,7 @@ export function ResearchCategoryPage({ slug }: { slug: ResearchCategorySlug }) {
   const locale = useLocale();
   const copy = useCopy();
   const category = getResearchCategory(slug)!;
-  const pieces = researchInCategory(slug, locale);
+  const pieces = researchCategoryCards(slug, locale);
   const count = `${pieces.length} ${pieces.length === 1 ? copy.research.pieceSingular : copy.research.piecePlural}`;
 
   return (
@@ -69,16 +69,6 @@ export function ResearchCategoryPage({ slug }: { slug: ResearchCategorySlug }) {
           })}
         </ul>
       </nav>
-      {slug === "autonomous-driving" ? (
-        <p className="mt-8">
-          <a
-            href="https://tadtracker.org"
-            className="inline-flex min-h-11 items-center text-accent no-underline hover:underline"
-          >
-            TAD Tracker
-          </a>
-        </p>
-      ) : null}
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {pieces.map((piece) => (
           <ResearchCard key={piece.slug} piece={piece} />

@@ -19,7 +19,7 @@ export const RESEARCH_SLUGS = [
 ] as const;
 
 export type ResearchSlug = (typeof RESEARCH_SLUGS)[number];
-export type ResearchKind = "essay" | "tool" | "matrix" | "tracker" | "map";
+export type ResearchKind = "essay" | "tool" | "matrix" | "tracker" | "map" | "project";
 
 export type LocalizedText = Record<Locale, string>;
 
@@ -516,6 +516,44 @@ export const research: ResearchPiece[] = [
   },
 ];
 
+/** Projects hosted on their own sites. These are cards only and never create detail pages. */
+export type ExternalResearchPiece = {
+  slug: string;
+  kind: ResearchKind;
+  category: ResearchCategorySlug;
+  date: string;
+  published?: string;
+  image: string;
+  title: LocalizedText;
+  dek: LocalizedText;
+  cardTitle?: LocalizedText;
+  cardDek?: LocalizedText;
+  locales?: readonly Locale[];
+  externalUrl: LocalizedText;
+};
+
+export type ResearchCardEntry = ResearchPiece | ExternalResearchPiece;
+
+export const externalResearch: ExternalResearchPiece[] = [
+  {
+    slug: "tad-tracker",
+    kind: "project",
+    category: "autonomous-driving",
+    date: "2026-12",
+    published: "2026-12-30",
+    image: "/images/research-tad-tracker.jpg",
+    title: { en: "TAD Tracker", de: "TAD Tracker" },
+    dek: {
+      en: "Tesla drivers rate each version of Tesla Assisted Driving (TAD), a Level 2 driver-assistance system. Read comments and daily AI summaries, see Unsupervised readiness and follow the European rollout.",
+      de: "Tesla-Fahrer bewerten jede Version von Tesla Assisted Driving (TAD), einem Level 2 Fahrerassistenzsystem. Mit Kommentaren, täglichen KI-Zusammenfassungen, Unsupervised-Zähler und Karte zum Europa-Rollout.",
+    },
+    externalUrl: {
+      en: "https://tadtracker.org/en/",
+      de: "https://tadtracker.org/",
+    },
+  },
+];
+
 export function getResearch(slug: string): ResearchPiece | undefined {
   return research.find((item) => item.slug === slug);
 }
@@ -750,6 +788,34 @@ export function newestResearch(count = 3, locale?: Locale): ResearchPiece[] {
   return researchNewestFirst(locale).slice(0, count);
 }
 
+/** Cards shown on Research topic pages and overview tiles, internal and external. */
+export function researchCategoryCards(
+  slug: ResearchCategorySlug,
+  locale?: Locale,
+): ResearchCardEntry[] {
+  const cards: ResearchCardEntry[] = researchInCategory(slug, locale);
+  const external = externalResearch.filter(
+    (piece) =>
+      piece.category === slug &&
+      (!locale || (piece.locales ?? ALL_RESEARCH_LOCALES).includes(locale)),
+  );
+  for (const piece of external) {
+    // Newest first; external projects go before internal pieces from the same month
+    // unless an internal piece has a later publication day.
+    const index = cards.findIndex((card) => {
+      if (card.date !== piece.date) return card.date < piece.date;
+      return !(
+        !("externalUrl" in card) &&
+        card.published &&
+        piece.published &&
+        card.published > piece.published
+      );
+    });
+    cards.splice(index === -1 ? cards.length : index, 0, piece);
+  }
+  return cards;
+}
+
 /**
  * "More research" under a piece: other pieces from the same topic, newest
  * first, topped up with the newest pieces from other topics.
@@ -768,14 +834,14 @@ export function relatedResearch(slug: ResearchSlug, count = 3, locale?: Locale):
 }
 
 /** Short title used on cards and category tiles. */
-export function researchCardTitle(piece: ResearchPiece, locale: Locale): string {
+export function researchCardTitle(piece: ResearchCardEntry, locale: Locale): string {
   return piece.cardTitle?.[locale] ?? piece.title[locale];
 }
 
 /** Mechanical meta description for a category page: label plus piece titles. */
 export function researchCategoryDescription(slug: ResearchCategorySlug, locale: Locale): string {
   const category = getResearchCategory(slug)!;
-  const titles = researchInCategory(slug, locale).map((piece) => researchCardTitle(piece, locale));
+  const titles = researchCategoryCards(slug, locale).map((piece) => researchCardTitle(piece, locale));
   return `${category.label[locale]}: ${titles.join(", ")}.`;
 }
 
