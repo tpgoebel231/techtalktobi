@@ -69,3 +69,22 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run typecheck
+
+  comment-review:
+    name: Comment review app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/comment-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/comment-review/package-lock.json
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - run: npm run typecheck

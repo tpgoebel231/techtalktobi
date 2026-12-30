@@ -23,5 +23,8 @@ apps/doodle/.pglite
 apps/tad-bewertung/node_modules
 apps/tad-bewertung/.output
 apps/tad-bewertung/.pglite
+apps/comment-review/node_modules
+apps/comment-review/.output
+apps/comment-review/.pglite
 .grok/**
 !.grok/app-env.json
