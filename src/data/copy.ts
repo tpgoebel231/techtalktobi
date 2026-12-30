@@ -70,6 +70,7 @@ export const copy = {
         matrix: "Scorecard",
         tracker: "Tracker",
         map: "Landscape",
+        project: "Project",
       },
     },
     media: {
@@ -247,6 +248,7 @@ export const copy = {
         matrix: "Bewertung",
         tracker: "Verlauf",
         map: "Überblick",
+        project: "Projekt",
       },
     },
     media: {

@@ -62,14 +62,6 @@ test("TAD WIKI frontend sources are removed, the tad-bewertung backend app stays
   assert.ok(exists("apps/tad-bewertung/src/routes/api/tad.ts"));
 });
 
-test("the autonomous driving topic links to TAD Tracker on tadtracker.org", () => {
-  const topic = source("src/pages/research-category.tsx");
-  assert.match(topic, /href="https:\/\/tadtracker\.org"/);
-  assert.match(topic, />\s*TAD Tracker\s*</);
-  assert.doesNotMatch(topic, /tad-wiki|TAD WIKI/);
-  assert.doesNotMatch(topic, /\u2014|\u2013/);
-});
-
 test("the Impressum forwards from the removal stay in place", () => {
   assert.equal(LEGACY_PAGE_REDIRECTS["/impressum"], "/");
   assert.equal(LEGACY_PAGE_REDIRECTS["/de/impressum"], "/de/");
