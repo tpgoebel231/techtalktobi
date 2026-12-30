@@ -1,0 +1,5 @@
+{
+  "api_base": "https://techtalktobi-review.vercel.app",
+  "admin_key_file": "/home/box/agent-data/secrets/techtalktobi/comment-review-admin.key",
+  "decisions_dir": "/workspace/comment-review/decisions"
+}
