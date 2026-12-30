@@ -8,6 +8,8 @@
  *   GET  /api/tad?op=recover&code=&version=
  *   GET  /api/tad?op=summaries&version=&lang=
  *   POST /api/tad?op=summaries   signed summary upsert
+ *   GET  /api/tad?op=untranslated
+ *   POST /api/tad?op=translations   signed translation upsert
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
@@ -56,6 +58,12 @@ import {
 } from "./summaries.ts";
 import { allowRateLimit, resetTadRateLimit } from "./rate-limit.ts";
 import { TadUnavailable, tadStoreFromEnv, type TadStore } from "./store.server.ts";
+import {
+  TRANSLATION_BODY_BYTES,
+  UNTRANSLATED_MAX,
+  commentSourceHash,
+  parseTranslationBody,
+} from "./translations.ts";
 
 export { resetTadRateLimit };
 
@@ -128,7 +136,9 @@ export async function handleTadRequest(
   try {
     const method = request.method.toUpperCase();
     const url = new URL(request.url);
-    const summaryWrite = url.searchParams.get("op") === "summaries" && (method === "POST" || method === "OPTIONS");
+    const opName = url.searchParams.get("op");
+    const summaryWrite =
+      (opName === "summaries" || opName === "translations") && (method === "POST" || method === "OPTIONS");
     if (method === "OPTIONS") {
       const origin = request.headers.get("origin");
       if (!summaryWrite && origin && !allowedOrigin(request)) {
@@ -218,6 +228,9 @@ export async function handleTadRequest(
         const summaries = orderSummaries(await store.listSummaries(versionId, lang));
         return json(request, 200, { summaries }, "public, max-age=300");
       }
+      if (op === "untranslated") {
+        return json(request, 200, { items: await store.untranslated(UNTRANSLATED_MAX) });
+      }
       if (op === "comments") {
         const parsed = parseResultFilters(url.searchParams, versionIds);
         if (!parsed.ok) return fail(request, 400, parsed.message);
@@ -230,6 +243,35 @@ export async function handleTadRequest(
         return json(request, 200, await store.comments(parsed.value, criterion, offset));
       }
       return fail(request, 404, "Unbekannte Abfrage.");
+    }
+
+    if (method === "POST" && url.searchParams.get("op") === "translations") {
+      if (!(await allowRateLimit("translations", ip, 30, 10 * 60 * 1000))) {
+        return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
+      }
+      const declared = request.headers.get("content-length");
+      if (declared && Number(declared) > TRANSLATION_BODY_BYTES) return fail(request, 413, "Die Anfrage ist zu groß.");
+      const raw = await request.text();
+      if (raw.length > TRANSLATION_BODY_BYTES) return fail(request, 413, "Die Anfrage ist zu groß.");
+      if (!verifySummarySignature(raw, request.headers.get("x-tad-translation-signature"), summaryPublicKey)) {
+        return fail(request, 401, "Signatur ungültig.");
+      }
+      let parsedJson: unknown;
+      try {
+        parsedJson = JSON.parse(raw);
+      } catch {
+        return fail(request, 400, "Bitte die Angaben prüfen.");
+      }
+      const parsed = parseTranslationBody(parsedJson);
+      if (!parsed.ok) return fail(request, 400, parsed.message);
+      for (const item of parsed.items) {
+        const text = await store.commentText(item.voteId, item.criterion);
+        if (text == null || commentSourceHash(text) !== item.sourceHash) {
+          return fail(request, 400, "Kommentar passt nicht zum Quellhash.");
+        }
+      }
+      await store.upsertTranslations(parsed.items);
+      return json(request, 200, { ok: true, stored: parsed.items.length });
     }
 
     if (method === "POST" && url.searchParams.get("op") === "summaries") {

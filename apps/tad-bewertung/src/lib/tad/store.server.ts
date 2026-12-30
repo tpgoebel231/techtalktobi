@@ -1,6 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { sql } from "../db.ts";
 import { COUNTRIES, CRITERION_IDS, LIMITS, VERSION_CATALOG, defaultVersionLabel, versionLabels, type CountryId } from "./catalog.ts";
+import {
+  commentSourceHash,
+  matchingTranslation,
+  type StoredTranslation,
+  type UntranslatedComment,
+} from "./translations.ts";
 import type { RatingValue, ResultFilters, VoteInput } from "./model.ts";
 
 export type TadVersion = {
@@ -44,6 +50,8 @@ export type CommentItem = {
   region: string;
   road: string;
   updatedAt: string;
+  lang?: string;
+  tr?: { de: string; en: string };
 };
 
 export interface TadStore {
@@ -69,6 +77,10 @@ export interface TadStore {
     criterionId: string,
     offset: number,
   ): Promise<{ items: CommentItem[]; nextOffset: number | null }>;
+  commentText(voteId: string, criterionId: string): Promise<string | null>;
+  upsertTranslations(items: StoredTranslation[]): Promise<void>;
+  translationsFor(keys: { voteId: string; criterion: string }[]): Promise<StoredTranslation[]>;
+  untranslated(limit: number): Promise<UntranslatedComment[]>;
 }
 
 export type QueryFn = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
@@ -168,10 +180,14 @@ function countComments(votes: StoredVote[]): { counts: Record<string, number> } 
   return { counts };
 }
 
+function commentTextOf(vote: StoredVote, criterionId: string): string {
+  return criterionId === "general" ? vote.generalComment : (vote.ratings[criterionId]?.comment ?? "");
+}
+
 function commentsFromVotes(votes: StoredVote[], criterionId: string): CommentItem[] {
   const items: CommentItem[] = [];
   for (const vote of votes) {
-    const comment = criterionId === "general" ? vote.generalComment : (vote.ratings[criterionId]?.comment ?? "");
+    const comment = commentTextOf(vote, criterionId);
     if (!comment) continue;
     items.push({
       id: commentIdFor(vote.id, criterionId),
@@ -183,6 +199,42 @@ function commentsFromVotes(votes: StoredVote[], criterionId: string): CommentIte
     });
   }
   return items.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+}
+
+function translationKey(voteId: string, criterion: string): string {
+  return `${voteId}:${criterion}`;
+}
+
+function withTranslations(items: CommentItem[], rows: StoredTranslation[]): CommentItem[] {
+  const byKey = new Map(rows.map((row) => [translationKey(row.voteId, row.criterion), row]));
+  return items.map((item) => {
+    const split = item.id.lastIndexOf(":");
+    const voteId = item.id.slice(0, split);
+    const criterion = item.id.slice(split + 1);
+    const match = matchingTranslation(item.comment, byKey.get(translationKey(voteId, criterion)));
+    return match ? { ...item, lang: match.lang, tr: match.tr } : item;
+  });
+}
+
+function untranslatedFromVotes(
+  votes: StoredVote[],
+  rows: StoredTranslation[],
+  limit: number,
+): UntranslatedComment[] {
+  const byKey = new Map(rows.map((row) => [translationKey(row.voteId, row.criterion), row]));
+  const items: (UntranslatedComment & { updatedAt: string })[] = [];
+  for (const vote of votes) {
+    const criteria = ["general", ...CRITERION_IDS];
+    for (const criterion of criteria) {
+      const text = commentTextOf(vote, criterion);
+      if (!text) continue;
+      const row = byKey.get(translationKey(vote.id, criterion));
+      if (row && row.sourceHash === commentSourceHash(text)) continue;
+      items.push({ voteId: vote.id, criterion, text, version: vote.versionId, updatedAt: vote.updatedAt });
+    }
+  }
+  items.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0));
+  return items.slice(0, limit).map(({ updatedAt: _updatedAt, ...item }) => item);
 }
 
 function catalogVersions(): TadVersion[] {
@@ -198,6 +250,7 @@ function catalogVersions(): TadVersion[] {
 export function createMemoryTadStore(versions: TadVersion[] = catalogVersions()): TadStore {
   const votes = new Map<string, StoredVote>();
   const summaries = new Map<string, { section: string; text: string; commentCount: number; model: string; generatedAt: string }>();
+  const translations = new Map<string, StoredTranslation>();
   const keyOf = (deviceId: string, versionId: string) => `${deviceId}::${versionId}`;
   const matching = (filters: ResultFilters) =>
     [...votes.values()].filter((vote) => {
@@ -265,7 +318,33 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
       const items = commentsFromVotes(matching(filters), criterionId);
       const slice = items.slice(offset, offset + LIMITS.commentsPage);
       const next = offset + slice.length < items.length ? offset + slice.length : null;
-      return { items: slice, nextOffset: next };
+      const keys = slice.map((item) => {
+        const split = item.id.lastIndexOf(":");
+        return { voteId: item.id.slice(0, split), criterion: item.id.slice(split + 1) };
+      });
+      const rows = keys.flatMap((key) => {
+        const row = translations.get(translationKey(key.voteId, key.criterion));
+        return row ? [row] : [];
+      });
+      return { items: withTranslations(slice, rows), nextOffset: next };
+    },
+    async commentText(voteId, criterionId) {
+      const vote = [...votes.values()].find((item) => item.id === voteId);
+      if (!vote) return null;
+      const text = commentTextOf(vote, criterionId);
+      return text || null;
+    },
+    async upsertTranslations(items) {
+      for (const item of items) translations.set(translationKey(item.voteId, item.criterion), item);
+    },
+    async translationsFor(keys) {
+      return keys.flatMap((key) => {
+        const row = translations.get(translationKey(key.voteId, key.criterion));
+        return row ? [row] : [];
+      });
+    },
+    async untranslated(limit) {
+      return untranslatedFromVotes([...votes.values()], [...translations.values()], limit);
     },
   };
 }
@@ -465,7 +544,116 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       const items = commentsFromVotes(await loadVotes(filters), criterionId);
       const slice = items.slice(offset, offset + LIMITS.commentsPage);
       const next = offset + slice.length < items.length ? offset + slice.length : null;
-      return { items: slice, nextOffset: next };
+      const keys = slice.map((item) => {
+        const split = item.id.lastIndexOf(":");
+        return { voteId: item.id.slice(0, split), criterion: item.id.slice(split + 1) };
+      });
+      const rows =
+        keys.length === 0
+          ? []
+          : await query<{
+              vote_id: string;
+              criterion_id: string;
+              src_lang: string;
+              de: string;
+              en: string;
+              source_hash: string;
+            }>(
+              `select vote_id, criterion_id, src_lang, de, en, source_hash
+               from tad_comment_translations
+               where (vote_id, criterion_id) in (${keys.map((_, index) => `($${index * 2 + 1}, $${index * 2 + 2})`).join(", ")})`,
+              keys.flatMap((key) => [key.voteId, key.criterion]),
+            );
+      return {
+        items: withTranslations(
+          slice,
+          rows.map((row) => ({
+            voteId: row.vote_id,
+            criterion: row.criterion_id,
+            srcLang: row.src_lang,
+            de: row.de,
+            en: row.en,
+            sourceHash: row.source_hash,
+          })),
+        ),
+        nextOffset: next,
+      };
+    },
+    async commentText(voteId, criterionId) {
+      const rows = await query<{ general_comment: string | null; ratings: unknown }>(
+        `select general_comment, ratings from tad_votes where id = $1`,
+        [voteId],
+      );
+      const row = rows[0];
+      if (!row) return null;
+      if (criterionId === "general") return row.general_comment || null;
+      const ratings = asJson<Record<string, { comment?: string }>>(row.ratings);
+      const text = ratings[criterionId]?.comment ?? "";
+      return text || null;
+    },
+    async upsertTranslations(items) {
+      for (const item of items) {
+        await query(
+          `insert into tad_comment_translations (vote_id, criterion_id, src_lang, de, en, source_hash)
+           values ($1, $2, $3, $4, $5, $6)
+           on conflict (vote_id, criterion_id) do update set
+             src_lang = excluded.src_lang,
+             de = excluded.de,
+             en = excluded.en,
+             source_hash = excluded.source_hash`,
+          [item.voteId, item.criterion, item.srcLang, item.de, item.en, item.sourceHash],
+        );
+      }
+    },
+    async translationsFor(keys) {
+      if (keys.length === 0) return [];
+      const rows = await query<{
+        vote_id: string;
+        criterion_id: string;
+        src_lang: string;
+        de: string;
+        en: string;
+        source_hash: string;
+      }>(
+        `select vote_id, criterion_id, src_lang, de, en, source_hash
+         from tad_comment_translations
+         where (vote_id, criterion_id) in (${keys.map((_, index) => `($${index * 2 + 1}, $${index * 2 + 2})`).join(", ")})`,
+        keys.flatMap((key) => [key.voteId, key.criterion]),
+      );
+      return rows.map((row) => ({
+        voteId: row.vote_id,
+        criterion: row.criterion_id,
+        srcLang: row.src_lang,
+        de: row.de,
+        en: row.en,
+        sourceHash: row.source_hash,
+      }));
+    },
+    async untranslated(limit) {
+      const votes = await query<VoteRow>(
+        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
+         from tad_votes`,
+      );
+      const rows = await query<{
+        vote_id: string;
+        criterion_id: string;
+        src_lang: string;
+        de: string;
+        en: string;
+        source_hash: string;
+      }>(`select vote_id, criterion_id, src_lang, de, en, source_hash from tad_comment_translations`);
+      return untranslatedFromVotes(
+        votes.map(rowToVote),
+        rows.map((row) => ({
+          voteId: row.vote_id,
+          criterion: row.criterion_id,
+          srcLang: row.src_lang,
+          de: row.de,
+          en: row.en,
+          sourceHash: row.source_hash,
+        })),
+        limit,
+      );
     },
   };
 }
