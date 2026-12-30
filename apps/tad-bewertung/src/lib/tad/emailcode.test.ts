@@ -58,6 +58,7 @@ describe("TAD email code", () => {
         email: "not-an-email",
         lang: "de",
         deviceId: "device_aaaaaaaaaaaa",
+        version: "tad-14.3.13",
         optInVersion: false,
         optInWeekly: true,
       }),
@@ -70,13 +71,14 @@ describe("TAD email code", () => {
         email: "rider@example.com",
         lang: "nl",
         deviceId: "device_aaaaaaaaaaaa",
+        version: "tad-14.3.13",
         optInVersion: true,
         optInWeekly: false,
       }),
       store,
     );
-    assert.equal(missing.status, 200);
-    assert.deepEqual(await missing.json(), { ok: true });
+    assert.equal(missing.status, 404);
+    assert.equal(((await missing.json()) as { error: string }).error, "code_not_found");
     assert.equal(calls.length, 0);
   });
 
@@ -111,6 +113,7 @@ describe("TAD email code", () => {
         email: "Rider@Example.com",
         lang: "en",
         deviceId: "device_emailcode0001",
+        version: "tad-14.3.13",
         optInVersion: true,
         optInWeekly: false,
       }),
@@ -149,6 +152,7 @@ describe("TAD email code", () => {
       email: "limit@example.com",
       lang: "de",
       deviceId: "device_emaillimit001",
+      version: "tad-14.3.13",
       optInVersion: false,
       optInWeekly: false,
     };
@@ -157,12 +161,100 @@ describe("TAD email code", () => {
         request("http://localhost/api/tad?op=emailcode", body, `203.0.113.${90 + index}`),
         store,
       );
-      assert.equal(response.status, 200);
+      assert.equal(response.status, 404);
     }
     const blocked = await handleTadRequest(
       request("http://localhost/api/tad?op=emailcode", body, "203.0.113.99"),
       store,
     );
     assert.equal(blocked.status, 429);
+  });
+
+  it("issues one pending code per device and version and the first vote adopts it", async () => {
+    const body = { deviceId: "device_pendingcode01", version: "tad-14.3.13", lang: "de" };
+    const first = await handleTadRequest(request("http://localhost/api/tad?op=code", body, "203.0.113.140"), store);
+    assert.equal(first.status, 200);
+    const issued = (await first.json()) as { code: string; version: string; pending: boolean };
+    assert.match(issued.code, /^TAD-/);
+    assert.equal(issued.pending, true);
+    const second = await handleTadRequest(request("http://localhost/api/tad?op=code", body, "203.0.113.140"), store);
+    assert.deepEqual(await second.json(), issued);
+
+    const saved = await handleTadRequest(
+      request(
+        "http://localhost/api/tad",
+        {
+          deviceId: "device_pendingcode01",
+          versionId: "tad-14.3.13",
+          country: "DE",
+          region: "Bayern",
+          road: "autobahn",
+          unsupervised: "nein",
+          ratings: ratings(),
+        },
+        "203.0.113.141",
+      ),
+      store,
+    );
+    assert.equal(saved.status, 201);
+    assert.equal(((await saved.json()) as { recoveryCode: string }).recoveryCode, issued.code);
+
+    const again = await handleTadRequest(request("http://localhost/api/tad?op=code", body, "203.0.113.142"), store);
+    const shown = (await again.json()) as { code: string; pending: boolean };
+    assert.equal(shown.code, issued.code);
+    assert.equal(shown.pending, false);
+  });
+
+  it("replaces a pending code after 30 days", async () => {
+    const body = { deviceId: "device_expiredcode01", version: "tad-14.3.13", lang: "en" };
+    const first = await handleTadRequest(request("http://localhost/api/tad?op=code", body, "203.0.113.160"), store);
+    const issued = (await first.json()) as { code: string };
+    const pending = await store.findPendingCode("device_expiredcode01", "tad-14.3.13");
+    assert.ok(pending);
+    await store.deletePendingCode("device_expiredcode01", "tad-14.3.13");
+    await store.insertPendingCode({
+      ...pending,
+      createdAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString(),
+    });
+    const next = await handleTadRequest(request("http://localhost/api/tad?op=code", body, "203.0.113.161"), store);
+    const replaced = (await next.json()) as { code: string; pending: boolean };
+    assert.equal(replaced.pending, true);
+    assert.notEqual(replaced.code, issued.code);
+  });
+
+  it("returns code_not_emailable for a legacy hash-only code", async () => {
+    const saved = await handleTadRequest(
+      request(
+        "http://localhost/api/tad",
+        {
+          deviceId: "device_legacycode001",
+          versionId: "tad-14.3.13",
+          country: "DE",
+          region: "Bayern",
+          road: "autobahn",
+          unsupervised: "nein",
+          ratings: ratings(),
+        },
+        "203.0.113.150",
+      ),
+      store,
+    );
+    assert.equal(saved.status, 201);
+    const vote = await store.findVote("device_legacycode001", "tad-14.3.13");
+    assert.ok(vote?.recoveryHash);
+    await store.setRecoveryHash(vote.id, vote.recoveryHash, null);
+    const mailed = await handleTadRequest(
+      request("http://localhost/api/tad?op=emailcode", {
+        email: "legacy@example.com",
+        lang: "de",
+        deviceId: "device_legacycode001",
+        version: "tad-14.3.13",
+        optInVersion: false,
+        optInWeekly: false,
+      }),
+      store,
+    );
+    assert.equal(mailed.status, 409);
+    assert.equal(((await mailed.json()) as { error: string }).error, "code_not_emailable");
   });
 });

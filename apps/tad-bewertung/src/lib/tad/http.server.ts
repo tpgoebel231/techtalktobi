@@ -11,6 +11,7 @@
  *   GET  /api/tad?op=untranslated&lang=
  *   POST /api/tad?op=translations   signed translation upsert
  *   POST /api/tad?op=emailcode   email the device recovery code
+ *   POST /api/tad?op=code   issue or return the device recovery code
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
@@ -37,8 +38,11 @@ import { clientIp } from "./client-ip.ts";
 import { claimTranslationNonce } from "./translation-nonce.ts";
 import { notifyEmailCode, notifyVote } from "./notify.server.ts";
 import {
+  CODE_DEVICE_MAX_PER_HOUR,
   EMAILCODE_MAX_PER_HOUR,
   EMAILCODE_WINDOW_MS,
+  PENDING_CODE_TTL_MS,
+  parseCodeIssueBody,
   parseEmailCodeBody,
 } from "./emailcode.ts";
 import {
@@ -77,6 +81,88 @@ import {
 
 export { resetTadRateLimit };
 export { resetTranslationNonces } from "./translation-nonce.ts";
+
+function pendingCutoff(now = Date.now()): string {
+  return new Date(now - PENDING_CODE_TTL_MS).toISOString();
+}
+
+async function emailableCode(
+  store: TadStore,
+  deviceId: string,
+  versionId: string,
+): Promise<{ status: "ok"; code: string } | { status: "missing" } | { status: "legacy" }> {
+  await store.deleteExpiredPendingCodes(pendingCutoff());
+  const vote = await store.findVote(deviceId, versionId);
+  if (vote?.recoveryHash) {
+    const code = decryptRecoveryCode(vote.recoveryCodeEnc);
+    return code ? { status: "ok", code } : { status: "legacy" };
+  }
+  const pending = await store.findPendingCode(deviceId, versionId);
+  if (!pending) return { status: "missing" };
+  const code = decryptRecoveryCode(pending.recoveryCodeEnc);
+  return code ? { status: "ok", code } : { status: "legacy" };
+}
+
+async function issueDeviceCode(
+  store: TadStore,
+  deviceId: string,
+  versionId: string,
+): Promise<
+  | { ok: true; code: string; pending: boolean }
+  | { ok: false; status: number; error: string; message: string }
+> {
+  const existing = await emailableCode(store, deviceId, versionId);
+  if (existing.status === "ok") {
+    const vote = await store.findVote(deviceId, versionId);
+    return { ok: true, code: existing.code, pending: !vote };
+  }
+  if (existing.status === "legacy") {
+    return {
+      ok: false,
+      status: 409,
+      error: "code_not_emailable",
+      message: "Dieser Code kann nicht erneut angezeigt werden.",
+    };
+  }
+  const issued = generateRecoveryCode();
+  const normalized = normalizeRecoveryCode(issued);
+  if (!normalized) {
+    return { ok: false, status: 500, error: "error", message: "Etwas ist schiefgelaufen." };
+  }
+  const code = formatRecoveryCode(normalized);
+  const enc = encryptRecoveryCode(code);
+  if (!enc) {
+    return { ok: false, status: 503, error: "error", message: "Der Code kann gerade nicht ausgestellt werden." };
+  }
+  const stored = await store.insertPendingCode({
+    deviceId,
+    versionId,
+    recoveryHash: hashRecoveryCode(normalized),
+    recoveryCodeEnc: enc,
+    createdAt: new Date().toISOString(),
+  });
+  const saved = decryptRecoveryCode(stored.recoveryCodeEnc);
+  if (!saved) {
+    return { ok: false, status: 503, error: "error", message: "Der Code kann gerade nicht ausgestellt werden." };
+  }
+  return { ok: true, code: saved, pending: true };
+}
+
+async function adoptPendingCode(
+  store: TadStore,
+  deviceId: string,
+  versionId: string,
+  voteId: string,
+): Promise<string | null> {
+  await store.deleteExpiredPendingCodes(pendingCutoff());
+  const pending = await store.findPendingCode(deviceId, versionId);
+  if (!pending) return null;
+  const code = decryptRecoveryCode(pending.recoveryCodeEnc);
+  if (!code) return null;
+  const stored = await store.setRecoveryHash(voteId, pending.recoveryHash, pending.recoveryCodeEnc);
+  await store.deletePendingCode(deviceId, versionId);
+  return stored === pending.recoveryHash ? code : null;
+}
 
 function allowedOrigin(request: Request): string | null {
   const origin = request.headers.get("origin");
@@ -337,9 +423,26 @@ export async function handleTadRequest(
       return json(request, 200, { ok: true, stored: parsed.value.items.length });
     }
 
+    if (method === "POST" && url.searchParams.get("op") === "code") {
+      const hourMs = 60 * 60 * 1000;
+      if (!(await allowRateLimit("vote-request", ip, 150, hourMs))) {
+        return rateLimited(request, "vote_rate_limited_network", retryAfterSeconds(hourMs), VOTE_NETWORK_MESSAGE);
+      }
+      const parsed = parseCodeIssueBody(await readJson(request));
+      if (!parsed.ok) return fail(request, 400, parsed.message);
+      if (!versionIds.has(parsed.value.version)) return fail(request, 400, "Unbekannte Version.");
+      if (!(await allowRateLimit("code-device", parsed.value.deviceId, CODE_DEVICE_MAX_PER_HOUR, hourMs))) {
+        return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
+      }
+      const issued = await issueDeviceCode(store, parsed.value.deviceId, parsed.value.version);
+      if (!issued.ok) return json(request, issued.status, { error: issued.error, message: issued.message });
+      return json(request, 200, { code: issued.code, version: parsed.value.version, pending: issued.pending });
+    }
+
     if (method === "POST" && url.searchParams.get("op") === "emailcode") {
       const parsed = parseEmailCodeBody(await readJson(request));
       if (!parsed.ok) return fail(request, 400, parsed.message);
+      if (!versionIds.has(parsed.value.version)) return fail(request, 400, "Unbekannte Version.");
       const ipAllowed = await allowRateLimit("emailcode-ip", ip, EMAILCODE_MAX_PER_HOUR, EMAILCODE_WINDOW_MS);
       const emailAllowed = await allowRateLimit(
         "emailcode-mail",
@@ -348,25 +451,25 @@ export async function handleTadRequest(
         EMAILCODE_WINDOW_MS,
       );
       if (!ipAllowed || !emailAllowed) return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
-      const rows = await store.findRecoveryCodes(parsed.value.deviceId);
-      const currentId = versions.find((item) => item.current)?.id;
-      const decoded = rows
-        .map((row) => ({ ...row, code: decryptRecoveryCode(row.recoveryCodeEnc) }))
-        .filter((row) => row.code);
-      const chosen =
-        decoded.find((row) => row.versionId === currentId) ??
-        [...decoded].sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))[0];
-      if (chosen?.code) {
-        await notifyEmailCode({
-          type: "emailcode",
-          email: parsed.value.email,
-          lang: parsed.value.lang,
-          code: chosen.code,
-          optInVersion: parsed.value.optInVersion,
-          optInWeekly: parsed.value.optInWeekly,
-          requestedAt: new Date().toISOString(),
+      const emailable = await emailableCode(store, parsed.value.deviceId, parsed.value.version);
+      if (emailable.status === "missing") {
+        return json(request, 404, { error: "code_not_found", message: "Für dieses Gerät ist kein Code gespeichert." });
+      }
+      if (emailable.status === "legacy") {
+        return json(request, 409, {
+          error: "code_not_emailable",
+          message: "Dieser Code kann nicht per E-Mail gesendet werden.",
         });
       }
+      await notifyEmailCode({
+        type: "emailcode",
+        email: parsed.value.email,
+        lang: parsed.value.lang,
+        code: emailable.code,
+        optInVersion: parsed.value.optInVersion,
+        optInWeekly: parsed.value.optInWeekly,
+        requestedAt: new Date().toISOString(),
+      });
       return json(request, 200, { ok: true });
     }
 
@@ -415,13 +518,18 @@ export async function handleTadRequest(
       const result = await store.upsertVote(voteInput);
       let recoveryCode: string | undefined;
       if (!result.vote.recoveryHash) {
-        const issued = generateRecoveryCode();
-        const normalized = normalizeRecoveryCode(issued);
-        if (normalized) {
-          const formatted = formatRecoveryCode(normalized);
-          const hash = hashRecoveryCode(normalized);
-          const stored = await store.setRecoveryHash(result.vote.id, hash, encryptRecoveryCode(formatted));
-          if (stored === hash) recoveryCode = formatted;
+        const adopted = await adoptPendingCode(store, deviceId, parsed.value.versionId, result.vote.id);
+        if (adopted) {
+          recoveryCode = adopted;
+        } else {
+          const issued = generateRecoveryCode();
+          const normalized = normalizeRecoveryCode(issued);
+          if (normalized) {
+            const formatted = formatRecoveryCode(normalized);
+            const hash = hashRecoveryCode(normalized);
+            const stored = await store.setRecoveryHash(result.vote.id, hash, encryptRecoveryCode(formatted));
+            if (stored === hash) recoveryCode = formatted;
+          }
         }
       }
       await notifyVote(result.vote, result.updated ? "update" : "new");

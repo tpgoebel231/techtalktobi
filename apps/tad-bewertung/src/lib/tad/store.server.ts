@@ -25,6 +25,14 @@ export type StoredVote = VoteInput & {
   recoveryCodeEnc?: string | null;
 };
 
+export type PendingCode = {
+  deviceId: string;
+  versionId: string;
+  recoveryHash: string;
+  recoveryCodeEnc: string;
+  createdAt: string;
+};
+
 export type CriterionStat = {
   id: string;
   count: number;
@@ -62,6 +70,10 @@ export interface TadStore {
   findVoteByRecoveryHash(recoveryHash: string, versionId: string): Promise<StoredVote | null>;
   setRecoveryHash(voteId: string, recoveryHash: string, recoveryCodeEnc?: string | null): Promise<string | null>;
   findRecoveryCodes(deviceId: string): Promise<{ versionId: string; updatedAt: string; recoveryCodeEnc: string | null }[]>;
+  findPendingCode(deviceId: string, versionId: string): Promise<PendingCode | null>;
+  insertPendingCode(row: PendingCode): Promise<PendingCode>;
+  deletePendingCode(deviceId: string, versionId: string): Promise<void>;
+  deleteExpiredPendingCodes(beforeIso: string): Promise<void>;
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
   commentCounts(filters: ResultFilters): Promise<{ counts: Record<string, number> }>;
@@ -258,6 +270,7 @@ function catalogVersions(): TadVersion[] {
 
 export function createMemoryTadStore(versions: TadVersion[] = catalogVersions()): TadStore {
   const votes = new Map<string, StoredVote>();
+  const pending = new Map<string, PendingCode>();
   const summaries = new Map<string, { section: string; text: string; commentCount: number; model: string; generatedAt: string }>();
   const translations = new Map<string, StoredTranslation>();
   const keyOf = (deviceId: string, versionId: string) => `${deviceId}::${versionId}`;
@@ -303,7 +316,7 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
     async setRecoveryHash(voteId, recoveryHash, recoveryCodeEnc = null) {
       for (const [key, vote] of votes) {
         if (vote.id !== voteId) continue;
-        if (vote.recoveryHash) return vote.recoveryHash;
+        if (vote.recoveryHash && vote.recoveryHash !== recoveryHash) return vote.recoveryHash;
         votes.set(key, { ...vote, recoveryHash, recoveryCodeEnc });
         return recoveryHash;
       }
@@ -317,6 +330,24 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
           updatedAt: vote.updatedAt,
           recoveryCodeEnc: vote.recoveryCodeEnc ?? null,
         }));
+    },
+    async findPendingCode(deviceId, versionId) {
+      return pending.get(keyOf(deviceId, versionId)) ?? null;
+    },
+    async insertPendingCode(row) {
+      const key = keyOf(row.deviceId, row.versionId);
+      const existing = pending.get(key);
+      if (existing) return existing;
+      pending.set(key, row);
+      return row;
+    },
+    async deletePendingCode(deviceId, versionId) {
+      pending.delete(keyOf(deviceId, versionId));
+    },
+    async deleteExpiredPendingCodes(beforeIso) {
+      for (const [key, row] of pending) {
+        if (row.createdAt < beforeIso) pending.delete(key);
+      }
     },
     async results(filters) {
       return summarize(matching(filters));
@@ -386,6 +417,7 @@ type VoteRow = {
   ratings: unknown;
   general_comment: string | null;
   recovery_hash: string | null;
+  recovery_code_enc?: string | null;
   created_at: unknown;
   updated_at: unknown;
 };
@@ -402,6 +434,7 @@ function rowToVote(row: VoteRow): StoredVote {
     ratings: asJson<Record<string, RatingValue>>(row.ratings),
     generalComment: row.general_comment ?? "",
     recoveryHash: row.recovery_hash ?? null,
+    recoveryCodeEnc: row.recovery_code_enc ?? null,
     createdAt: iso(row.created_at),
     updatedAt: iso(row.updated_at),
   };
@@ -506,7 +539,7 @@ export function createSqlTadStore(
     },
     async findVote(deviceId, versionId) {
       const rows = await query<VoteRow>(
-        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
+        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, recovery_code_enc, created_at, updated_at
          from tad_votes where device_id = $1 and version_id = $2`,
         [deviceId, versionId],
       );
@@ -523,7 +556,7 @@ export function createSqlTadStore(
     async setRecoveryHash(voteId, recoveryHash, recoveryCodeEnc = null) {
       const updated = await query<{ recovery_hash: string }>(
         `update tad_votes set recovery_hash = $2, recovery_code_enc = $3
-         where id = $1 and recovery_hash is null
+         where id = $1 and (recovery_hash is null or recovery_hash = $2)
          returning recovery_hash`,
         [voteId, recoveryHash, recoveryCodeEnc],
       );
@@ -544,6 +577,43 @@ export function createSqlTadStore(
         updatedAt: iso(row.updated_at),
         recoveryCodeEnc: row.recovery_code_enc ?? null,
       }));
+    },
+    async findPendingCode(deviceId, versionId) {
+      const rows = await query<{
+        device_id: string;
+        version_id: string;
+        recovery_hash: string;
+        recovery_code_enc: string;
+        created_at: unknown;
+      }>(
+        `select device_id, version_id, recovery_hash, recovery_code_enc, created_at
+         from tad_pending_codes where device_id = $1 and version_id = $2`,
+        [deviceId, versionId],
+      );
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        deviceId: row.device_id,
+        versionId: row.version_id,
+        recoveryHash: row.recovery_hash,
+        recoveryCodeEnc: row.recovery_code_enc,
+        createdAt: iso(row.created_at),
+      };
+    },
+    async insertPendingCode(row) {
+      await query(
+        `insert into tad_pending_codes (device_id, version_id, recovery_hash, recovery_code_enc, created_at)
+         values ($1, $2, $3, $4, $5::timestamptz)
+         on conflict (device_id, version_id) do nothing`,
+        [row.deviceId, row.versionId, row.recoveryHash, row.recoveryCodeEnc, row.createdAt],
+      );
+      return (await this.findPendingCode(row.deviceId, row.versionId)) ?? row;
+    },
+    async deletePendingCode(deviceId, versionId) {
+      await query(`delete from tad_pending_codes where device_id = $1 and version_id = $2`, [deviceId, versionId]);
+    },
+    async deleteExpiredPendingCodes(beforeIso) {
+      await query(`delete from tad_pending_codes where created_at < $1::timestamptz`, [beforeIso]);
     },
     async results(filters) {
       return summarize(await loadVotes(filters));
