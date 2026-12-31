@@ -10,6 +10,7 @@
  *   POST /api/tad?op=summaries   signed summary upsert
  *   GET  /api/tad?op=untranslated&lang=
  *   POST /api/tad?op=translations   signed translation upsert
+ *   POST /api/tad?op=adminvote   signed read of one stored vote
  *   POST /api/tad   vote or update
  *
  * CORS: tadtracker.org, www.tadtracker.org, the GitHub preview origin, plus local dev origins.
@@ -34,7 +35,9 @@ import {
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
 import { claimTranslationNonce } from "./translation-nonce.ts";
-import { notifyVote } from "./notify.server.ts";
+import { notifyVote, voteNotice } from "./notify.server.ts";
+import { ADMINVOTE_BODY_BYTES, ADMINVOTE_MAX_PER_HOUR, parseAdminVoteBody } from "./adminvote.ts";
+import { claimAdminVoteNonce } from "./adminvote-nonce.ts";
 import {
   formatRecoveryCode,
   generateRecoveryCode,
@@ -69,6 +72,7 @@ import {
 
 export { resetTadRateLimit };
 export { resetTranslationNonces } from "./translation-nonce.ts";
+export { resetAdminVoteNonces } from "./adminvote-nonce.ts";
 
 function allowedOrigin(request: Request): string | null {
   const origin = request.headers.get("origin");
@@ -158,7 +162,8 @@ export async function handleTadRequest(
     const url = new URL(request.url);
     const opName = url.searchParams.get("op");
     const summaryWrite =
-      (opName === "summaries" || opName === "translations") && (method === "POST" || method === "OPTIONS");
+      (opName === "summaries" || opName === "translations" || opName === "adminvote") &&
+      (method === "POST" || method === "OPTIONS");
     if (method === "OPTIONS") {
       const origin = request.headers.get("origin");
       if (!summaryWrite && origin && !allowedOrigin(request)) {
@@ -304,6 +309,32 @@ export async function handleTadRequest(
       }
       await store.upsertTranslations(merged);
       return json(request, 200, { ok: true, stored: parsed.items.length });
+    }
+
+    if (method === "POST" && url.searchParams.get("op") === "adminvote") {
+      if (!(await allowRateLimit("adminvote", ip, ADMINVOTE_MAX_PER_HOUR, 60 * 60 * 1000))) {
+        return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
+      }
+      const declared = request.headers.get("content-length");
+      if (declared && Number(declared) > ADMINVOTE_BODY_BYTES) return fail(request, 413, "Die Anfrage ist zu groß.");
+      const raw = await request.text();
+      if (raw.length > ADMINVOTE_BODY_BYTES) return fail(request, 413, "Die Anfrage ist zu groß.");
+      if (!verifySummarySignature(raw, request.headers.get("x-tad-adminvote-signature"), summaryPublicKey)) {
+        return fail(request, 401, "Signatur ungültig.");
+      }
+      let parsedJson: unknown;
+      try {
+        parsedJson = JSON.parse(raw);
+      } catch {
+        return fail(request, 400, "Bitte die Angaben prüfen.");
+      }
+      const parsed = parseAdminVoteBody(parsedJson);
+      if (!parsed.ok) return fail(request, 400, parsed.message);
+      if (!(await claimAdminVoteNonce(parsed.value.nonce))) return fail(request, 409, "Nonce bereits verwendet.");
+      const vote = await store.findVoteById(parsed.value.voteId);
+      if (!vote) return fail(request, 404, "Stimme unbekannt.");
+      const notice = voteNotice(vote, "new");
+      return json(request, 200, { ...notice, change: "current" });
     }
 
     if (method === "POST" && url.searchParams.get("op") === "summaries") {

@@ -58,6 +58,7 @@ export interface TadStore {
   listVersions(): Promise<TadVersion[]>;
   upsertVote(vote: VoteInput): Promise<{ updated: boolean; vote: StoredVote }>;
   findVote(deviceId: string, versionId: string): Promise<StoredVote | null>;
+  findVoteById(voteId: string): Promise<StoredVote | null>;
   findVoteByRecoveryHash(recoveryHash: string, versionId: string): Promise<StoredVote | null>;
   setRecoveryHash(voteId: string, recoveryHash: string): Promise<string | null>;
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
@@ -292,6 +293,9 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
     async findVote(deviceId, versionId) {
       return votes.get(keyOf(deviceId, versionId)) ?? null;
     },
+    async findVoteById(voteId) {
+      return [...votes.values()].find((vote) => vote.id === voteId) ?? null;
+    },
     async findVoteByRecoveryHash(recoveryHash, versionId) {
       return (
         [...votes.values()].find((vote) => vote.recoveryHash === recoveryHash && vote.versionId === versionId) ?? null
@@ -497,6 +501,14 @@ export function createSqlTadStore(
         `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
          from tad_votes where device_id = $1 and version_id = $2`,
         [deviceId, versionId],
+      );
+      return rows[0] ? rowToVote(rows[0]) : null;
+    },
+    async findVoteById(voteId) {
+      const rows = await query<VoteRow>(
+        `select id, device_id, version_id, country, region, road, unsupervised, ratings, general_comment, recovery_hash, created_at, updated_at
+         from tad_votes where id = $1`,
+        [voteId],
       );
       return rows[0] ? rowToVote(rows[0]) : null;
     },
