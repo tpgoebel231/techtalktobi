@@ -308,13 +308,13 @@ describe("postgres TAD store", () => {
       generalComment: "",
       ratings,
     });
-    await store.setRecoveryHash(saved.vote.id, "hash-one", "encrypted-code");
+    await store.setRecoveryHash(saved.vote.id, "hash-enc", "encrypted-code");
     const rows = await store.findRecoveryCodes("device_enccodecode01");
     assert.equal(rows[0]?.recoveryCodeEnc, "encrypted-code");
     const column = await db.query<{ recovery_hash: string; recovery_code_enc: string }>(
       "select recovery_hash, recovery_code_enc from tad_votes where device_id = 'device_enccodecode01'",
     );
-    assert.equal(column.rows[0]?.recovery_hash, "hash-one");
+    assert.equal(column.rows[0]?.recovery_hash, "hash-enc");
     assert.equal(column.rows[0]?.recovery_code_enc, "encrypted-code");
   });
 
