@@ -88,7 +88,7 @@ describe("TAD API", () => {
     assert.equal(body.versions[3]?.releasedOn, "2026-12-04");
     assert.deepEqual(
       body.countries.map((item) => item.id).sort(),
-      ["BE", "CH", "CZ", "DE", "DK", "EE", "FI", "HR", "IT", "LT", "LV", "NL", "SI", "SK"],
+      ["BE", "CH", "CZ", "DE", "DK", "EE", "FI", "HR", "IT", "LT", "LV", "NL", "SE", "SI", "SK"],
     );
     assert.equal(body.countries.every((item) => Boolean(item.approvedOn)), true);
     assert.equal(body.countries.some((item) => item.id === "AT"), false);
