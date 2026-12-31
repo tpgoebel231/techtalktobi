@@ -39,7 +39,8 @@ import { claimTranslationNonce } from "./translation-nonce.ts";
 import { notifyEmailCode, notifyVote } from "./notify.server.ts";
 import {
   CODE_DEVICE_MAX_PER_HOUR,
-  EMAILCODE_MAX_PER_HOUR,
+  EMAILCODE_IP_MAX_PER_HOUR,
+  EMAILCODE_TARGET_MAX_PER_HOUR,
   EMAILCODE_WINDOW_MS,
   PENDING_CODE_TTL_MS,
   parseCodeIssueBody,
@@ -443,15 +444,35 @@ export async function handleTadRequest(
       const parsed = parseEmailCodeBody(await readJson(request));
       if (!parsed.ok) return fail(request, 400, parsed.message);
       if (!versionIds.has(parsed.value.version)) return fail(request, 400, "Unbekannte Version.");
-      const ipAllowed = await allowRateLimit("emailcode-ip", ip, EMAILCODE_MAX_PER_HOUR, EMAILCODE_WINDOW_MS);
+      const target = parsed.value.deviceId || parsed.value.code;
+      const ipAllowed = await allowRateLimit("emailcode-ip", ip, EMAILCODE_IP_MAX_PER_HOUR, EMAILCODE_WINDOW_MS);
+      const targetAllowed = await allowRateLimit(
+        "emailcode-target",
+        target,
+        EMAILCODE_TARGET_MAX_PER_HOUR,
+        EMAILCODE_WINDOW_MS,
+      );
       const emailAllowed = await allowRateLimit(
         "emailcode-mail",
         parsed.value.email,
-        EMAILCODE_MAX_PER_HOUR,
+        EMAILCODE_TARGET_MAX_PER_HOUR,
         EMAILCODE_WINDOW_MS,
       );
-      if (!ipAllowed || !emailAllowed) return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
-      const emailable = await emailableCode(store, parsed.value.deviceId, parsed.value.version);
+      if (!ipAllowed || !targetAllowed || !emailAllowed) {
+        return fail(request, 429, "Zu viele Anfragen. Bitte kurz warten.");
+      }
+      let deviceId = parsed.value.deviceId;
+      if (!deviceId) {
+        const normalized = normalizeRecoveryCode(parsed.value.code);
+        if (!normalized) return fail(request, 400, "Code ungültig.");
+        const found = await store.findVoteByRecoveryHash(hashRecoveryCode(normalized), parsed.value.version);
+        const pending = found ? null : await store.findPendingCodeByHash(hashRecoveryCode(normalized), parsed.value.version);
+        deviceId = found?.deviceId ?? pending?.deviceId ?? "";
+        if (!deviceId) {
+          return json(request, 404, { error: "code_not_found", message: "Für dieses Gerät ist kein Code gespeichert." });
+        }
+      }
+      const emailable = await emailableCode(store, deviceId, parsed.value.version);
       if (emailable.status === "missing") {
         return json(request, 404, { error: "code_not_found", message: "Für dieses Gerät ist kein Code gespeichert." });
       }
@@ -461,7 +482,7 @@ export async function handleTadRequest(
           message: "Dieser Code kann nicht per E-Mail gesendet werden.",
         });
       }
-      await notifyEmailCode({
+      const sent = await notifyEmailCode({
         type: "emailcode",
         email: parsed.value.email,
         lang: parsed.value.lang,
@@ -470,6 +491,9 @@ export async function handleTadRequest(
         optInWeekly: parsed.value.optInWeekly,
         requestedAt: new Date().toISOString(),
       });
+      if (!sent) {
+        return json(request, 502, { error: "notify_failed", message: "Die E-Mail konnte nicht gesendet werden." });
+      }
       return json(request, 200, { ok: true });
     }
 

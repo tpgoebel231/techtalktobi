@@ -170,6 +170,81 @@ describe("TAD email code", () => {
     assert.equal(blocked.status, 429);
   });
 
+  it("emails a code looked up by the recovery code and reports a failed forward", async () => {
+    const calls: string[] = [];
+    globalThis.fetch = (async (_url, init) => {
+      calls.push(String(init?.body ?? ""));
+      return new Response(null, { status: 204 });
+    }) as typeof fetch;
+    const issued = await handleTadRequest(
+      request(
+        "http://localhost/api/tad?op=code",
+        { deviceId: "device_emailbycode01", version: "tad-14.3.13", lang: "de" },
+        "203.0.113.170",
+      ),
+      store,
+    );
+    const code = ((await issued.json()) as { code: string }).code;
+    const mailed = await handleTadRequest(
+      request(
+        "http://localhost/api/tad?op=emailcode",
+        {
+          email: "bycode@example.com",
+          lang: "de",
+          code,
+          version: "tad-14.3.13",
+          optInVersion: false,
+          optInWeekly: false,
+        },
+        "203.0.113.171",
+      ),
+      store,
+    );
+    assert.equal(mailed.status, 200);
+    assert.equal(JSON.parse(calls[0] ?? "{}").code, code);
+
+    globalThis.fetch = (async () => new Response(null, { status: 500 })) as typeof fetch;
+    const failed = await handleTadRequest(
+      request(
+        "http://localhost/api/tad?op=emailcode",
+        {
+          email: "fail@example.com",
+          lang: "de",
+          deviceId: "device_emailbycode01",
+          version: "tad-14.3.13",
+          optInVersion: false,
+          optInWeekly: false,
+        },
+        "203.0.113.172",
+      ),
+      store,
+    );
+    assert.equal(failed.status, 502);
+    assert.equal(((await failed.json()) as { error: string }).error, "notify_failed");
+  });
+
+  it("allows more than three email-code requests from one shared address", async () => {
+    globalThis.fetch = (async () => new Response(null, { status: 204 })) as typeof fetch;
+    for (let index = 0; index < 4; index += 1) {
+      const response = await handleTadRequest(
+        request(
+          "http://localhost/api/tad?op=emailcode",
+          {
+            email: `shared${index}@example.com`,
+            lang: "de",
+            deviceId: `device_sharedmail0${index}`,
+            version: "tad-14.3.13",
+            optInVersion: false,
+            optInWeekly: false,
+          },
+          "203.0.113.180",
+        ),
+        store,
+      );
+      assert.equal(response.status, 404);
+    }
+  });
+
   it("issues one pending code per device and version and the first vote adopts it", async () => {
     const body = { deviceId: "device_pendingcode01", version: "tad-14.3.13", lang: "de" };
     const first = await handleTadRequest(request("http://localhost/api/tad?op=code", body, "203.0.113.140"), store);

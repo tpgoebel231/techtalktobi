@@ -71,6 +71,7 @@ export interface TadStore {
   setRecoveryHash(voteId: string, recoveryHash: string, recoveryCodeEnc?: string | null): Promise<string | null>;
   findRecoveryCodes(deviceId: string): Promise<{ versionId: string; updatedAt: string; recoveryCodeEnc: string | null }[]>;
   findPendingCode(deviceId: string, versionId: string): Promise<PendingCode | null>;
+  findPendingCodeByHash(recoveryHash: string, versionId: string): Promise<PendingCode | null>;
   insertPendingCode(row: PendingCode): Promise<PendingCode>;
   deletePendingCode(deviceId: string, versionId: string): Promise<void>;
   deleteExpiredPendingCodes(beforeIso: string): Promise<void>;
@@ -334,6 +335,11 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
     async findPendingCode(deviceId, versionId) {
       return pending.get(keyOf(deviceId, versionId)) ?? null;
     },
+    async findPendingCodeByHash(recoveryHash, versionId) {
+      return (
+        [...pending.values()].find((row) => row.recoveryHash === recoveryHash && row.versionId === versionId) ?? null
+      );
+    },
     async insertPendingCode(row) {
       const key = keyOf(row.deviceId, row.versionId);
       const existing = pending.get(key);
@@ -589,6 +595,28 @@ export function createSqlTadStore(
         `select device_id, version_id, recovery_hash, recovery_code_enc, created_at
          from tad_pending_codes where device_id = $1 and version_id = $2`,
         [deviceId, versionId],
+      );
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        deviceId: row.device_id,
+        versionId: row.version_id,
+        recoveryHash: row.recovery_hash,
+        recoveryCodeEnc: row.recovery_code_enc,
+        createdAt: iso(row.created_at),
+      };
+    },
+    async findPendingCodeByHash(recoveryHash, versionId) {
+      const rows = await query<{
+        device_id: string;
+        version_id: string;
+        recovery_hash: string;
+        recovery_code_enc: string;
+        created_at: unknown;
+      }>(
+        `select device_id, version_id, recovery_hash, recovery_code_enc, created_at
+         from tad_pending_codes where recovery_hash = $1 and version_id = $2`,
+        [recoveryHash, versionId],
       );
       const row = rows[0];
       if (!row) return null;

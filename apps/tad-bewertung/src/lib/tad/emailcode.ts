@@ -1,13 +1,15 @@
 import { DEVICE_ID_RE } from "./catalog.ts";
 
 export const EMAILCODE_LANGS = new Set(["de", "en", "nl"]);
-export const EMAILCODE_MAX_PER_HOUR = 3;
+export const EMAILCODE_IP_MAX_PER_HOUR = 20;
+export const EMAILCODE_TARGET_MAX_PER_HOUR = 3;
 export const EMAILCODE_WINDOW_MS = 60 * 60 * 1000;
 
 export type EmailCodeRequest = {
   email: string;
   lang: "de" | "en" | "nl";
   deviceId: string;
+  code: string;
   version: string;
   optInVersion: boolean;
   optInWeekly: boolean;
@@ -34,7 +36,9 @@ export function parseEmailCodeBody(
   const lang = body.lang === "de" || body.lang === "en" || body.lang === "nl" ? body.lang : null;
   if (!lang) return { ok: false, message: "Unbekannte Sprache." };
   const deviceId = typeof body.deviceId === "string" ? body.deviceId.trim() : "";
-  if (!DEVICE_ID_RE.test(deviceId)) return { ok: false, message: "Gerätekennung fehlt oder ist ungültig." };
+  const code = typeof body.code === "string" ? body.code.trim() : "";
+  if (deviceId && !DEVICE_ID_RE.test(deviceId)) return { ok: false, message: "Gerätekennung fehlt oder ist ungültig." };
+  if (!deviceId && !code) return { ok: false, message: "Gerätekennung oder Code fehlt." };
   const version = typeof body.version === "string" ? body.version.trim() : "";
   if (!version) return { ok: false, message: "Unbekannte Version." };
   if (typeof body.optInVersion !== "boolean" || typeof body.optInWeekly !== "boolean") {
@@ -46,6 +50,7 @@ export function parseEmailCodeBody(
       email,
       lang,
       deviceId,
+      code,
       version,
       optInVersion: body.optInVersion,
       optInWeekly: body.optInWeekly,
