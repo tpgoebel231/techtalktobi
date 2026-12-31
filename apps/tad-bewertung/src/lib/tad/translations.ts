@@ -5,6 +5,10 @@ export const TRANSLATION_ITEM_MAX = 200;
 export const TRANSLATION_TEXT_MAX = 2000;
 export const TRANSLATION_BODY_BYTES = 512_000;
 export const UNTRANSLATED_MAX = 500;
+export const TRANSLATION_REPLAY_MS = 15 * 60 * 1000;
+/** Old bodies without issuedAt stay accepted until this instant, and each use is logged. */
+export const TRANSLATION_LEGACY_UNTIL_MS = Date.parse("2027-01-01T01:00:00.000Z");
+const TRANSLATION_LANGS = new Set(["de", "en", "nl"]);
 
 export type TranslationItem = {
   voteId: string;
@@ -41,14 +45,30 @@ export function commentSourceHash(text: string): string {
 function plainTranslation(value: unknown): string | null {
   if (typeof value !== "string") return null;
   if (value.length < 1 || value.length > TRANSLATION_TEXT_MAX) return null;
+  if (value.includes("<")) return null;
+  const lower = value.toLowerCase();
+  if (lower.includes("http") || lower.includes("www.")) return null;
   return value;
 }
 
 export function parseTranslationBody(
   raw: unknown,
-): { ok: true; items: TranslationItem[] } | { ok: false; message: string } {
+  now = Date.now(),
+): { ok: true; items: TranslationItem[]; legacy: boolean } | { ok: false; message: string } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, message: "Ungültige Anfrage." };
   const body = raw as Record<string, unknown>;
+  const issuedRaw = body.issuedAt ?? body.issued_at;
+  let legacy = false;
+  if (issuedRaw == null) {
+    if (now > TRANSLATION_LEGACY_UNTIL_MS) return { ok: false, message: "Zeitstempel fehlt." };
+    legacy = true;
+  } else {
+    if (typeof issuedRaw !== "string") return { ok: false, message: "Zeitstempel ungültig." };
+    const issuedMs = Date.parse(issuedRaw);
+    if (!Number.isFinite(issuedMs) || Math.abs(now - issuedMs) > TRANSLATION_REPLAY_MS) {
+      return { ok: false, message: "Zeitstempel ungültig." };
+    }
+  }
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > TRANSLATION_ITEM_MAX) {
     return { ok: false, message: "Übersetzungen fehlen." };
   }
@@ -69,7 +89,7 @@ export function parseTranslationBody(
     if (seen.has(key)) return { ok: false, message: "Übersetzung doppelt." };
     seen.add(key);
     const srcLang = typeof item.srcLang === "string" ? item.srcLang.trim().toLowerCase() : "";
-    if (!/^[a-z]{2}$/.test(srcLang)) return { ok: false, message: "Sprache ungültig." };
+    if (!TRANSLATION_LANGS.has(srcLang)) return { ok: false, message: "Sprache ungültig." };
     const de = item.de === undefined ? undefined : plainTranslation(item.de);
     const en = item.en === undefined ? undefined : plainTranslation(item.en);
     const nl = item.nl === undefined ? undefined : plainTranslation(item.nl);
@@ -89,7 +109,7 @@ export function parseTranslationBody(
       sourceHash,
     });
   }
-  return { ok: true, items };
+  return { ok: true, items, legacy };
 }
 
 export function matchingTranslation(

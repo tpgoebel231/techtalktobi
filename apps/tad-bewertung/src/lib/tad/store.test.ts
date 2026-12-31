@@ -264,6 +264,33 @@ describe("postgres TAD store", () => {
     });
   });
 
+  it("keeps the first recovery hash when two saves race", async () => {
+    await applyMigrations(db);
+    const store = createSqlTadStore(async (text, params = []) => {
+      const result = await db.query(text, params);
+      return result.rows as never;
+    });
+    const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
+    const saved = await store.upsertVote({
+      deviceId: "device_racehash0001",
+      versionId: "tad-14.3.13",
+      country: "DE",
+      region: "Bayern",
+      road: "autobahn",
+      unsupervised: "nein",
+      generalComment: "",
+      ratings,
+    });
+    const [first, second] = await Promise.all([
+      store.setRecoveryHash(saved.vote.id, "hash-one"),
+      store.setRecoveryHash(saved.vote.id, "hash-two"),
+    ]);
+    assert.equal(first, second);
+    assert.equal(first === "hash-one" || first === "hash-two", true);
+    const stored = await store.findVote("device_racehash0001", "tad-14.3.13");
+    assert.equal(stored?.recoveryHash, first);
+  });
+
   it("drops the temporary recovery-code export table", async () => {
     await applyMigrations(db);
     const tables = await db.query<{ table_name: string }>(

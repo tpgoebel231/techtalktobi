@@ -50,6 +50,7 @@ describe("TAD API", () => {
   let store: TadStore;
 
   beforeEach(async () => {
+    process.env.TAD_NOTIFY_SECRET = "test-secret";
     store = createMemoryTadStore();
     await resetTadRateLimit();
   });
@@ -774,9 +775,14 @@ describe("TAD API", () => {
     const requestWithSpoof = new Request("http://localhost/api/tad", {
       headers: {
         "x-forwarded-for": "198.51.100.9, 203.0.113.77",
-        "x-vercel-forwarded-for": "203.0.113.77",
+        "x-vercel-forwarded-for": "198.51.100.9",
+        "x-real-ip": "198.51.100.8",
       },
     });
     assert.equal(clientIp(requestWithSpoof), "203.0.113.77");
+    const vercelOnly = new Request("http://localhost/api/tad", {
+      headers: { "x-vercel-forwarded-for": "198.51.100.9", "x-real-ip": "198.51.100.8" },
+    });
+    assert.equal(clientIp(vercelOnly), "unknown");
   });
 });
