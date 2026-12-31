@@ -3,7 +3,8 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { after, beforeEach, describe, it } from "node:test";
 import { closeDb } from "../db.ts";
 import { CRITERION_IDS } from "./catalog.ts";
-import { handleTadRequest, resetTadRateLimit } from "./http.server.ts";
+import { handleTadRequest, resetTadRateLimit, resetTranslationNonces } from "./http.server.ts";
+import { setTranslationNonceQuery } from "./translation-nonce.ts";
 import { createMemoryTadStore, type TadStore } from "./store.server.ts";
 import { commentSourceHash } from "./translations.ts";
 
@@ -74,11 +75,17 @@ describe("TAD comment translations", () => {
   let store: TadStore;
 
   beforeEach(async () => {
+    process.env.TAD_NOTIFY_SECRET = "test-secret";
     store = createMemoryTadStore();
     await resetTadRateLimit();
+    resetTranslationNonces();
+    setTranslationNonceQuery(async () => {
+      throw new Error("nonce db unused in memory tests");
+    });
   });
 
   after(async () => {
+    setTranslationNonceQuery(null);
     await closeDb();
   });
 
@@ -128,6 +135,7 @@ describe("TAD comment translations", () => {
 
     const saved = await handleTadRequest(
       signed({
+        issuedAt: new Date().toISOString(),
         items: [
           {
             voteId,
@@ -160,6 +168,7 @@ describe("TAD comment translations", () => {
 
     const dutch = await handleTadRequest(
       signed({
+        issuedAt: new Date().toISOString(),
         items: [
           {
             voteId,
@@ -265,5 +274,63 @@ describe("TAD comment translations", () => {
       publicKey,
     );
     assert.equal(stale.status, 400);
+  });
+
+  it("rejects a replayed signature, a stale issuedAt, and unsafe translation text", async () => {
+    const voteId = await saveVote(store, "Bitte prüfen.");
+    const payload = {
+      issuedAt: new Date().toISOString(),
+      items: [
+        {
+          voteId,
+          criterion: "c5",
+          srcLang: "de",
+          de: "Bitte prüfen.",
+          en: "Please check.",
+          sourceHash: commentSourceHash("Bitte prüfen."),
+        },
+      ],
+    };
+    const first = signed(payload);
+    const raw = await first.clone().text();
+    const signature = first.headers.get("x-tad-translation-signature") ?? "";
+    assert.equal((await handleTadRequest(first, store, publicKey)).status, 200);
+    const replay = new Request("http://localhost/api/tad?op=translations", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "203.0.113.57",
+        "x-tad-translation-signature": signature,
+      },
+      body: raw,
+    });
+    assert.equal((await handleTadRequest(replay, store, publicKey)).status, 409);
+
+    const stale = await handleTadRequest(
+      signed({ ...payload, issuedAt: "2020-01-01T00:00:00.000Z" }),
+      store,
+      publicKey,
+    );
+    assert.equal(stale.status, 400);
+
+    const linked = await handleTadRequest(
+      signed({
+        issuedAt: new Date().toISOString(),
+        items: [{ ...payload.items[0], en: "See https://example.com" }],
+      }),
+      store,
+      publicKey,
+    );
+    assert.equal(linked.status, 400);
+
+    const foreign = await handleTadRequest(
+      signed({
+        issuedAt: new Date().toISOString(),
+        items: [{ ...payload.items[0], srcLang: "fr" }],
+      }),
+      store,
+      publicKey,
+    );
+    assert.equal(foreign.status, 400);
   });
 });

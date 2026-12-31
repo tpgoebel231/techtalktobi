@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { sql } from "../db.ts";
+import { sql, sqlTransaction } from "../db.ts";
 import { COUNTRIES, CRITERION_IDS, LIMITS, VERSION_CATALOG, defaultVersionLabel, versionLabels, type CountryId } from "./catalog.ts";
 import {
   commentSourceHash,
@@ -59,7 +59,7 @@ export interface TadStore {
   upsertVote(vote: VoteInput): Promise<{ updated: boolean; vote: StoredVote }>;
   findVote(deviceId: string, versionId: string): Promise<StoredVote | null>;
   findVoteByRecoveryHash(recoveryHash: string, versionId: string): Promise<StoredVote | null>;
-  setRecoveryHash(voteId: string, recoveryHash: string): Promise<void>;
+  setRecoveryHash(voteId: string, recoveryHash: string): Promise<string | null>;
   votesForCountry(versionId: string, country: CountryId): Promise<StoredVote[]>;
   results(filters: ResultFilters): Promise<ResultsPayload>;
   commentCounts(filters: ResultFilters): Promise<{ counts: Record<string, number> }>;
@@ -299,8 +299,12 @@ export function createMemoryTadStore(versions: TadVersion[] = catalogVersions())
     },
     async setRecoveryHash(voteId, recoveryHash) {
       for (const [key, vote] of votes) {
-        if (vote.id === voteId) votes.set(key, { ...vote, recoveryHash });
+        if (vote.id !== voteId) continue;
+        if (vote.recoveryHash) return vote.recoveryHash;
+        votes.set(key, { ...vote, recoveryHash });
+        return recoveryHash;
       }
+      return null;
     },
     async results(filters) {
       return summarize(matching(filters));
@@ -391,7 +395,10 @@ function rowToVote(row: VoteRow): StoredVote {
   };
 }
 
-export function createSqlTadStore(query: QueryFn): TadStore {
+export function createSqlTadStore(
+  query: QueryFn,
+  transaction?: <T>(fn: (query: QueryFn) => Promise<T>) => Promise<T>,
+): TadStore {
   async function loadVotes(filters: ResultFilters): Promise<StoredVote[]> {
     const { clause, params } = filterSql(filters, 1);
     const rows = await query<VoteRow>(
@@ -502,10 +509,18 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       return rows[0] ? rowToVote(rows[0]) : null;
     },
     async setRecoveryHash(voteId, recoveryHash) {
-      await query(`update tad_votes set recovery_hash = $2 where id = $1 and recovery_hash is null`, [
-        voteId,
-        recoveryHash,
-      ]);
+      const updated = await query<{ recovery_hash: string }>(
+        `update tad_votes set recovery_hash = $2
+         where id = $1 and recovery_hash is null
+         returning recovery_hash`,
+        [voteId, recoveryHash],
+      );
+      if (updated[0]?.recovery_hash) return updated[0].recovery_hash;
+      const rows = await query<{ recovery_hash: string | null }>(
+        `select recovery_hash from tad_votes where id = $1`,
+        [voteId],
+      );
+      return rows[0]?.recovery_hash ?? null;
     },
     async results(filters) {
       return summarize(await loadVotes(filters));
@@ -612,19 +627,23 @@ export function createSqlTadStore(query: QueryFn): TadStore {
       return text || null;
     },
     async upsertTranslations(items) {
-      for (const item of items) {
-        await query(
-          `insert into tad_comment_translations (vote_id, criterion_id, src_lang, de, en, nl, source_hash)
-           values ($1, $2, $3, $4, $5, $6, $7)
-           on conflict (vote_id, criterion_id) do update set
-             src_lang = excluded.src_lang,
-             de = excluded.de,
-             en = excluded.en,
-             nl = excluded.nl,
-             source_hash = excluded.source_hash`,
-          [item.voteId, item.criterion, item.srcLang, item.de, item.en, item.nl ?? null, item.sourceHash],
-        );
-      }
+      const write = async (run: QueryFn) => {
+        for (const item of items) {
+          await run(
+            `insert into tad_comment_translations (vote_id, criterion_id, src_lang, de, en, nl, source_hash)
+             values ($1, $2, $3, $4, $5, $6, $7)
+             on conflict (vote_id, criterion_id) do update set
+               src_lang = excluded.src_lang,
+               de = excluded.de,
+               en = excluded.en,
+               nl = excluded.nl,
+               source_hash = excluded.source_hash`,
+            [item.voteId, item.criterion, item.srcLang, item.de, item.en, item.nl ?? null, item.sourceHash],
+          );
+        }
+      };
+      if (transaction) await transaction(write);
+      else await write(query);
     },
     async translationsFor(keys) {
       if (keys.length === 0) return [];
@@ -693,6 +712,6 @@ export class TadUnavailable extends Error {
 let sqlStore: TadStore | null = null;
 
 export function tadStoreFromEnv(): TadStore {
-  sqlStore ??= createSqlTadStore((text, params) => sql(text, params));
+  sqlStore ??= createSqlTadStore((text, params) => sql(text, params), sqlTransaction);
   return sqlStore;
 }

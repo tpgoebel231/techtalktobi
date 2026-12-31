@@ -45,6 +45,7 @@ describe("TAD summaries", () => {
   let store: TadStore;
 
   beforeEach(async () => {
+    process.env.TAD_NOTIFY_SECRET = "test-secret";
     store = createMemoryTadStore();
     await resetTadRateLimit();
   });

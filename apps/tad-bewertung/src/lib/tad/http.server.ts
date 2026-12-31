@@ -33,6 +33,7 @@ import {
 } from "./catalog.ts";
 import { parseResultFilters, parseVoteBody } from "./model.ts";
 import { clientIp } from "./client-ip.ts";
+import { claimTranslationNonce } from "./translation-nonce.ts";
 import { notifyVote } from "./notify.server.ts";
 import {
   formatRecoveryCode,
@@ -67,6 +68,7 @@ import {
 } from "./translations.ts";
 
 export { resetTadRateLimit };
+export { resetTranslationNonces } from "./translation-nonce.ts";
 
 function allowedOrigin(request: Request): string | null {
   const origin = request.headers.get("origin");
@@ -286,6 +288,9 @@ export async function handleTadRequest(
       }
       const parsed = parseTranslationBody(parsedJson);
       if (!parsed.ok) return fail(request, 400, parsed.message);
+      if (parsed.legacy) console.error("[tad] translation upload used the legacy body without issuedAt");
+      const signature = request.headers.get("x-tad-translation-signature") ?? "";
+      if (!(await claimTranslationNonce(signature))) return fail(request, 409, "Signatur bereits verwendet.");
       const merged = [];
       for (const item of parsed.items) {
         const text = await store.commentText(item.voteId, item.criterion);
@@ -372,8 +377,9 @@ export async function handleTadRequest(
         const issued = generateRecoveryCode();
         const normalized = normalizeRecoveryCode(issued);
         if (normalized) {
-          await store.setRecoveryHash(result.vote.id, hashRecoveryCode(normalized));
-          recoveryCode = formatRecoveryCode(normalized);
+          const hash = hashRecoveryCode(normalized);
+          const stored = await store.setRecoveryHash(result.vote.id, hash);
+          if (stored === hash) recoveryCode = formatRecoveryCode(normalized);
         }
       }
       await notifyVote(result.vote, result.updated ? "update" : "new");

@@ -1,25 +1,20 @@
 /**
- * Client address for rate limits. Prefer headers the host sets.
- * A caller-supplied X-Forwarded-For is only a fallback, and then only
- * the rightmost hop, which a trusted proxy appends.
+ * Client address for rate limits.
+ *
+ * Grok Build's published-app docs do not name a client-address header.
+ * The host already forwards x-forwarded-host and x-forwarded-proto, so the
+ * address is taken from x-forwarded-for. A caller can prepend hops, so only
+ * the rightmost hop is used: that is the address the proxy appended.
+ * x-vercel-forwarded-for and x-real-ip are ignored.
  */
 export function clientIp(request: Request): string {
-  const vercel = firstHop(request.headers.get("x-vercel-forwarded-for"));
-  if (vercel) return vercel;
-  const real = cleanIp(request.headers.get("x-real-ip"));
-  if (real) return real;
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const hops = forwarded.split(",").map((part) => cleanIp(part)).filter(Boolean);
-    const last = hops[hops.length - 1];
-    if (last) return last;
-  }
-  return "unknown";
-}
-
-function firstHop(value: string | null): string {
-  if (!value) return "";
-  return cleanIp(value.split(",")[0] ?? "");
+  if (!forwarded) return "unknown";
+  const hops = forwarded
+    .split(",")
+    .map((part) => cleanIp(part))
+    .filter(Boolean);
+  return hops[hops.length - 1] ?? "unknown";
 }
 
 function cleanIp(value: string | null): string {
