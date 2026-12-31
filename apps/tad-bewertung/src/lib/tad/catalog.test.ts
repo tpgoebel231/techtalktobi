@@ -115,8 +115,10 @@ describe("European country catalog", () => {
   it("keeps the existing approved country and region ids", () => {
     assert.deepEqual(
       COUNTRIES.map((country) => country.id).sort(),
-      ["BE", "CH", "CZ", "DE", "DK", "EE", "FI", "HR", "IT", "LT", "LV", "NL", "SI", "SK"],
+      ["BE", "CH", "CZ", "DE", "DK", "EE", "FI", "HR", "IT", "LT", "LV", "NL", "SE", "SI", "SK"],
     );
+    assert.equal(APPROVED_ON.SE, "2026-12-28");
+    assert.equal(REGIONS.SE?.length, 21);
     assert.equal(APPROVED_ON.NL, "2026-04-10");
     assert.equal(APPROVED_ON.DE, "2026-12-22");
     assert.equal(APPROVED_ON.CH, "2026-12-21");

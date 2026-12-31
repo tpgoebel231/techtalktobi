@@ -45,6 +45,7 @@ export const APPROVED_ON: Record<string, string> = {
   LT: "2026-05-20",
   LV: "2026-10-26",
   NL: "2026-04-10",
+  SE: "2026-12-28",
   SI: "2026-09-08",
   SK: "2026-10-16",
 };

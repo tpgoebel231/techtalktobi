@@ -27,7 +27,8 @@ describe("postgres TAD store", () => {
     assert.equal(versions[3]?.labels.DE, "TAD 14.3.13");
     assert.equal(versions[3]?.labels.IT, "TAD 14.3.13");
     assert.equal(versions[3]?.current, true);
-    assert.equal(Object.keys(versions[3]?.labels ?? {}).length, 14);
+    assert.equal(Object.keys(versions[3]?.labels ?? {}).length, 15);
+    assert.equal(versions[3]?.labels.SE, "TAD 14.3.13");
     const ratings = Object.fromEntries(CRITERION_IDS.map((id) => [id, { score: 8, comment: "" }]));
     const first = await store.upsertVote({
       deviceId: "device_aaaaaaaaaaaa",
