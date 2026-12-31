@@ -22,6 +22,7 @@ import {
   LOGIN_WINDOW_MS,
   MAX_FAILS_GLOBAL,
   MAX_FAILS_PER_IP,
+  loginBackoffMs,
   COMMENT_REVIEW_ADMIN_PUBKEY,
   validId,
   verifyConfigSignature,
@@ -285,7 +286,7 @@ async function handleLogin(request: Request, store: ReviewStore): Promise<Respon
   }
   if (!ok) {
     await store.recordLoginFailure(hashed);
-    await sleeper(800);
+    await sleeper(loginBackoffMs(counts.ip));
     return json(request, 401, { error: "wrong password" }, "POST");
   }
   await store.pruneLoginFailures(since);

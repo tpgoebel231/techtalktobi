@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, it } from "node:test";
-import { COMMENT_REVIEW_ADMIN_PUBKEY, verifyConfigSignature } from "./config.ts";
+import { COMMENT_REVIEW_ADMIN_PUBKEY, loginBackoffMs, verifyConfigSignature } from "./config.ts";
 import { hashSecret, issueToken, readSession, verifySecret } from "./crypto.ts";
 
 describe("comment-review auth helpers", () => {
@@ -30,5 +30,14 @@ describe("comment-review auth helpers", () => {
     assert.equal(verifyConfigSignature(raw, signature, publicKey), true);
     assert.equal(verifyConfigSignature(`${raw} `, signature, publicKey), false);
     assert.match(COMMENT_REVIEW_ADMIN_PUBKEY, /BEGIN PUBLIC KEY/);
+  });
+
+  it("grows login backoff and then caps it", () => {
+    assert.equal(loginBackoffMs(0), 800);
+    assert.equal(loginBackoffMs(1), 1600);
+    assert.equal(loginBackoffMs(2), 3200);
+    assert.equal(loginBackoffMs(3), 6400);
+    assert.equal(loginBackoffMs(4), 8000);
+    assert.equal(loginBackoffMs(8), 8000);
   });
 });

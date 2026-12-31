@@ -12,6 +12,11 @@ The login password and admin key are stored only as scrypt hashes. The session
 signing secret is generated on first start and kept in Postgres. Tobias does
 not enter App Secrets.
 
+Failed logins lock one client IP after 8 failures in 15 minutes, with a growing
+delay after each failure. The client address is the right-most `X-Forwarded-For`
+hop appended by Grok Build. A global ceiling of 200 failures in 15 minutes still
+caps a distributed attack. `POST /api/admin/unlock` clears the counters.
+
 ## Local
 
 ```bash

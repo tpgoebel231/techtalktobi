@@ -131,6 +131,72 @@ describe("comment-review API", () => {
     assert.equal(after.response.status, 200);
   });
 
+  it("does not lock a different client IP when one address is locked out", async () => {
+    for (let i = 0; i < 8; i += 1) {
+      const attempt = await handleReviewRequest(
+        request("POST", "/api/login", { password: "wrong" }, { "x-forwarded-for": "203.0.113.10" }),
+        store,
+        publicKey,
+      );
+      assert.equal(attempt.status, 401);
+    }
+    const locked = await handleReviewRequest(
+      request("POST", "/api/login", { password: "wrong" }, { "x-forwarded-for": "203.0.113.10" }),
+      store,
+      publicKey,
+    );
+    assert.equal(locked.status, 429);
+
+    const other = await handleReviewRequest(
+      request("POST", "/api/login", { password: PASSWORD }, { "x-forwarded-for": "198.51.100.20" }),
+      store,
+      publicKey,
+    );
+    assert.equal(other.status, 200);
+  });
+
+  it("keys the login lockout on the proxy-appended right-most hop", async () => {
+    for (let i = 0; i < 8; i += 1) {
+      const attempt = await handleReviewRequest(
+        request("POST", "/api/login", { password: "wrong" }, { "x-forwarded-for": "198.51.100.9, 203.0.113.10" }),
+        store,
+        publicKey,
+      );
+      assert.equal(attempt.status, 401);
+    }
+    const spoofed = await handleReviewRequest(
+      request("POST", "/api/login", { password: PASSWORD }, { "x-forwarded-for": "1.2.3.4, 203.0.113.10" }),
+      store,
+      publicKey,
+    );
+    assert.equal(spoofed.status, 429);
+  });
+
+  it("still applies a high global ceiling across many client IPs", async () => {
+    const secret = await store.ensureSessionSecret();
+    const { ipHash } = await import("./crypto.ts");
+    for (let i = 0; i < 200; i += 1) {
+      await store.recordLoginFailure(ipHash(`198.51.100.${i}`, secret));
+    }
+    const blocked = await handleReviewRequest(
+      request("POST", "/api/login", { password: PASSWORD }, { "x-forwarded-for": "203.0.113.200" }),
+      store,
+      publicKey,
+    );
+    assert.equal(blocked.status, 429);
+  });
+
+  it("backs off failed logins with a growing delay", async () => {
+    const delays: number[] = [];
+    setReviewSleep(async (ms) => {
+      delays.push(ms);
+    });
+    await login("wrong");
+    await login("wrong");
+    await login("wrong");
+    assert.deepEqual(delays, [800, 1600, 3200]);
+  });
+
   it("requires a session for review and decisions", async () => {
     const review = await handleReviewRequest(request("GET", "/api/review"), store, publicKey);
     assert.equal(review.status, 401);

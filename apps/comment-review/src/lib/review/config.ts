@@ -12,7 +12,14 @@ export const ALLOWED_ORIGINS = new Set(["https://techtalktobi.com", "https://www
 export const SESSION_TTL_SECONDS = 4 * 60 * 60;
 export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 export const MAX_FAILS_PER_IP = 8;
-export const MAX_FAILS_GLOBAL = 20;
+export const MAX_FAILS_GLOBAL = 200;
+export const LOGIN_BACKOFF_BASE_MS = 800;
+export const LOGIN_BACKOFF_CAP_MS = 8000;
+
+export function loginBackoffMs(priorFailures: number): number {
+  if (priorFailures <= 0) return LOGIN_BACKOFF_BASE_MS;
+  return Math.min(LOGIN_BACKOFF_BASE_MS * 2 ** priorFailures, LOGIN_BACKOFF_CAP_MS);
+}
 export const CONFIG_REPLAY_MS = 15 * 60 * 1000;
 export const BODY_BYTES = 4 * 1024 * 1024;
 export const IMPORT_BODY_BYTES = 32 * 1024 * 1024;
